@@ -32,7 +32,7 @@ function render(){const p=settings.place,c=weather.current,d=weather.daily,h=wea
  $("todayRange").textContent=`Today ${temp(d.temperature_2m_min[0])} to ${temp(d.temperature_2m_max[0])} · Sunrise ${fmtTime(d.sunrise[0])} · Sunset ${fmtTime(d.sunset[0])}`;
  $("heroIcon").innerHTML=icon(c.weather_code,!!c.is_day);
  const dirs=["N","NE","E","SE","S","SW","W","NW"];const dir=dirs[Math.round(c.wind_direction_10m/45)%8];
- const details=[["Wind",`${wind(c.wind_speed_10m)} ${dir}`],["Gusts",wind(c.wind_gusts_10m)],["Humidity",Math.round(c.relative_humidity_2m)+"%"],["Rain chance today",(d.precipitation_probability_max[0]??0)+"%"],["UV max today",d.uv_index_max[0]??"—"],["Pressure",Math.round(c.pressure_msl)+" hPa"]];
+ const details=[["Wind",`${wind(c.wind_speed_10m)} ${dir}`],["Gusts",wind(c.wind_gusts_10m)],["Humidity",Math.round(c.relative_humidity_2m)+"%"],["Rain",(d.precipitation_probability_max[0]??0)+"%"],["UV max",d.uv_index_max[0]??"—"],["Pressure",Math.round(c.pressure_msl)+" hPa"]];
  $("detailsGrid").innerHTML=details.map((x,i)=>`<article class="detail glass" style="animation-delay:${i*60}ms"><span>${x[0]}</span><strong>${x[1]}</strong></article>`).join("");
  let start=h.time.findIndex(t=>new Date(t)>=new Date(c.time));if(start<0)start=0;const idx=Array.from({length:24},(_,i)=>start+i).filter(i=>i<h.time.length);
  $("hours").innerHTML=idx.map((i,n)=>`<article class="hour" style="animation-delay:${Math.min(n,12)*45}ms"><small>${fmtTime(h.time[i])}</small>${icon(h.weather_code[i],!!h.is_day[i])}<b>${temp(h.temperature_2m[i])}</b><small>Rain ${h.precipitation_probability[i]??0}%</small><small>${wind(h.wind_speed_10m[i])}</small></article>`).join("");
@@ -139,4 +139,4 @@ if("IntersectionObserver"in window){new IntersectionObserver(entries=>{entries.f
  if(en.isIntersecting&&en.intersectionRatio>=.55&&bottomArmed){bottomArmed=false;celebrate()}
  if(!en.isIntersecting)bottomArmed=true})},{threshold:[0,.55,.9]}).observe($("skyBottom"))}
 observeReveals();
-if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v7-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v7-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
+if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v8-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v8-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
