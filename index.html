@@ -13,7 +13,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" sizes="64x64" href="icons/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.svg">
-<link rel="stylesheet" href="styles.css?v=2">
+<style>html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}*,*::before,*::after{box-sizing:border-box}.app{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:520px;margin:0 auto}.app>*{min-width:0;max-width:100%}img,svg{max-width:100%}</style>
+<link rel="stylesheet" href="styles.css?v=3">
 </head>
 <body>
 <main class="app">
@@ -78,7 +79,7 @@
     <div id="days" class="days"></div>
   </section>
 
-  <footer class="muted small">Weather data: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>. Settings and place are saved only in this browser. <span id="updated"></span></footer>
+  <footer class="muted small">Weather data: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>. Settings and place are saved only in this browser. <span id="updated"></span> <span aria-label="Version">v3 iPhone</span></footer>
 </main>
 
 <dialog id="settingsDialog" class="dialog glass">
@@ -96,6 +97,6 @@
   <div class="row wrap quick" id="quickPlaces"></div>
   <button id="saveSettings" class="btn primary wide" type="button">Save settings</button>
 </dialog>
-<script src="app.js?v=2" defer></script>
+<script src="app.js?v=3" defer></script>
 </body>
 </html>

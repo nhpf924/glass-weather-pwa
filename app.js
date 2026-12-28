@@ -66,4 +66,4 @@ const standalone=matchMedia("(display-mode: standalone)").matches||navigator.sta
 if(!standalone&&!localStorage.getItem("glass-weather-install-dismissed")){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);$("installText").textContent=ios?"In Safari, tap Share, then Add to Home Screen.":"Use your browser menu’s Install or Add to Home Screen option.";$("installCard").hidden=false}
 if(!settings.setupDone)$("setupCard").hidden=false;
 syncSettings();loadWeather();setInterval(loadWeather,15*60*1000);
-if("serviceWorker"in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(r=>r.update()).catch(()=>{}))}
+if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v3-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v3-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
