@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glass Weather</title>
+<meta name="description" content="Calm blue-and-white liquid glass weather PWA powered by Open-Meteo.">
+<meta name="theme-color" content="#dbeeff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Glass Weather">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<main class="app">
+  <header class="topbar glass">
+    <div class="brand"><img src="icons/icon-192.png" alt="" width="42" height="42"><div><h1>Glass Weather</h1><p id="placeLine">Berlin, Germany</p></div></div>
+    <div class="actions">
+      <button id="installBtn" class="btn soft" hidden>Install app</button>
+      <button id="settingsBtn" class="btn soft" aria-haspopup="dialog">Settings</button>
+      <button id="refreshBtn" class="btn primary">Refresh</button>
+    </div>
+  </header>
+
+  <section id="installCard" class="card glass install" hidden>
+    <div><strong>Install Glass Weather</strong><p id="installText">Add it to your Home Screen for full-screen, app-like use.</p></div>
+    <button id="installDismiss" class="btn soft" aria-label="Dismiss install help">Dismiss</button>
+  </section>
+
+  <section id="setupCard" class="card glass" hidden>
+    <h2>Set up your weather</h2>
+    <p class="muted">Choose your units and place. Settings are saved on this device only — no account or password.</p>
+    <div class="grid2">
+      <label>Temperature
+        <select id="setupTempUnit"><option value="c">Celsius (°C)</option><option value="f">Fahrenheit (°F)</option></select>
+      </label>
+      <label>Wind
+        <select id="setupWindUnit"><option value="kmh">km/h</option><option value="mph">mph</option></select>
+      </label>
+    </div>
+    <div class="row wrap">
+      <button id="setupLocate" class="btn primary">Use my phone location</button>
+      <span class="muted">or</span>
+      <form id="setupTownForm" class="inline-form"><input id="setupTown" type="search" placeholder="Type your town" autocomplete="off" aria-label="Town"><button class="btn soft" type="submit">Search</button></form>
+    </div>
+    <div id="setupResults" class="results"></div>
+    <button id="setupSkip" class="btn ghost">Keep Berlin and continue</button>
+  </section>
+
+  <p id="status" class="status" role="status" aria-live="polite">Loading weather…</p>
+  <section id="errorCard" class="card glass error" hidden><h2>Couldn’t load weather</h2><p id="errorText"></p><button id="retryBtn" class="btn primary">Try again</button></section>
+
+  <section class="hero glass" aria-labelledby="currentHeading">
+    <div>
+      <p class="eyebrow" id="localTime">—</p>
+      <h2 id="currentHeading"><span id="currentTemp">--°</span></h2>
+      <p id="condition" class="condition">—</p>
+      <p id="feelsLike" class="muted">—</p>
+      <p id="todayRange" class="muted">—</p>
+    </div>
+    <div id="heroIcon" class="hero-icon" aria-hidden="true"></div>
+  </section>
+
+  <section class="details" id="detailsGrid" aria-label="Weather details"></section>
+
+  <section class="card glass">
+    <div class="section-head"><h2>Next 24 hours</h2><span class="muted">Temperature · rain chance · wind</span></div>
+    <div id="hourChart" class="chart" aria-hidden="true"></div>
+    <div id="hours" class="hours" tabindex="0" aria-label="Hourly forecast"></div>
+  </section>
+
+  <section class="card glass">
+    <div class="section-head"><h2>7-day forecast</h2><span class="muted">Tap a day for detail</span></div>
+    <div id="days" class="days"></div>
+  </section>
+
+  <footer class="muted small">Weather data: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>. Settings and place are saved only in this browser. <span id="updated"></span></footer>
+</main>
+
+<dialog id="settingsDialog" class="dialog glass">
+  <form method="dialog" class="dialog-head"><h2>Settings</h2><button class="btn soft" value="close" aria-label="Close settings">Close</button></form>
+  <p class="muted">Saved on this device only. This static GitHub Pages version has no email account sign-in.</p>
+  <label>Display name or email (optional, local only)<input id="profileInput" type="text" autocomplete="email" placeholder="you@example.com"></label>
+  <div class="grid2">
+    <label>Temperature<select id="tempUnit"><option value="c">Celsius (°C)</option><option value="f">Fahrenheit (°F)</option></select></label>
+    <label>Wind<select id="windUnit"><option value="kmh">km/h</option><option value="mph">mph</option></select></label>
+  </div>
+  <h3>Location</h3>
+  <div class="row wrap"><button id="locateBtn" class="btn primary" type="button">Use my phone location</button>
+  <form id="townForm" class="inline-form"><input id="townInput" type="search" placeholder="Type your town" autocomplete="off" aria-label="Town"><button class="btn soft" type="submit">Search</button></form></div>
+  <div id="townResults" class="results"></div>
+  <div class="row wrap quick" id="quickPlaces"></div>
+  <button id="saveSettings" class="btn primary wide" type="button">Save settings</button>
+</dialog>
+<script src="app.js" defer></script>
+</body>
+</html>

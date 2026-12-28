@@ -1,0 +1,25 @@
+# Glass Weather PWA
+
+Calm blue-and-white liquid glass weather app, published with GitHub Pages.
+
+**Live app:** https://nhpf924.github.io/glass-weather-pwa/
+
+## Features
+- Current conditions, next 24 hours and 7-day forecast from [Open-Meteo](https://open-meteo.com/)
+- Default place: Berlin (52.52, 13.41)
+- Celsius/Fahrenheit and km/h/mph settings
+- Location by phone GPS (only when you tap the button) or town search
+- Installable PWA: Home Screen icon, standalone full-screen launch and offline app shell
+- Settings saved only in your browser on this device; no account, password or tracking
+
+## Install on iPhone
+1. Open the live app in Safari.
+2. Tap **Share**.
+3. Tap **Add to Home Screen**, then **Add**.
+
+On Android/desktop Chrome or Edge, use the in-app **Install app** button if offered, or the browser menu's Install option.
+
+## Notes
+This static GitHub Pages version intentionally has no email sign-in: GitHub Pages cannot securely store accounts. The optional name/email field in Settings is a local label only and never leaves the device.
+
+PNG icons are stored as base64 text in `icons/` and decoded during the GitHub Actions Pages build.
