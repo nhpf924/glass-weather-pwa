@@ -7,7 +7,8 @@ Calm blue-and-white liquid glass weather app, published with GitHub Pages.
 ## Features
 - Current conditions, next 24 hours and 10-day forecast from [Open-Meteo](https://open-meteo.com/)
 - **Best Sky Window**: hourly score timeline and the best time to be outside, with rain/leave-by guidance
-- Animated rain radar map ([RainViewer](https://www.rainviewer.com/) tiles over OpenStreetMap)
+- Animated rain radar map ([RainViewer](https://www.rainviewer.com/) tiles over OpenStreetMap) — drag to pan, pinch/button zoom, full-screen mode
+- 10-day forecast sits directly under the next-24-hours section
 - Air quality map and AQI number with PM2.5/PM10/NO2/ozone/pollen (Open-Meteo Air Quality API)
 - Moon phase, illumination, position (altitude/azimuth), moonrise/moonset and Sun arc, calculated on-device
 - Apple Weather-style scroll cards: precipitation, feels-like, humidity/dew point, UV, visibility, pressure trend, wind compass, cloud cover

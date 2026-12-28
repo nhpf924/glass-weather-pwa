@@ -139,7 +139,7 @@ if("IntersectionObserver"in window){new IntersectionObserver(entries=>{entries.f
  if(en.isIntersecting&&en.intersectionRatio>=.55&&bottomArmed){bottomArmed=false;celebrate()}
  if(!en.isIntersecting)bottomArmed=true})},{threshold:[0,.55,.9]}).observe($("skyBottom"))}
 observeReveals();
-if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v9-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v9-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
+if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v10-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v10-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
 
 // ===== v9 Sky: Best Sky Window, radar, air quality, moon & sun, feature cards =====
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -175,29 +175,88 @@ function renderSkyWindow(){const h=weather.hourly,start=hourIndexNow(),n=Math.mi
   const rainy=(h.precipitation_probability?.[start+k]??0)>=55;
   const hr=new Intl.DateTimeFormat(undefined,{hour:"numeric",timeZone:weather.timezone}).format(new Date(h.time[start+k]));
   return `<div class="sky-bar${inBest?" best":rainy?" rainy":""}" style="height:${Math.max(14,s*.58)}px" title="${hr}: score ${s}">${k%6===0?`<span>${hr}</span>`:""}</div>`}).join("")}
-// --- tile maps (OSM base + overlays), no library needed ---
+// --- interactive tile maps: pan, pinch/wheel/button zoom, fullscreen (v10) ---
 function tileXY(lat,lon,z){const n=2**z,x=(lon+180)/360*n,latR=lat*Math.PI/180;
  const y=(1-Math.log(Math.tan(latR)+1/Math.cos(latR))/Math.PI)/2*n;return{x,y,n}}
-function renderTiles(el,lat,lon,z,overlayUrl){const w=el.clientWidth||340,hgt=el.clientHeight||260;
- const{x,y,n}=tileXY(lat,lon,z),cx=x*256,cy=y*256;let html="";
- const x0=Math.floor((cx-w/2)/256),x1=Math.floor((cx+w/2)/256),y0=Math.floor((cy-hgt/2)/256),y1=Math.floor((cy+hgt/2)/256);
+function latLonFromWorldPx(px,py,z){const n=2**z,lon=px/256/n*360-180;
+ const lat=Math.atan(Math.sinh(Math.PI*(1-2*py/256/n)))*180/Math.PI;
+ return{lat:clamp(lat,-85,85),lon:((lon+540)%360)-180}}
+function makeMap(id,shellId,fullBtnId){return{id,el:$(id),shell:$(shellId),fullBtn:$(fullBtnId),
+ lat:settings.place.latitude,lon:settings.place.longitude,zoom:7,overlay:null,dots:[],loaded:false,
+ pointers:new Map(),drag:null,pinch:null,wheelAt:0}}
+const maps={radar:makeMap("radarMap","radarShell","radarFull"),aq:makeMap("aqMap","aqShell","aqFull")};
+let mapsPlaceKey=settings.place.latitude+","+settings.place.longitude;
+function projectOnMap(m,la,lo,w,hgt){const c=tileXY(m.lat,m.lon,m.zoom),p=tileXY(la,lo,m.zoom);
+ return{left:p.x*256-(c.x*256-w/2),top:p.y*256-(c.y*256-hgt/2)}}
+function drawMap(m){if(!m.loaded)return;const el=m.el,w=el.clientWidth||340,hgt=el.clientHeight||260,z=m.zoom;
+ const{x,y,n}=tileXY(m.lat,m.lon,z),cx=x*256,cy=y*256;let html="";
+ const x0=Math.floor((cx-w/2)/256)-1,x1=Math.floor((cx+w/2)/256)+1,y0=Math.floor((cy-hgt/2)/256)-1,y1=Math.floor((cy+hgt/2)/256)+1;
  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){if(ty<0||ty>=n)continue;const wx=((tx%n)+n)%n;
   const left=Math.round(tx*256-(cx-w/2)),top=Math.round(ty*256-(cy-hgt/2));
-  html+=`<img class="tile" alt="" loading="lazy" src="https://tile.openstreetmap.org/${z}/${wx}/${ty}.png" style="left:${left}px;top:${top}px">`;
-  if(overlayUrl)html+=`<img class="tile radar-tile" alt="" src="${overlayUrl(z,wx,ty)}" style="left:${left}px;top:${top}px" onerror="this.remove()">`}
- el.innerHTML=html+'<div class="map-marker" aria-hidden="true"></div>';
- return{project:(la,lo)=>{const p=tileXY(la,lo,z);return{left:p.x*256-(cx-w/2),top:p.y*256-(cy-hgt/2)}}}}
-let radarState={frames:[],host:"",idx:0,zoom:7,timer:null,loadedFor:""};
-async function loadRadar(){const key=settings.place.latitude+","+settings.place.longitude+","+radarState.zoom;
+  html+=`<img class="tile" alt="" draggable="false" src="https://tile.openstreetmap.org/${z}/${wx}/${ty}.png" style="left:${left}px;top:${top}px">`;
+  if(m.overlay)html+=`<img class="tile radar-tile" alt="" draggable="false" src="${m.overlay(z,wx,ty)}" style="left:${left}px;top:${top}px" onerror="this.remove()">`}
+ m.dots.forEach(d=>{const pos=projectOnMap(m,d.lat,d.lon,w,hgt);
+  html+=`<div class="aq-dot" title="AQI ${d.aqi}" style="left:${pos.left}px;top:${pos.top}px;background:${d.colour}">${d.aqi}</div>`});
+ const mp=projectOnMap(m,settings.place.latitude,settings.place.longitude,w,hgt);
+ html+=`<div class="map-marker" aria-hidden="true" style="left:${mp.left}px;top:${mp.top}px"></div>`;
+ el.innerHTML='<div class="map-layer">'+html+'</div>'}
+function mapLayer(m){return m.el.querySelector(".map-layer")}
+function commitPan(m,dx,dy){const c=tileXY(m.drag.lat,m.drag.lon,m.zoom);
+ const ll=latLonFromWorldPx(c.x*256-dx,c.y*256-dy,m.zoom);m.lat=ll.lat;m.lon=ll.lon}
+function attachMapGestures(m){const el=m.el;
+ el.addEventListener("pointerdown",e=>{if(!m.loaded)return;try{el.setPointerCapture?.(e.pointerId)}catch{}
+  m.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const pts=[...m.pointers.values()];
+  if(pts.length===1)m.drag={x:pts[0].x,y:pts[0].y,lat:m.lat,lon:m.lon,dx:0,dy:0};
+  if(pts.length===2){m.drag=null;m.pinch={dist:Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y),zoom:m.zoom,scale:1}}});
+ el.addEventListener("pointermove",e=>{if(!m.pointers.has(e.pointerId))return;
+  m.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});const pts=[...m.pointers.values()],layer=mapLayer(m);
+  if(pts.length===2&&m.pinch){const dist=Math.hypot(pts[0].x-pts[1].x,pts[0].y-pts[1].y);
+   m.pinch.scale=clamp(dist/Math.max(1,m.pinch.dist),.4,2.6);
+   if(layer)layer.style.transform=`scale(${m.pinch.scale})`}
+  else if(pts.length===1&&m.drag){m.drag.dx=pts[0].x-m.drag.x;m.drag.dy=pts[0].y-m.drag.y;
+   if(layer)layer.style.transform=`translate(${m.drag.dx}px,${m.drag.dy}px)`}});
+ const endPointer=e=>{if(!m.pointers.has(e.pointerId))return;m.pointers.delete(e.pointerId);
+  if(m.pinch&&m.pointers.size<2){m.zoom=clamp(Math.round(m.pinch.zoom+Math.log2(m.pinch.scale||1)),4,11);m.pinch=null;drawMap(m);
+   const rest=[...m.pointers.values()][0];
+   if(rest)m.drag={x:rest.x,y:rest.y,lat:m.lat,lon:m.lon,dx:0,dy:0};return}
+  if(m.drag&&m.pointers.size===0){if(m.drag.dx||m.drag.dy)commitPan(m,m.drag.dx,m.drag.dy);m.drag=null;drawMap(m)}};
+ el.addEventListener("pointerup",endPointer);el.addEventListener("pointercancel",endPointer);
+ el.addEventListener("wheel",e=>{if(!m.loaded)return;e.preventDefault();
+  const now=Date.now();if(now-m.wheelAt<220)return;m.wheelAt=now;
+  m.zoom=clamp(m.zoom+(e.deltaY<0?1:-1),4,11);drawMap(m)},{passive:false});
+ el.addEventListener("dblclick",e=>{e.preventDefault();m.zoom=clamp(m.zoom+1,4,11);drawMap(m)})}
+function setMapFullscreen(m,on){m.shell.classList.toggle("map-fullscreen",on);
+ document.body.classList.toggle("map-open",!!document.querySelector(".map-fullscreen"));
+ m.fullBtn.textContent=on?"Close":"Full screen";m.fullBtn.setAttribute("aria-expanded",String(on));
+ requestAnimationFrame(()=>setTimeout(()=>drawMap(m),40))}
+async function toggleMapFullscreen(m){const on=!m.shell.classList.contains("map-fullscreen");
+ setMapFullscreen(m,on);
+ try{if(on&&m.shell.requestFullscreen)await m.shell.requestFullscreen();
+  else if(!on&&document.fullscreenElement)await document.exitFullscreen()}catch{/* iOS fallback: fixed overlay already applied */}}
+document.addEventListener("fullscreenchange",()=>{if(document.fullscreenElement)return;
+ Object.values(maps).forEach(m=>{if(m.shell.classList.contains("map-fullscreen"))setMapFullscreen(m,false)})});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
+ Object.values(maps).forEach(m=>{if(m.shell.classList.contains("map-fullscreen")&&!document.fullscreenElement)setMapFullscreen(m,false)})});
+function wireMapButtons(m,prefix){$(prefix+"ZoomIn").onclick=()=>{m.zoom=clamp(m.zoom+1,4,11);drawMap(m)};
+ $(prefix+"ZoomOut").onclick=()=>{m.zoom=clamp(m.zoom-1,4,11);drawMap(m)};
+ $(prefix+"Centre").onclick=()=>{m.lat=settings.place.latitude;m.lon=settings.place.longitude;m.zoom=7;drawMap(m)};
+ m.fullBtn.onclick=()=>toggleMapFullscreen(m);attachMapGestures(m)}
+wireMapButtons(maps.radar,"radar");wireMapButtons(maps.aq,"aq");
+let mapResizeTimer=null;
+window.addEventListener("resize",()=>{clearTimeout(mapResizeTimer);
+ mapResizeTimer=setTimeout(()=>Object.values(maps).forEach(drawMap),160)});
+let radarState={frames:[],host:"",idx:0,timer:null,loadedFor:""};
+async function loadRadar(){const key=settings.place.latitude+","+settings.place.longitude;
  try{const r=await fetch("https://api.rainviewer.com/public/weather-maps.json");if(!r.ok)throw new Error(r.status);
   const data=await r.json();radarState.host=data.host;
   radarState.frames=[...(data.radar?.past||[]),...(data.radar?.nowcast||[])];
   if(!radarState.frames.length)throw new Error("no frames");
   radarState.idx=radarState.frames.length-1;radarState.loadedFor=key;drawRadar()}
- catch{$("radarMap").innerHTML='<div class="map-loading">Radar unavailable right now — check your connection and refresh.</div>';$("radarTime").textContent="Unavailable"}}
+ catch{maps.radar.loaded=false;$("radarMap").innerHTML='<div class="map-loading">Radar unavailable right now — check your connection and refresh.</div>';$("radarTime").textContent="Unavailable"}}
 function drawRadar(){const f=radarState.frames[radarState.idx];if(!f)return;
- renderTiles($("radarMap"),settings.place.latitude,settings.place.longitude,radarState.zoom,
-  (z,x,y)=>`${radarState.host}${f.path}/256/${z}/${x}/${y}/2/1_1.png`);
+ maps.radar.overlay=(z,x,y)=>`${radarState.host}${f.path}/256/${z}/${x}/${y}/2/1_1.png`;
+ maps.radar.loaded=true;drawMap(maps.radar);
  const when=new Date(f.time*1000);
  $("radarTime").textContent=new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit"}).format(when)+(radarState.idx===radarState.frames.length-1?" · latest":"")}
 $("radarPlay").onclick=()=>{const btn=$("radarPlay");
@@ -206,8 +265,6 @@ $("radarPlay").onclick=()=>{const btn=$("radarPlay");
  btn.textContent="Pause";radarState.idx=0;drawRadar();
  radarState.timer=setInterval(()=>{radarState.idx=(radarState.idx+1)%radarState.frames.length;drawRadar();
   if(radarState.idx===radarState.frames.length-1&&reducedMotion){clearInterval(radarState.timer);radarState.timer=null;btn.textContent="Play"}},650)};
-$("radarZoomIn").onclick=()=>{radarState.zoom=clamp(radarState.zoom+1,4,10);drawRadar()};
-$("radarZoomOut").onclick=()=>{radarState.zoom=clamp(radarState.zoom-1,4,10);drawRadar()};
 // --- air quality ---
 const aqCat=aqi=>aqi<=20?["Good","#8fd8a8"]:aqi<=40?["Fair","#cfe89a"]:aqi<=60?["Moderate","#ffe28a"]:aqi<=80?["Poor","#ffb27d"]:aqi<=100?["Very poor","#ff9d9d"]:["Extremely poor","#d9a7e8"];
 let aqLoadedFor="";
@@ -220,17 +277,15 @@ async function loadAirQuality(){const p=settings.place,key=p.latitude+","+p.long
   const[cat,colour]=aqCat(aqi);
   $("aqBadge").textContent="AQI "+aqi+" · "+cat;$("aqBadge").style.background=colour;
   $("aqText").textContent=`Air is ${cat.toLowerCase()} in ${p.name} right now (European AQI ${aqi}).`;
-  const proj=renderTiles($("aqMap"),p.latitude,p.longitude,7,null);
-  data.forEach((d,i)=>{const a=Math.round(d.current?.european_aqi??0);if(!a)return;
-   const pos=proj.project(pts[i][0],pts[i][1]);const dot=document.createElement("div");
-   dot.className="aq-dot";dot.textContent=a;dot.style.background=aqCat(a)[1];
-   dot.style.left=pos.left+"px";dot.style.top=pos.top+"px";dot.title="AQI "+a;$("aqMap").appendChild(dot)});
+  maps.aq.dots=data.map((d,i)=>{const a=Math.round(d.current?.european_aqi??0);
+   return a?{lat:pts[i][0],lon:pts[i][1],aqi:a,colour:aqCat(a)[1]}:null}).filter(Boolean);
+  maps.aq.loaded=true;drawMap(maps.aq);
   const pollen=Math.max(cur.grass_pollen??0,cur.birch_pollen??0);
   const rows=[["PM2.5",(cur.pm2_5??"—")+" µg/m³"],["PM10",(cur.pm10??"—")+" µg/m³"],["NO₂",(cur.nitrogen_dioxide??"—")+" µg/m³"],
    ["Ozone",(cur.ozone??"—")+" µg/m³"],["US AQI",cur.us_aqi??"—"],["Pollen",pollen>0?Math.round(pollen)+" grains/m³":"Low / n/a"]];
   $("aqDetails").innerHTML=rows.map(x=>`<article class="detail"><span>${x[0]}</span><strong>${x[1]}</strong></article>`).join("");
   aqLoadedFor=key}
- catch{$("aqText").textContent="Air quality unavailable right now.";$("aqBadge").textContent="—";
+ catch{maps.aq.loaded=false;$("aqText").textContent="Air quality unavailable right now.";$("aqBadge").textContent="—";
   $("aqMap").innerHTML='<div class="map-loading">Air map unavailable — check your connection and refresh.</div>'}}
 // --- moon & sun astronomy (standard low-precision formulas, after Meeus / SunCalc) ---
 const RAD=Math.PI/180,dayMs=864e5,J1970=2440588,J2000=2451545;
@@ -315,5 +370,7 @@ function renderSkyExtras(){try{renderSkyWindow()}catch(e){console.warn(e)}
  try{renderMoon()}catch(e){console.warn(e)}
  armMaps();
  const key=settings.place.latitude+","+settings.place.longitude;
+ if(key!==mapsPlaceKey){mapsPlaceKey=key;Object.values(maps).forEach(m=>{
+  m.lat=settings.place.latitude;m.lon=settings.place.longitude;m.zoom=7;drawMap(m)})}
  if(radarState.loadedFor&&!radarState.loadedFor.startsWith(key))loadRadar();
  if(aqLoadedFor&&aqLoadedFor!==key)loadAirQuality()}

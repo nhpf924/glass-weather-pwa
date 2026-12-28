@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="icons/image.png">
 <link rel="shortcut icon" type="image/png" sizes="180x180" href="icons/image.png">
 <style>html{background:#bcdfff}body{background:linear-gradient(180deg,#bcdfff 0,#dcefff 34%,#eef7ff 70%,#f7fbff 100%)}[hidden]{display:none!important}html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}*,*::before,*::after{box-sizing:border-box}.app{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:520px;margin:0 auto}.app>*{min-width:0;max-width:100%}img,svg{max-width:100%}</style>
-<link rel="stylesheet" href="styles.css?v=9">
+<link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
 <main class="app">
@@ -85,18 +85,27 @@
     <div id="hours" class="hours" tabindex="0" aria-label="Hourly forecast"></div>
   </section>
 
+  <section class="card glass">
+    <div class="section-head"><h2>10-day forecast</h2><span class="muted">Tap a day for detail</span></div>
+    <div id="days" class="days"></div>
+  </section>
+
   <section class="card glass map-card" aria-labelledby="radarTitle">
     <div class="section-head"><h2 id="radarTitle">Weather radar</h2><span id="radarTime" class="muted">Loading…</span></div>
-    <div id="radarMap" class="tile-map" role="img" aria-label="Rain radar map centred on your place"><div class="map-loading">Radar loads when you scroll here…</div></div>
-    <div class="map-controls"><button id="radarPlay" class="btn soft" type="button">Play</button><button id="radarZoomOut" class="btn soft" type="button" aria-label="Zoom radar out">−</button><button id="radarZoomIn" class="btn soft" type="button" aria-label="Zoom radar in">+</button><span class="muted small">Radar: <a href="https://www.rainviewer.com/" rel="noopener">RainViewer</a> · Map © OpenStreetMap</span></div>
+    <div class="map-shell" id="radarShell">
+      <div id="radarMap" class="tile-map" role="application" aria-label="Rain radar map. Drag to move, pinch or use buttons to zoom."><div class="map-loading">Radar loads when you scroll here…</div></div>
+      <div class="map-controls"><button id="radarPlay" class="btn soft" type="button">Play</button><button id="radarZoomOut" class="btn soft" type="button" aria-label="Zoom radar out">−</button><button id="radarZoomIn" class="btn soft" type="button" aria-label="Zoom radar in">+</button><button id="radarCentre" class="btn soft" type="button">Centre</button><button id="radarFull" class="btn primary" type="button" aria-expanded="false">Full screen</button><span class="muted small">Drag to move · pinch to zoom<br>Radar: <a href="https://www.rainviewer.com/" rel="noopener">RainViewer</a> · Map © OpenStreetMap</span></div>
+    </div>
   </section>
 
   <section class="card glass map-card" aria-labelledby="aqTitle">
     <div class="section-head"><h2 id="aqTitle">Air quality</h2><span id="aqBadge" class="score-pill">—</span></div>
     <p id="aqText" class="sky-main">Checking the air…</p>
-    <div id="aqMap" class="tile-map" role="img" aria-label="Air quality map around your place"><div class="map-loading">Air map loads when you scroll here…</div></div>
+    <div class="map-shell" id="aqShell">
+      <div id="aqMap" class="tile-map" role="application" aria-label="Air quality map. Drag to move, pinch or use buttons to zoom."><div class="map-loading">Air map loads when you scroll here…</div></div>
+      <div class="map-controls"><button id="aqZoomOut" class="btn soft" type="button" aria-label="Zoom air quality map out">−</button><button id="aqZoomIn" class="btn soft" type="button" aria-label="Zoom air quality map in">+</button><button id="aqCentre" class="btn soft" type="button">Centre</button><button id="aqFull" class="btn primary" type="button" aria-expanded="false">Full screen</button><span class="muted small">Drag to move · pinch to zoom<br>Air data: <a href="https://open-meteo.com/en/docs/air-quality-api" rel="noopener">Open-Meteo Air Quality</a> · Map © OpenStreetMap</span></div>
+    </div>
     <div id="aqDetails" class="aq-details"></div>
-    <p class="muted small">Air data: <a href="https://open-meteo.com/en/docs/air-quality-api" rel="noopener">Open-Meteo Air Quality</a> · Map © OpenStreetMap</p>
   </section>
 
   <section class="card glass" aria-labelledby="featuresTitle">
@@ -112,10 +121,6 @@
     <p class="muted small">Moon position calculated on your device with standard low-precision astronomical formulas (good to a few arc-minutes for phase, about a degree for position).</p>
   </section>
 
-  <section class="card glass">
-    <div class="section-head"><h2>10-day forecast</h2><span class="muted">Tap a day for detail</span></div>
-    <div id="days" class="days"></div>
-  </section>
 
   <section id="skyBottom" class="sky-bottom" aria-label="Bottom of the sky">
     <div id="droplets" class="droplets" aria-hidden="true"></div>
@@ -125,7 +130,7 @@
     <p id="skyBottomMsg" class="sky-bottom-msg" role="status" aria-live="polite">Psst — scroll right to the bottom…</p>
   </section>
 
-  <footer class="muted small">Weather &amp; air: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> · Radar: RainViewer. Settings and place are saved only in this browser. <span id="updated"></span> <span aria-label="Version">v9 Sky</span></footer>
+  <footer class="muted small">Weather &amp; air: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> · Radar: RainViewer. Settings and place are saved only in this browser. <span id="updated"></span> <span aria-label="Version">v10 Maps</span></footer>
 </main>
 
 
@@ -170,6 +175,6 @@
   <div class="row wrap quick" id="quickPlaces"></div>
   <button id="saveSettings" class="btn primary wide" type="button">Save settings</button>
 </dialog>
-<script src="app.js?v=9" defer></script>
+<script src="app.js?v=10" defer></script>
 </body>
 </html>
