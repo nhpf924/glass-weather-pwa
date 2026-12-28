@@ -270,3 +270,37 @@ body.map-open{overflow:hidden}
 .map-shell.map-fullscreen .tile-map{flex:1 1 auto;height:auto;min-height:0;border-radius:22px}
 .map-shell.map-fullscreen .map-controls{background:rgba(255,255,255,.72);backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);border:1px solid rgba(255,255,255,.9);border-radius:18px;padding:8px}
 @media(prefers-reduced-motion:reduce){.map-marker::after{animation:none}}
+
+
+/* v11 Compact Maps — combined hero bubble, half-width bubbles, shorter maps */
+.app{gap:7px}
+.card{padding:11px;border-radius:21px}
+.hero-combined{padding:12px 13px 10px;overflow:hidden}
+.hero-combined .hero{padding:0}
+.hero-combined .hero h2{font-size:2.75rem}
+.hero-combined .hero-icon svg{width:min(76px,25vw)}
+.sky-window{margin-top:9px;padding-top:9px;border-top:1px solid rgba(125,184,239,.3)}
+.sky-main{font-size:.96rem;margin:3px 0 6px}
+.sky-timeline{height:50px;padding:6px 7px 3px}
+.sky-advice{margin-top:6px;font-size:.86rem}
+.hero-combined .details{margin-top:9px;padding:3px;border-radius:17px;box-shadow:none;background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(232,244,255,.42))}
+.duo-title{margin:3px 4px -2px;font-size:1rem}
+.duo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:0}
+.duo-grid>*{min-width:0}
+.feature{border-radius:19px;padding:10px;background:linear-gradient(155deg,rgba(255,255,255,.78),rgba(255,255,255,.46) 55%,rgba(226,242,255,.55));border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 28px rgba(63,126,190,.14),inset 0 1px 0 #fff;backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4)}
+.feature strong{font-size:1rem}
+.feature p{font-size:.76rem}
+.feature .compass{width:36px;height:36px}
+.half{padding:11px}
+.half .section-head h2{font-size:.98rem}
+.moon-card .moon-disc{width:72px;height:72px;margin:2px auto 6px}
+.moon-facts{font-size:.82rem;line-height:1.45;text-align:center}
+.sun-card .sun-arc{margin-top:16px}
+.tile-map{height:212px;border-radius:16px;background:#e8f3fd}
+.map-status{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:8;max-width:92%;padding:7px 12px;border-radius:999px;background:rgba(255,255,255,.88);border:1px solid rgba(125,184,239,.55);color:#1d5f9e;font-size:.82rem;font-weight:700;box-shadow:0 6px 16px rgba(63,126,190,.18);text-align:center;pointer-events:none}
+.map-status.error{color:#8a3b3b;background:rgba(255,244,244,.94)}
+.map-controls{gap:6px}
+.map-controls .btn{padding:6px 11px;font-size:.86rem}
+.aq-details{margin-top:8px}
+@media(max-width:340px){.duo-grid{gap:6px}.feature{padding:8px}.moon-card .moon-disc{width:62px;height:62px}.tile-map{height:196px}}
+@media(min-width:700px){.hero-combined{padding:18px}.hero-combined .hero h2{font-size:4rem}.duo-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.duo-grid .half{grid-column:span 2}.tile-map{height:320px}}
