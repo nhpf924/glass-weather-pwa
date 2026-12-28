@@ -1,5 +1,5 @@
 {
-  "background_color": "#eef7ff",
+  "background_color": "#bcdfff",
   "description": "Calm blue-and-white liquid glass weather PWA powered by Open-Meteo.",
   "display": "standalone",
   "icons": [
@@ -28,5 +28,5 @@
   "scope": "./",
   "short_name": "Glass Weather",
   "start_url": "./",
-  "theme_color": "#dbeeff"
+  "theme_color": "#bcdfff"
 }

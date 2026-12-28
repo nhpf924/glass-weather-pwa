@@ -16,10 +16,12 @@ const temp=c=>settings.tempUnit==="f"?Math.round(c*9/5+32)+"°F":Math.round(c)+"
 const wind=k=>settings.windUnit==="mph"?Math.round(k*.621371)+" mph":Math.round(k)+" km/h";
 const fmtTime=iso=>new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit"}).format(new Date(iso));
 const fmtDay=iso=>new Intl.DateTimeFormat(undefined,{weekday:"short",day:"numeric",month:"short"}).format(new Date(iso+"T12:00:00"));
-async function loadWeather(){setStatus("Loading weather…");$("errorCard").hidden=true;
+let loading=false;
+async function loadWeather(){if(loading)return;loading=true;const rb=$("refreshBtn");rb.disabled=true;rb.classList.add("spinning");rb.querySelector(".btn-label").textContent="Refreshing…";setStatus("Loading weather…");$("errorCard").hidden=true;
  const p=settings.place;const url=`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,precipitation_probability,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max,wind_speed_10m_max,uv_index_max&timezone=auto&forecast_days=7`;
  try{const r=await fetch(url);if(!r.ok)throw new Error("Open-Meteo returned "+r.status);weather=await r.json();render();setStatus("");$("updated").textContent="Last updated "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".";}
- catch(e){$("errorText").textContent=e.message+". Check your connection and try again.";$("errorCard").hidden=false;setStatus("Weather unavailable.");}}
+ catch(e){$("errorText").textContent=e.message+". Check your connection and try again.";$("errorCard").hidden=false;setStatus("Weather unavailable.");}
+ finally{loading=false;rb.disabled=false;rb.classList.remove("spinning");rb.querySelector(".btn-label").textContent="Refresh";}}
 function setStatus(t){$("status").textContent=t}
 function render(){const p=settings.place,c=weather.current,d=weather.daily,h=weather.hourly;
  $("placeLine").textContent=[p.name,p.admin,p.country].filter(Boolean).join(", ");
@@ -38,32 +40,51 @@ function render(){const p=settings.place,c=weather.current,d=weather.daily,h=wea
  $("hourChart").innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#2f7fc4" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
  const weekMin=Math.min(...d.temperature_2m_min),weekMax=Math.max(...d.temperature_2m_max),wspan=Math.max(1,weekMax-weekMin);
  $("days").innerHTML=d.time.map((day,i)=>{const left=((d.temperature_2m_min[i]-weekMin)/wspan)*100,width=Math.max(6,((d.temperature_2m_max[i]-d.temperature_2m_min[i])/wspan)*100);
- return `<button class="day" type="button"><span class="day-main"><b>${i===0?"Today":fmtDay(day)}</b>${icon(d.weather_code[i],true)}<span>${temp(d.temperature_2m_min[i])} <span class="range" style="display:inline-block;width:45%;vertical-align:middle"><i style="left:${left}%;width:${width}%"></i></span> ${temp(d.temperature_2m_max[i])}</span><span class="rain">Rain ${d.precipitation_probability_max[i]??0}%</span></span><span class="day-detail">${codes[d.weather_code[i]]||"Weather"} · Wind up to ${wind(d.wind_speed_10m_max[i])} · UV ${d.uv_index_max[i]??"—"} · Sunrise ${fmtTime(d.sunrise[i])} · Sunset ${fmtTime(d.sunset[i])}</span></button>`}).join("");
- document.querySelectorAll(".day").forEach(b=>b.onclick=()=>b.classList.toggle("open"));}
-async function searchTown(q,box){box.innerHTML='<p class="muted">Searching…</p>';
- try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`);const data=await r.json();
+ return `<button class="day" type="button" aria-expanded="false"><span class="day-main"><b>${i===0?"Today":fmtDay(day)}</b>${icon(d.weather_code[i],true)}<span>${temp(d.temperature_2m_min[i])} <span class="range" style="display:inline-block;width:45%;vertical-align:middle"><i style="left:${left}%;width:${width}%"></i></span> ${temp(d.temperature_2m_max[i])}</span><span class="rain">Rain ${d.precipitation_probability_max[i]??0}%</span></span><span class="day-detail">${codes[d.weather_code[i]]||"Weather"} · Wind up to ${wind(d.wind_speed_10m_max[i])} · UV ${d.uv_index_max[i]??"—"} · Sunrise ${fmtTime(d.sunrise[i])} · Sunset ${fmtTime(d.sunset[i])}</span></button>`}).join("");
+ document.querySelectorAll(".day").forEach(b=>b.onclick=()=>{const open=b.classList.toggle("open");b.setAttribute("aria-expanded",String(open))});}
+async function searchTown(q,box){if(!q){box.innerHTML='<p class="muted">Type a town name first, then tap Search.</p>';return}
+ box.innerHTML='<p class="muted">Searching…</p>';
+ try{const r=await fetch(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en&format=json`);if(!r.ok)throw new Error("search "+r.status);const data=await r.json();
  if(!data.results?.length){box.innerHTML='<p class="muted">No places found.</p>';return}
  box.innerHTML=data.results.map((x,i)=>`<button class="result" type="button" data-i="${i}"><b>${x.name}</b> — ${[x.admin1,x.country].filter(Boolean).join(", ")}</button>`).join("");
- box.querySelectorAll(".result").forEach(b=>b.onclick=()=>{const x=data.results[+b.dataset.i];settings.place={name:x.name,admin:x.admin1||"",country:x.country||"",latitude:x.latitude,longitude:x.longitude};settings.setupDone=true;save();$("setupCard").hidden=true;loadWeather();});}
+ box.querySelectorAll(".result").forEach(b=>b.onclick=()=>{const x=data.results[+b.dataset.i];settings.place={name:x.name,admin:x.admin1||"",country:x.country||"",latitude:x.latitude,longitude:x.longitude};settings.setupDone=true;save();$("setupCard").hidden=true;closeDialog();box.innerHTML="";setStatus("Showing weather for "+x.name+".");loadWeather();});}
  catch{box.innerHTML='<p class="muted">Place search failed. Try again.</p>'}}
-function locate(){if(!navigator.geolocation){alert("Location is not available in this browser.");return}
- setStatus("Finding your location…");navigator.geolocation.getCurrentPosition(pos=>{settings.place={name:"My location",admin:"",country:`${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}`,latitude:pos.coords.latitude,longitude:pos.coords.longitude};settings.setupDone=true;save();$("setupCard").hidden=true;loadWeather();},()=>setStatus("Location permission was not granted. Type your town instead."),{timeout:12000});}
+function closeDialog(){const dlg=$("settingsDialog");if(dlg.open)dlg.close()}
+function applySetupUnits(){settings.tempUnit=$("setupTempUnit").value;settings.windUnit=$("setupWindUnit").value}
+function locate(btn,msgEl){const say=t=>{if(msgEl)msgEl.textContent=t;setStatus(t)};
+ if(!navigator.geolocation){say("Location is not available in this browser. Type your town instead.");return}
+ if(btn){btn.disabled=true;btn.dataset.label=btn.textContent;btn.textContent="Finding you…"}
+ say("Finding your location… allow location access if asked.");
+ navigator.geolocation.getCurrentPosition(pos=>{if(btn){btn.disabled=false;btn.textContent=btn.dataset.label}
+  settings.place={name:"My location",admin:"",country:`${pos.coords.latitude.toFixed(3)}, ${pos.coords.longitude.toFixed(3)}`,latitude:pos.coords.latitude,longitude:pos.coords.longitude};
+  applySetupUnits();settings.setupDone=true;save();syncSettings();$("setupCard").hidden=true;closeDialog();say("");loadWeather();},
+ err=>{if(btn){btn.disabled=false;btn.textContent=btn.dataset.label}
+  say(err&&err.code===1?"Location permission was denied. Type your town instead, or allow location in Settings.":"Couldn’t get your location. Type your town instead.");},
+ {timeout:12000,maximumAge:600000});}
 function syncSettings(){$("tempUnit").value=settings.tempUnit;$("windUnit").value=settings.windUnit;$("setupTempUnit").value=settings.tempUnit;$("setupWindUnit").value=settings.windUnit;$("profileInput").value=settings.profile||""}
 $("refreshBtn").onclick=loadWeather;$("retryBtn").onclick=loadWeather;
 $("settingsBtn").onclick=()=>{syncSettings();$("settingsDialog").showModal()};
-$("saveSettings").onclick=()=>{settings.tempUnit=$("tempUnit").value;settings.windUnit=$("windUnit").value;settings.profile=$("profileInput").value.trim();settings.setupDone=true;save();$("settingsDialog").close();if(weather)render()};
-$("locateBtn").onclick=locate;$("setupLocate").onclick=locate;
+$("saveSettings").onclick=()=>{settings.tempUnit=$("tempUnit").value;settings.windUnit=$("windUnit").value;settings.profile=$("profileInput").value.trim();settings.setupDone=true;save();$("setupCard").hidden=true;closeDialog();setStatus("Settings saved.");if(weather)render()};
+$("locateBtn").onclick=e=>locate(e.currentTarget,$("townMsg"));$("setupLocate").onclick=e=>locate(e.currentTarget,$("setupMsg"));
 $("townForm").onsubmit=e=>{e.preventDefault();searchTown($("townInput").value.trim(),$("townResults"))};
-$("setupTownForm").onsubmit=e=>{e.preventDefault();settings.tempUnit=$("setupTempUnit").value;settings.windUnit=$("setupWindUnit").value;save();searchTown($("setupTown").value.trim(),$("setupResults"))};
-$("setupSkip").onclick=()=>{settings.tempUnit=$("setupTempUnit").value;settings.windUnit=$("setupWindUnit").value;settings.setupDone=true;save();$("setupCard").hidden=true;if(weather)render()};
+$("setupTownForm").onsubmit=e=>{e.preventDefault();applySetupUnits();save();searchTown($("setupTown").value.trim(),$("setupResults"))};
+["setupTempUnit","setupWindUnit"].forEach(id=>$(id).onchange=()=>{applySetupUnits();save();syncSettings();if(weather)render()});
+$("setupSkip").onclick=()=>{applySetupUnits();settings.setupDone=true;save();syncSettings();$("setupCard").hidden=true;setStatus("Showing weather for Berlin. Tap Settings any time to change place.");if(weather)render()};
 const quick=[["Berlin",52.52,13.41,"Germany"],["London",51.5074,-0.1278,"United Kingdom"],["Eastbourne",50.7687,0.2905,"United Kingdom"],["Paris",48.8566,2.3522,"France"],["New York",40.7128,-74.006,"United States"],["Tokyo",35.6762,139.6503,"Japan"]];
 $("quickPlaces").innerHTML=quick.map((q,i)=>`<button class="btn soft" type="button" data-i="${i}">${q[0]}</button>`).join("");
-$("quickPlaces").querySelectorAll("button").forEach(b=>b.onclick=()=>{const q=quick[+b.dataset.i];settings.place={name:q[0],admin:"",country:q[3],latitude:q[1],longitude:q[2]};settings.setupDone=true;save();loadWeather();});
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false;$("installCard").hidden=false});
-$("installBtn").onclick=async()=>{if(deferredInstall){deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$("installBtn").hidden=true;$("installCard").hidden=true}};
-$("installDismiss").onclick=()=>{$("installCard").hidden=true;localStorage.setItem("glass-weather-install-dismissed","1")};
+$("quickPlaces").querySelectorAll("button").forEach(b=>b.onclick=()=>{const q=quick[+b.dataset.i];settings.place={name:q[0],admin:"",country:q[3],latitude:q[1],longitude:q[2]};settings.setupDone=true;save();$("setupCard").hidden=true;closeDialog();setStatus("Showing weather for "+q[0]+".");loadWeather();});
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false;$("installCard").hidden=false});
+$("installBtn").onclick=async()=>{if(deferredInstall){deferredInstall.prompt();const choice=await deferredInstall.userChoice;deferredInstall=null;
+  if(choice&&choice.outcome==="accepted"){$("installCard").hidden=true;setStatus("Installed — find Glass Weather on your Home Screen.")}
+  else showInstallHelp();return}
+ showInstallHelp();$("installCard").scrollIntoView({behavior:"smooth",block:"nearest"})};
+function showInstallHelp(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+ $("installText").textContent=standalone?"Already installed — you’re using the Home Screen app.":ios?"In Safari, tap the Share button, then “Add to Home Screen”, then Add.":"Use your browser menu’s Install or Add to Home Screen option.";
+ $("installCard").hidden=false}
+$("installDismiss").onclick=()=>{$("installCard").hidden=true;localStorage.setItem("glass-weather-install-dismissed","1")};
 if(!standalone&&!localStorage.getItem("glass-weather-install-dismissed")){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);$("installText").textContent=ios?"In Safari, tap Share, then Add to Home Screen.":"Use your browser menu’s Install or Add to Home Screen option.";$("installCard").hidden=false}
+if(standalone)$("installBtn").textContent="Installed ✓";
 if(!settings.setupDone)$("setupCard").hidden=false;
 syncSettings();loadWeather();setInterval(loadWeather,15*60*1000);
-if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v3-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v3-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
+if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v4-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v4-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}

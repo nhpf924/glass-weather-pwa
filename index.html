@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Glass Weather</title>
 <meta name="description" content="Calm blue-and-white liquid glass weather PWA powered by Open-Meteo.">
-<meta name="theme-color" content="#dbeeff">
+<meta name="theme-color" content="#bcdfff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -13,23 +13,23 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/svg+xml" sizes="64x64" href="icons/favicon.svg">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.svg">
-<style>html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}*,*::before,*::after{box-sizing:border-box}.app{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:520px;margin:0 auto}.app>*{min-width:0;max-width:100%}img,svg{max-width:100%}</style>
-<link rel="stylesheet" href="styles.css?v=3">
+<style>html{background:#bcdfff}body{background:linear-gradient(180deg,#bcdfff 0,#dcefff 34%,#eef7ff 70%,#f7fbff 100%)}[hidden]{display:none!important}html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}*,*::before,*::after{box-sizing:border-box}.app{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:520px;margin:0 auto}.app>*{min-width:0;max-width:100%}img,svg{max-width:100%}</style>
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
 <main class="app">
   <header class="topbar glass">
     <div class="brand"><img src="icons/icon-192.svg" alt="" width="42" height="42"><div><h1>Glass Weather</h1><p id="placeLine">Berlin, Germany</p></div></div>
     <div class="actions">
-      <button id="installBtn" class="btn soft" hidden>Install app</button>
-      <button id="settingsBtn" class="btn soft" aria-haspopup="dialog">Settings</button>
-      <button id="refreshBtn" class="btn primary">Refresh</button>
+      <button id="installBtn" class="btn soft" type="button">Install app</button>
+      <button id="settingsBtn" class="btn soft" type="button" aria-haspopup="dialog">Settings</button>
+      <button id="refreshBtn" class="btn primary" type="button"><span class="btn-label">Refresh</span></button>
     </div>
   </header>
 
   <section id="installCard" class="card glass install" hidden>
     <div><strong>Install Glass Weather</strong><p id="installText">Add it to your Home Screen for full-screen, app-like use.</p></div>
-    <button id="installDismiss" class="btn soft" aria-label="Dismiss install help">Dismiss</button>
+    <button id="installDismiss" class="btn soft" type="button" aria-label="Dismiss install help">Dismiss</button>
   </section>
 
   <section id="setupCard" class="card glass" hidden>
@@ -44,16 +44,16 @@
       </label>
     </div>
     <div class="row wrap">
-      <button id="setupLocate" class="btn primary">Use my phone location</button>
+      <button id="setupLocate" class="btn primary" type="button">Use my phone location</button>
       <span class="muted">or</span>
       <form id="setupTownForm" class="inline-form"><input id="setupTown" type="search" placeholder="Type your town" autocomplete="off" aria-label="Town"><button class="btn soft" type="submit">Search</button></form>
     </div>
-    <div id="setupResults" class="results"></div>
-    <button id="setupSkip" class="btn ghost">Keep Berlin and continue</button>
+    <p id="setupMsg" class="inline-msg" role="status" aria-live="polite"></p><div id="setupResults" class="results"></div>
+    <button id="setupSkip" class="btn ghost" type="button">Keep Berlin and continue</button>
   </section>
 
   <p id="status" class="status" role="status" aria-live="polite">Loading weather…</p>
-  <section id="errorCard" class="card glass error" hidden><h2>Couldn’t load weather</h2><p id="errorText"></p><button id="retryBtn" class="btn primary">Try again</button></section>
+  <section id="errorCard" class="card glass error" hidden><h2>Couldn’t load weather</h2><p id="errorText"></p><button id="retryBtn" class="btn primary" type="button">Try again</button></section>
 
   <section class="hero glass" aria-labelledby="currentHeading">
     <div>
@@ -79,7 +79,7 @@
     <div id="days" class="days"></div>
   </section>
 
-  <footer class="muted small">Weather data: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>. Settings and place are saved only in this browser. <span id="updated"></span> <span aria-label="Version">v3 iPhone</span></footer>
+  <footer class="muted small">Weather data: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>. Settings and place are saved only in this browser. <span id="updated"></span> <span aria-label="Version">v4 Premium</span></footer>
 </main>
 
 <dialog id="settingsDialog" class="dialog glass">
@@ -93,10 +93,10 @@
   <h3>Location</h3>
   <div class="row wrap"><button id="locateBtn" class="btn primary" type="button">Use my phone location</button>
   <form id="townForm" class="inline-form"><input id="townInput" type="search" placeholder="Type your town" autocomplete="off" aria-label="Town"><button class="btn soft" type="submit">Search</button></form></div>
-  <div id="townResults" class="results"></div>
+  <p id="townMsg" class="inline-msg" role="status" aria-live="polite"></p><div id="townResults" class="results"></div>
   <div class="row wrap quick" id="quickPlaces"></div>
   <button id="saveSettings" class="btn primary wide" type="button">Save settings</button>
 </dialog>
-<script src="app.js?v=3" defer></script>
+<script src="app.js?v=4" defer></script>
 </body>
 </html>
