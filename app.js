@@ -139,7 +139,7 @@ if("IntersectionObserver"in window){new IntersectionObserver(entries=>{entries.f
  if(en.isIntersecting&&en.intersectionRatio>=.55&&bottomArmed){bottomArmed=false;celebrate()}
  if(!en.isIntersecting)bottomArmed=true})},{threshold:[0,.55,.9]}).observe($("skyBottom"))}
 observeReveals();
-if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v11-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v11-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
+if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v12-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v12-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
 
 // ===== v9 Sky: Best Sky Window, radar, air quality, moon & sun, feature cards =====
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -167,14 +167,14 @@ function renderSkyWindow(){const h=weather.hourly,start=hourIndexNow(),n=Math.mi
  const sunset=new Date(weather.daily.sunset[0]);
  let advice="";
  if(rainAt===0)advice="Rain is likely right now — waterproofs on, or wait for the window above.";
- else if(rainAt>0)advice=`Rain likely from about ${fmt(new Date(h.time[start+rainAt]))}. Head out in the best window and aim to be back before then.`;
- else advice="No serious rain signal in the next day and a half — pick your moment.";
- if(new Date()<sunset)advice+=` Golden hour starts around ${fmt(new Date(sunset-45*60000))}, sunset ${fmt(sunset)}.`;
+ else if(rainAt>0)advice=`Rain from ~${fmt(new Date(h.time[start+rainAt]))} — be back before then.`;
+ else advice="No serious rain soon — pick your moment.";
+ if(new Date()<sunset)advice+=` Golden hour ${fmt(new Date(sunset-45*60000))}.`;
  $("skyAdvice").textContent=advice;
  $("skyTimeline").innerHTML=scores.slice(0,24).map((s,k)=>{const inBest=k>=best.i&&k<best.i+best.len;
   const rainy=(h.precipitation_probability?.[start+k]??0)>=55;
   const hr=new Intl.DateTimeFormat(undefined,{hour:"numeric",timeZone:weather.timezone}).format(new Date(h.time[start+k]));
-  return `<div class="sky-bar${inBest?" best":rainy?" rainy":""}" style="height:${Math.max(14,s*.58)}px" title="${hr}: score ${s}">${k%6===0?`<span>${hr}</span>`:""}</div>`}).join("")}
+  return `<div class="sky-bar${inBest?" best":rainy?" rainy":""}" style="height:${Math.max(10,s*.4)}px" title="${hr}: score ${s}">${k%6===0?`<span>${hr}</span>`:""}</div>`}).join("")}
 // --- interactive tile maps: pan, pinch/wheel/button zoom, fullscreen (v10) ---
 function tileXY(lat,lon,z){const n=2**z,x=(lon+180)/360*n,latR=lat*Math.PI/180;
  const y=(1-Math.log(Math.tan(latR)+1/Math.cos(latR))/Math.PI)/2*n;return{x,y,n}}
@@ -188,8 +188,8 @@ const maps={radar:makeMap("radarMap","radarShell","radarFull"),aq:makeMap("aqMap
 let mapsPlaceKey=settings.place.latitude+","+settings.place.longitude;
 function projectOnMap(m,la,lo,w,hgt){const c=tileXY(m.lat,m.lon,m.zoom),p=tileXY(la,lo,m.zoom);
  return{left:p.x*256-(c.x*256-w/2),top:p.y*256-(c.y*256-hgt/2)}}
-function baseTileUrl(z,x,y){return `https://basemaps.cartocdn.com/light_all/${z}/${x}/${y}.png`}
-function baseTileFallback(z,x,y){return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`}
+function baseTileUrl(z,x,y){return `https://tile.openstreetmap.org/${z}/${x}/${y}.png`}
+function baseTileFallback(z,x,y){return `https://tile.openstreetmap.de/${z}/${x}/${y}.png`}
 function drawMap(m){const el=m.el;if(!el)return;const w=el.clientWidth||340,hgt=el.clientHeight||212,z=m.zoom;
  const{x,y,n}=tileXY(m.lat,m.lon,z),cx=x*256,cy=y*256;let html="";m.tileOk=0;m.tileErr=0;
  const x0=Math.floor((cx-w/2)/256)-1,x1=Math.floor((cx+w/2)/256)+1,y0=Math.floor((cy-hgt/2)/256)-1,y1=Math.floor((cy+hgt/2)/256)+1;
@@ -339,15 +339,15 @@ function renderMoon(){const p=settings.place,now=new Date(),ill=moonIllumination
  $("moonDisc").innerHTML=`<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#2c5378"/>
   <path d="M50 6 A44 44 0 0 1 50 94 A${rx.toFixed(1)} 44 0 0 ${termSweep} 50 6 Z" fill="#fdf6d8" transform="${waxing?"":"scale(-1,1) translate(-100,0)"}"/>
   <circle cx="38" cy="40" r="6" fill="rgba(180,200,220,.35)"/><circle cx="60" cy="62" r="8" fill="rgba(180,200,220,.28)"/><circle cx="66" cy="34" r="4" fill="rgba(180,200,220,.3)"/></svg>`;
- $("moonFacts").innerHTML=`<b>${Math.round(lit*100)}% lit</b> · ${age} days old<br>`+
-  (pos.altitude>0?`Up now: <b>${Math.round(pos.altitude)}°</b> above the horizon, towards <b>${compass16(pos.azimuth)}</b> (${Math.round(pos.azimuth)}°)`
-   :`Below the horizon now (${Math.round(pos.altitude)}°), towards ${compass16(pos.azimuth)}`)+
-  `<br>Moonrise <b>${fmtT(rs.rise)}</b> · Moonset <b>${fmtT(rs.set)}</b>`;
+ $("moonFacts").innerHTML=`<b>${Math.round(lit*100)}% lit</b> · ${age}d old<br>`+
+  (pos.altitude>0?`Up <b>${Math.round(pos.altitude)}°</b> · <b>${compass16(pos.azimuth)}</b>`
+   :`Below horizon · ${compass16(pos.azimuth)}`)+
+  `<br>Rise <b>${fmtT(rs.rise)}</b> · Set <b>${fmtT(rs.set)}</b>`;
  // sun arc
  const sr=new Date(weather.daily.sunrise[0]),ss=new Date(weather.daily.sunset[0]);
  const frac=clamp((now-sr)/(ss-sr),0,1),ang=Math.PI*(1-frac);
  const sx=160+Math.cos(ang)*132,sy=92-Math.sin(ang)*72;
- $("sunArc").innerHTML=`<svg viewBox="0 0 320 104"><path d="M28 92 A132 72 0 0 1 292 92" fill="none" stroke="#b9d9f6" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round"/>
+ $("sunArc").innerHTML=`<svg viewBox="0 0 320 88"><path d="M28 92 A132 72 0 0 1 292 92" fill="none" stroke="#b9d9f6" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round"/>
   <line x1="14" y1="92" x2="306" y2="92" stroke="#8fc7f5" stroke-width="3" stroke-linecap="round"/>
   <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="11" fill="#ffe28a" stroke="#f5c451" stroke-width="3"/>
   <text x="28" y="103" font-size="10" fill="#52779c" text-anchor="middle">Sunrise ${fmtT(sr)}</text>
@@ -364,13 +364,13 @@ function renderFeatures(){const c=weather.current,h=weather.hourly,d=weather.dai
  const dir=c.wind_direction_10m;
  const compass=`<svg class="compass" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="21" fill="rgba(255,255,255,.75)" stroke="#b9d9f6" stroke-width="2"/><text x="24" y="11" font-size="8" font-weight="700" fill="#52779c" text-anchor="middle">N</text><g transform="rotate(${dir} 24 24)"><path d="M24 8 L28 26 L24 22 L20 26 Z" fill="#2370b8"/></g><circle cx="24" cy="24" r="2.6" fill="#14558f"/></svg>`;
  const cards=[
-  ["Precipitation",rainMm<.1?"Dry next 6h":rainMm.toFixed(1)+" mm",`Highest rain chance ${rainChance}% in the next 6 hours.`],
-  ["Feels like",temp(c.apparent_temperature),`Actual ${temp(c.temperature_2m)} · today ${temp(d.apparent_temperature_min?.[0]??d.temperature_2m_min[0])} to ${temp(d.apparent_temperature_max?.[0]??d.temperature_2m_max[0])}.`],
+  ["Precipitation",rainMm<.1?"Dry next 6h":rainMm.toFixed(1)+" mm",`Rain chance ≤${rainChance}% (6h).`],
+  ["Feels like",temp(c.apparent_temperature),`Actual ${temp(c.temperature_2m)}.`],
   ["Humidity",Math.round(c.relative_humidity_2m)+"%",dew!=null?`Dew point ${temp(dew)}.`:""],
   ["UV index",(Math.round(uv*10)/10)+" · "+uvLabel,`Today's max ${d.uv_index_max[0]??"—"}.`],
-  ["Visibility",vis!=null?(vis>=10000?"10+ km":(vis/1000).toFixed(1)+" km"):"—",vis!=null&&vis<1000?"Poor — take care travelling.":vis!=null&&vis<5000?"A bit murky.":"Clear views."],
-  ["Pressure",Math.round(pNow)+" hPa",trend+" over the next 6 hours."],
-  ["Wind",`${wind(c.wind_speed_10m)} ${compass16(dir)}`,compass+`Gusts ${wind(c.wind_gusts_10m)} · from ${Math.round(dir)}°.`],
+  ["Visibility",vis!=null?(vis>=10000?"10+ km":(vis/1000).toFixed(1)+" km"):"—",vis!=null&&vis<1000?"Poor — take care.":vis!=null&&vis<5000?"A bit murky.":"Clear views."],
+  ["Pressure",Math.round(pNow)+" hPa",trend+" (6h)."],
+  ["Wind",`${wind(c.wind_speed_10m)} ${compass16(dir)}`,compass+`Gusts ${wind(c.wind_gusts_10m)}.`],
   ["Cloud cover",Math.round(c.cloud_cover??0)+"%",(c.cloud_cover??0)<20?"Mostly clear sky.":(c.cloud_cover??0)<70?"Broken cloud.":"Blanket of cloud."]];
  $("featureGrid").innerHTML=cards.map((x,n)=>`<article class="feature glass" style="animation-delay:${n*50}ms"><span>${x[0]}</span><strong>${x[1]}</strong><p>${x[2]}</p></article>`).join("")}
 // lazy-load maps when scrolled near; refresh when place changes
