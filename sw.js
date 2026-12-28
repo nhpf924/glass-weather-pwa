@@ -1,5 +1,5 @@
-const VERSION="glass-weather-v8-compact";
-const CORE=["./","index.html","styles.css?v=8","app.js?v=8","manifest.webmanifest"];
+const VERSION="glass-weather-v9-sky";
+const CORE=["./","index.html","styles.css?v=9","app.js?v=9","manifest.webmanifest"];
 const ICONS=["icons/image.png","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/favicon-64.png","icons/icon-192.svg","icons/icon-512.svg","icons/icon-maskable-512.svg","icons/apple-touch-icon.svg","icons/favicon.svg"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(async c=>{await c.addAll(CORE);await Promise.allSettled(ICONS.map(u=>c.add(u)))}).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

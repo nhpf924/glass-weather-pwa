@@ -5,7 +5,13 @@ Calm blue-and-white liquid glass weather app, published with GitHub Pages.
 **Live app:** https://nhpf924.github.io/glass-weather-pwa/
 
 ## Features
-- Current conditions, next 24 hours and 7-day forecast from [Open-Meteo](https://open-meteo.com/)
+- Current conditions, next 24 hours and 10-day forecast from [Open-Meteo](https://open-meteo.com/)
+- **Best Sky Window**: hourly score timeline and the best time to be outside, with rain/leave-by guidance
+- Animated rain radar map ([RainViewer](https://www.rainviewer.com/) tiles over OpenStreetMap)
+- Air quality map and AQI number with PM2.5/PM10/NO2/ozone/pollen (Open-Meteo Air Quality API)
+- Moon phase, illumination, position (altitude/azimuth), moonrise/moonset and Sun arc, calculated on-device
+- Apple Weather-style scroll cards: precipitation, feels-like, humidity/dew point, UV, visibility, pressure trend, wind compass, cloud cover
+- Everything is free — no premium tier, no codes, no account
 - Default place: Berlin (52.52, 13.41)
 - Celsius/Fahrenheit and km/h/mph settings
 - Location by phone GPS (only when you tap the button) or town search
