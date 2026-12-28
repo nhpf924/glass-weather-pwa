@@ -139,4 +139,4 @@ if("IntersectionObserver"in window){new IntersectionObserver(entries=>{entries.f
  if(en.isIntersecting&&en.intersectionRatio>=.55&&bottomArmed){bottomArmed=false;celebrate()}
  if(!en.isIntersecting)bottomArmed=true})},{threshold:[0,.55,.9]}).observe($("skyBottom"))}
 observeReveals();
-if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v6-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v6-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
+if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v7-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v7-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}

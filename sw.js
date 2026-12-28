@@ -1,6 +1,6 @@
-const VERSION="glass-weather-v6-install";
-const CORE=["./","index.html","styles.css?v=6","app.js?v=6","manifest.webmanifest"];
-const ICONS=["icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/favicon-64.png","icons/icon-192.svg","icons/icon-512.svg","icons/icon-maskable-512.svg","icons/apple-touch-icon.svg","icons/favicon.svg"];
+const VERSION="glass-weather-v7-icon";
+const CORE=["./","index.html","styles.css?v=7","app.js?v=7","manifest.webmanifest"];
+const ICONS=["icons/image.png","icons/apple-touch-icon.png","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/favicon-64.png","icons/icon-192.svg","icons/icon-512.svg","icons/icon-maskable-512.svg","icons/apple-touch-icon.svg","icons/favicon.svg"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(async c=>{await c.addAll(CORE);await Promise.allSettled(ICONS.map(u=>c.add(u)))}).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==VERSION).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener("fetch",e=>{const url=new URL(e.request.url);

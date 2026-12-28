@@ -11,17 +11,17 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Glass Weather">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="icon" type="image/png" sizes="180x180" href="icons/image.png">
 <link rel="icon" type="image/svg+xml" sizes="any" href="icons/favicon.svg">
-<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
-<link rel="shortcut icon" type="image/png" sizes="64x64" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/image.png">
+<link rel="shortcut icon" type="image/png" sizes="180x180" href="icons/image.png">
 <style>html{background:#bcdfff}body{background:linear-gradient(180deg,#bcdfff 0,#dcefff 34%,#eef7ff 70%,#f7fbff 100%)}[hidden]{display:none!important}html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}*,*::before,*::after{box-sizing:border-box}.app{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:520px;margin:0 auto}.app>*{min-width:0;max-width:100%}img,svg{max-width:100%}</style>
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 <main class="app">
   <header class="topbar glass">
-    <div class="brand"><img src="icons/icon-192.png" onerror="this.onerror=null;this.src='icons/icon-192.svg'" alt="" width="42" height="42"><div><h1>Glass Weather</h1><p id="placeLine">Berlin, Germany</p></div></div>
+    <div class="brand"><img src="icons/image.png" onerror="this.onerror=null;this.src='icons/icon-192.svg'" alt="" width="42" height="42"><div><h1>Glass Weather</h1><p id="placeLine">Berlin, Germany</p></div></div>
     <div class="actions">
       <button id="installBtn" class="btn soft" type="button">Install app</button>
       <button id="settingsBtn" class="btn soft" type="button" aria-haspopup="dialog">Settings</button>
@@ -92,7 +92,7 @@
     <p id="skyBottomMsg" class="sky-bottom-msg" role="status" aria-live="polite">Psst — scroll right to the bottom…</p>
   </section>
 
-  <footer class="muted small">Weather data: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>. Settings and place are saved only in this browser. <span id="updated"></span> <span aria-label="Version">v6 Install</span></footer>
+  <footer class="muted small">Weather data: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a>. Settings and place are saved only in this browser. <span id="updated"></span> <span aria-label="Version">v7 Icon</span></footer>
 </main>
 
 
@@ -137,6 +137,6 @@
   <div class="row wrap quick" id="quickPlaces"></div>
   <button id="saveSettings" class="btn primary wide" type="button">Save settings</button>
 </dialog>
-<script src="app.js?v=6" defer></script>
+<script src="app.js?v=7" defer></script>
 </body>
 </html>
