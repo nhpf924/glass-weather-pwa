@@ -75,17 +75,37 @@ const quick=[["Berlin",52.52,13.41,"Germany"],["London",51.5074,-0.1278,"United 
 $("quickPlaces").innerHTML=quick.map((q,i)=>`<button class="btn soft" type="button" data-i="${i}">${q[0]}</button>`).join("");
 $("quickPlaces").querySelectorAll("button").forEach(b=>b.onclick=()=>{const q=quick[+b.dataset.i];settings.place={name:q[0],admin:"",country:q[3],latitude:q[1],longitude:q[2]};settings.setupDone=true;save();$("setupCard").hidden=true;closeDialog();setStatus("Showing weather for "+q[0]+".");loadWeather();});
 const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
-window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;$("installBtn").hidden=false;$("installCard").hidden=false});
-$("installBtn").onclick=async()=>{if(deferredInstall){deferredInstall.prompt();const choice=await deferredInstall.userChoice;deferredInstall=null;
-  if(choice&&choice.outcome==="accepted"){$("installCard").hidden=true;setStatus("Installed — find Glass Weather on your Home Screen.")}
-  else showInstallHelp();return}
- showInstallHelp();$("installCard").scrollIntoView({behavior:"smooth",block:"nearest"})};
-function showInstallHelp(){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
- $("installText").textContent=standalone?"Already installed — you’re using the Home Screen app.":ios?"In Safari, tap the Share button, then “Add to Home Screen”, then Add.":"Use your browser menu’s Install or Add to Home Screen option.";
- $("installCard").hidden=false}
+const INSTALL_URL="https://nhpf924.github.io/glass-weather-pwa/";
+const ua=navigator.userAgent||"";
+const isIOS=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const isSafari=/safari/i.test(ua)&&!/crios|fxios|edgios|opios|chrome|chromium|android/i.test(ua);
+const inAppBrowser=/fban|fbav|instagram|line\/|twitter|micromessenger|snapchat|tiktok/i.test(ua);
+function markInstalled(){const b=$("installBtn");b.textContent="Installed ✓";$("installCard").hidden=true}
+function openInstallSheet(){const dlg=$("installDialog"),status=$("installSheetStatus"),steps=$("installSteps"),warn=$("installBrowserWarn");
+ if(standalone){status.textContent="Already installed — you’re using the Home Screen app. Nice one.";steps.hidden=true}
+ else{steps.hidden=false;
+  status.textContent=isIOS?"Three taps in Safari and it lives on your Home Screen like a real app.":"Install it for a Home Screen icon and full-screen app feel.";
+  if(inAppBrowser||(isIOS&&!isSafari)){warn.hidden=false;warn.textContent="You’re in an in-app browser, which can’t install apps. Copy the link below, paste it into Safari, then follow the steps."}
+  else warn.hidden=true;
+  $("nativeInstallBtn").hidden=!deferredInstall}
+ if(typeof dlg.showModal==="function"&&!dlg.open)dlg.showModal();else dlg.setAttribute("open","")}
+async function nativeInstall(){if(!deferredInstall){openInstallSheet();return}
+ deferredInstall.prompt();const choice=await deferredInstall.userChoice;deferredInstall=null;$("nativeInstallBtn").hidden=true;
+ if(choice&&choice.outcome==="accepted"){markInstalled();setStatus("Installed — find Glass Weather on your Home Screen.")}
+ else openInstallSheet()}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;if(!standalone){$("installBtn").hidden=false;if(!localStorage.getItem("glass-weather-install-dismissed"))$("installCard").hidden=false;$("nativeInstallBtn").hidden=false}});
+window.addEventListener("appinstalled",()=>{deferredInstall=null;markInstalled();setStatus("Installed — find Glass Weather on your Home Screen.")});
+$("installBtn").onclick=()=>{if(deferredInstall&&!standalone)nativeInstall();else openInstallSheet()};
+$("installHowBtn").onclick=openInstallSheet;
+$("nativeInstallBtn").onclick=nativeInstall;
+$("copyLinkBtn").onclick=async()=>{const msg=$("copyMsg");
+ try{if(navigator.clipboard&&navigator.clipboard.writeText)await navigator.clipboard.writeText(INSTALL_URL);
+  else{const ta=document.createElement("textarea");ta.value=INSTALL_URL;ta.style.position="fixed";ta.style.opacity="0";document.body.appendChild(ta);ta.select();document.execCommand("copy");ta.remove()}
+  msg.textContent="Link copied — paste it into Safari."}
+ catch{msg.textContent="Copy this link: "+INSTALL_URL}};
 $("installDismiss").onclick=()=>{$("installCard").hidden=true;localStorage.setItem("glass-weather-install-dismissed","1")};
-if(!standalone&&!localStorage.getItem("glass-weather-install-dismissed")){const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);$("installText").textContent=ios?"In Safari, tap Share, then Add to Home Screen.":"Use your browser menu’s Install or Add to Home Screen option.";$("installCard").hidden=false}
-if(standalone)$("installBtn").textContent="Installed ✓";
+if(!standalone&&!localStorage.getItem("glass-weather-install-dismissed")){$("installText").textContent=isIOS?"Add it to your Home Screen for the cloud icon and full-screen app. Takes about 10 seconds in Safari.":"Add it to your Home Screen for full-screen, app-like use.";$("installCard").hidden=false}
+if(standalone)markInstalled();
 if(!settings.setupDone)$("setupCard").hidden=false;
 syncSettings();loadWeather();setInterval(loadWeather,15*60*1000);
 
@@ -119,4 +139,4 @@ if("IntersectionObserver"in window){new IntersectionObserver(entries=>{entries.f
  if(en.isIntersecting&&en.intersectionRatio>=.55&&bottomArmed){bottomArmed=false;celebrate()}
  if(!en.isIntersecting)bottomArmed=true})},{threshold:[0,.55,.9]}).observe($("skyBottom"))}
 observeReveals();
-if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v5-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v5-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
+if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v6-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v6-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}

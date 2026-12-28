@@ -13,13 +13,14 @@ Calm blue-and-white liquid glass weather app, published with GitHub Pages.
 - Settings saved only in your browser on this device; no account, password or tracking
 
 ## Install on iPhone
+Tap **Install app** in the app for a guided sheet, or:
 1. Open the live app in Safari.
 2. Tap **Share**.
-3. Tap **Add to Home Screen**, then **Add**.
+3. Tap **Add to Home Screen**, keep **Open as Web App** on, then tap **Add**.
 
 On Android/desktop Chrome or Edge, use the in-app **Install app** button if offered, or the browser menu's Install option.
 
 ## Notes
 This static GitHub Pages version intentionally has no email sign-in: GitHub Pages cannot securely store accounts. The optional name/email field in Settings is a local label only and never leaves the device.
 
-PNG icons are stored as base64 text in `icons/` and decoded during the GitHub Actions Pages build.
+Real PNG icons live in `icons/` (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `maskable-512.png`, `favicon-64.png`) because iOS ignores SVG home-screen icons. Base64 copies (`icons/*.png.b64`) are kept so the `Decode PNG icons` workflow can regenerate them.
