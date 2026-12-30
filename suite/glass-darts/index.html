@@ -1,0 +1,17 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Glass Darts</title><link rel=manifest href=manifest.json><meta name=theme-color content="#a8d4ff"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(160deg,#dff1ff,#a8d4ff 55%,#eaf7ff);color:#123;min-height:100vh;padding:18px}
+.card{background:rgba(255,255,255,.55);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);border-radius:28px;padding:20px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:760px;margin:14px auto}
+h1{margin:0 0 6px;font-size:34px;letter-spacing:-.5px}.sub{opacity:.75;margin:0 0 16px}
+button,input,select,textarea{font:inherit;border-radius:16px;border:1px solid rgba(255,255,255,.9);padding:12px 14px;background:rgba(255,255,255,.75)}
+button{background:#1b7cff;color:white;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.7);color:#123}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+a.app{display:block;text-decoration:none;color:#123;background:rgba(255,255,255,.6);border-radius:24px;padding:18px;border:1px solid #fff}
+.big{font-size:48px;font-weight:800}.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff8}
+li{margin:8px 0}small{opacity:.7}
+</style></head><body><main class=card><h1>Glass Darts</h1><p class=sub>501 scorer + checkout helper</p><div class=row><div><small>You</small><div class=big id=a>501</div></div><div><small>Opponent</small><div class=big id=b>501</div></div></div>
+<p id=turn>Your throw</p><div class=row><input id=score type=number min=0 max=180 placeholder="Score e.g. 85"><button onclick=throwD()>Throw</button></div>
+<p>Checkout: <b id=out>—</b></p><button class=ghost onclick=reset()>Reset leg</button><ul id=log></ul><p><small><a href="../">← Glass Suite hub</a> · Works offline after first load where cached · Data stays on this device unless stated</small></p></main><script>let s=[501,501],t=0;const co={170:'T20 T20 Bull',167:'T20 T19 Bull',164:'T20 T18 Bull',161:'T20 T17 Bull',160:'T20 T20 D20',100:'T20 D20',80:'T20 D10',60:'20 D20',40:'D20',32:'D16',16:'D8'};
+function upd(){a.textContent=s[0];b.textContent=s[1];turn.textContent=t?'Opponent throw':'Your throw';out.textContent=co[s[t]]||(s[t]<=170?'Set up a double':'—')}
+function throwD(){let v=+score.value||0;if(v<0||v>180)return alert('0–180');let n=s[t]-v;if(n<0||n==1){log.innerHTML='<li>Bust</li>'+log.innerHTML}else{s[t]=n;log.innerHTML=`<li>${t?'Opp':'You'} scored ${v} → ${n}</li>`+log.innerHTML;if(n==0)alert(t?'Opponent wins':'You win! 🎯')}t=1-t;score.value='';upd()}
+function reset(){s=[501,501];t=0;log.innerHTML='';upd()}upd();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>

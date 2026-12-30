@@ -1,0 +1,16 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Glass Sky</title><link rel=manifest href=manifest.json><meta name=theme-color content="#a8d4ff"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(160deg,#dff1ff,#a8d4ff 55%,#eaf7ff);color:#123;min-height:100vh;padding:18px}
+.card{background:rgba(255,255,255,.55);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);border-radius:28px;padding:20px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:760px;margin:14px auto}
+h1{margin:0 0 6px;font-size:34px;letter-spacing:-.5px}.sub{opacity:.75;margin:0 0 16px}
+button,input,select,textarea{font:inherit;border-radius:16px;border:1px solid rgba(255,255,255,.9);padding:12px 14px;background:rgba(255,255,255,.75)}
+button{background:#1b7cff;color:white;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.7);color:#123}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+a.app{display:block;text-decoration:none;color:#123;background:rgba(255,255,255,.6);border-radius:24px;padding:18px;border:1px solid #fff}
+.big{font-size:48px;font-weight:800}.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff8}
+li{margin:8px 0}small{opacity:.7}
+</style></head><body><main class=card><h1>Glass Sky</h1><p class=sub>Moon, stars & Best Sky Window</p><div class=big id=moon>🌙</div><p id=phase></p><canvas id=stars width=700 height=260 style="width:100%;border-radius:20px;background:#0b2a55"></canvas>
+<h3>Best Sky Window</h3><p id=best></p><button onclick=calc()>Recalculate tonight</button><p><small><a href="../">← Glass Suite hub</a> · Works offline after first load where cached · Data stays on this device unless stated</small></p></main><script>function calc(){let now=new Date(),syn=29.53058867,known=new Date('2024-01-11T11:57Z'),age=((now-known)/864e5)%syn,ill=Math.round((1-Math.cos(2*Math.PI*age/syn))/2*100);
+phase.textContent=`Moon age ${age.toFixed(1)} days · ${ill}% illuminated`;moon.textContent=ill<5?'🌑':ill<45?'🌒':ill<55?'🌓':ill<95?'🌔':'🌕';
+best.textContent='Best window tonight: after sunset, away from streetlights. Moonlight '+(ill>70?'bright — planets & Moon best.':'low — stars best.');
+let c=stars.getContext('2d');c.clearRect(0,0,700,260);for(let i=0;i<220;i++){c.fillStyle=`rgba(255,255,255,${Math.random()})`;c.beginPath();c.arc(Math.random()*700,Math.random()*260,Math.random()*1.8,0,7);c.fill()}}calc();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>

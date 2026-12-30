@@ -1,0 +1,14 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Glass Music</title><link rel=manifest href=manifest.json><meta name=theme-color content="#a8d4ff"><style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(160deg,#dff1ff,#a8d4ff 55%,#eaf7ff);color:#123;min-height:100vh;padding:18px}
+.card{background:rgba(255,255,255,.55);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);border-radius:28px;padding:20px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:760px;margin:14px auto}
+h1{margin:0 0 6px;font-size:34px;letter-spacing:-.5px}.sub{opacity:.75;margin:0 0 16px}
+button,input,select,textarea{font:inherit;border-radius:16px;border:1px solid rgba(255,255,255,.9);padding:12px 14px;background:rgba(255,255,255,.75)}
+button{background:#1b7cff;color:white;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.7);color:#123}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+a.app{display:block;text-decoration:none;color:#123;background:rgba(255,255,255,.6);border-radius:24px;padding:18px;border:1px solid #fff}
+.big{font-size:48px;font-weight:800}.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff8}
+li{margin:8px 0}small{opacity:.7}
+</style></head><body><main class=card><h1>Glass Music</h1><p class=sub>Player skin & local playlists (demo tones)</p><div class=big>🎵</div><p id=now>Demo tone playlist — add your own files later; no copyrighted music included.</p>
+<div class=row><button onclick=play()>▶ Play demo</button><button class=ghost onclick=stop()>■ Stop</button></div><ul><li>Glass Dawn (tone)</li><li>Harbour Lights (tone)</li><li>180 Energy (tone)</li></ul><p><small><a href="../">← Glass Suite hub</a> · Works offline after first load where cached · Data stays on this device unless stated</small></p></main><script>let ctx,osc;function play(){stop();ctx=new AudioContext();osc=ctx.createOscillator();osc.frequency.value=440;let g=ctx.createGain();g.gain.value=.08;osc.connect(g).connect(ctx.destination);osc.start();now.textContent='Playing demo tone…'}
+function stop(){if(osc)osc.stop();osc=null}
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
