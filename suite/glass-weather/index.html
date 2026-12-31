@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glass Weather · Project Glass</title>
+<meta name="description" content="Calm blue-and-white liquid glass weather PWA powered by Open-Meteo.">
+<meta name="theme-color" content="#bcdfff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Glass Weather">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="180x180" href="../../icons/image.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../../icons/image.png">
+<link rel="shortcut icon" type="image/png" sizes="180x180" href="../../icons/image.png">
+<style>html{background:#bcdfff}body{background:linear-gradient(180deg,#bcdfff 0,#dcefff 34%,#eef7ff 70%,#f7fbff 100%)}[hidden]{display:none!important}html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}*,*::before,*::after{box-sizing:border-box}.app{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:520px;margin:0 auto}.app>*{min-width:0;max-width:100%}img,svg{max-width:100%}</style>
+<link rel="stylesheet" href="styles.css?v=12">
+</head>
+<body>
+<main class="app">
+  <header class="topbar glass">
+    <div class="brand"><img src="../../icons/image.png" onerror="this.onerror=null;this.src='icon.svg'" alt="" width="42" height="42"><div><h1>Glass Weather</h1><p id="placeLine">Berlin, Germany</p></div></div>
+    <div class="actions">
+      <button id="installBtn" class="btn soft" type="button">Install app</button>
+      <button id="settingsBtn" class="btn soft" type="button" aria-haspopup="dialog">Settings</button>
+      <button id="refreshBtn" class="btn primary" type="button"><span class="btn-label">Refresh</span></button>
+    </div>
+  </header>
+
+  <section id="installCard" class="card glass install" hidden>
+    <div><strong>Get the app icon</strong><p id="installText">Add Glass Weather to your Home Screen for full-screen, app-like use. Takes about 10 seconds.</p></div>
+    <div class="install-actions">
+      <button id="installHowBtn" class="btn primary" type="button">Show me how</button>
+      <button id="installDismiss" class="btn soft" type="button" aria-label="Dismiss install help">Not now</button>
+    </div>
+  </section>
+
+  <section id="setupCard" class="card glass" hidden>
+    <h2>Set up your weather</h2>
+    <p class="muted">Choose your units and place. Settings are saved on this device only — no account or password.</p>
+    <div class="grid2">
+      <label>Temperature
+        <select id="setupTempUnit"><option value="c">Celsius (°C)</option><option value="f">Fahrenheit (°F)</option></select>
+      </label>
+      <label>Wind
+        <select id="setupWindUnit"><option value="kmh">km/h</option><option value="mph">mph</option></select>
+      </label>
+    </div>
+    <div class="row wrap">
+      <button id="setupLocate" class="btn primary" type="button">Use my phone location</button>
+      <span class="muted">or</span>
+      <form id="setupTownForm" class="inline-form"><input id="setupTown" type="search" placeholder="Type your town" autocomplete="off" aria-label="Town"><button class="btn soft" type="submit">Search</button></form>
+    </div>
+    <p id="setupMsg" class="inline-msg" role="status" aria-live="polite"></p><div id="setupResults" class="results"></div>
+    <button id="setupSkip" class="btn ghost" type="button">Keep Berlin and continue</button>
+  </section>
+
+  <p id="status" class="status" role="status" aria-live="polite">Loading weather…</p>
+  <section id="errorCard" class="card glass error" hidden><h2>Couldn’t load weather</h2><p id="errorText"></p><button id="retryBtn" class="btn primary" type="button">Try again</button></section>
+
+  <section class="hero-combined glass" aria-labelledby="currentHeading">
+    <div class="hero">
+      <div>
+        <p class="eyebrow" id="localTime">—</p>
+        <h2 id="currentHeading"><span id="currentTemp">--°</span></h2>
+        <p id="condition" class="condition">—</p>
+        <p id="feelsLike" class="muted">—</p>
+        <p id="todayRange" class="muted">—</p>
+      </div>
+      <div id="heroIcon" class="hero-icon" aria-hidden="true"></div>
+    </div>
+    <div class="sky-window" aria-labelledby="skyTitle">
+      <div class="section-head"><h2 id="skyTitle">Best Sky Window</h2><span id="skyScore" class="score-pill">—</span></div>
+      <p id="skyWindowText" class="sky-main">Finding the best time to be outside…</p>
+      <div id="skyTimeline" class="sky-timeline" aria-label="Hourly sky score timeline"></div>
+      <p id="skyAdvice" class="muted sky-advice"></p>
+    </div>
+    <div class="details" id="detailsGrid" aria-label="Weather details"></div>
+  </section>
+
+  <section class="card glass">
+    <div class="section-head"><h2>Next 24 hours</h2><span class="muted">Temperature · rain chance · wind</span></div>
+    <div id="hourChart" class="chart" aria-hidden="true"></div>
+    <div id="hours" class="hours" tabindex="0" aria-label="Hourly forecast"></div>
+  </section>
+
+  <section class="card glass">
+    <div class="section-head"><h2>10-day forecast</h2><span class="muted">Tap a day for detail</span></div>
+    <div id="days" class="days"></div>
+  </section>
+
+  <section class="card glass map-card" aria-labelledby="radarTitle">
+    <div class="section-head"><h2 id="radarTitle">Weather radar</h2><span id="radarTime" class="muted">Loading…</span></div>
+    <div class="map-shell" id="radarShell">
+      <div id="radarMap" class="tile-map" role="application" aria-label="Rain radar map. Drag to move, pinch or use buttons to zoom."><div class="map-loading">Loading radar map…</div></div>
+      <div class="map-controls"><button id="radarRetry" class="btn soft" type="button" hidden>Retry radar</button><button id="radarPlay" class="btn soft" type="button">Play</button><button id="radarZoomOut" class="btn soft" type="button" aria-label="Zoom radar out">−</button><button id="radarZoomIn" class="btn soft" type="button" aria-label="Zoom radar in">+</button><button id="radarCentre" class="btn soft" type="button">Centre</button><button id="radarFull" class="btn primary" type="button" aria-expanded="false">Full screen</button><span class="muted small">Drag to move · pinch to zoom<br>Radar: <a href="https://www.rainviewer.com/" rel="noopener">RainViewer</a> · Map © OpenStreetMap contributors</span></div>
+    </div>
+  </section>
+
+  <section class="card glass map-card" aria-labelledby="aqTitle">
+    <div class="section-head"><h2 id="aqTitle">Air quality</h2><span id="aqBadge" class="score-pill">—</span></div>
+    <p id="aqText" class="sky-main">Checking the air…</p>
+    <div class="map-shell" id="aqShell">
+      <div id="aqMap" class="tile-map" role="application" aria-label="Air quality map. Drag to move, pinch or use buttons to zoom."><div class="map-loading">Loading air map…</div></div>
+      <div class="map-controls"><button id="aqRetry" class="btn soft" type="button" hidden>Retry air map</button><button id="aqZoomOut" class="btn soft" type="button" aria-label="Zoom air quality map out">−</button><button id="aqZoomIn" class="btn soft" type="button" aria-label="Zoom air quality map in">+</button><button id="aqCentre" class="btn soft" type="button">Centre</button><button id="aqFull" class="btn primary" type="button" aria-expanded="false">Full screen</button><span class="muted small">Drag to move · pinch to zoom<br>Air data: <a href="https://open-meteo.com/en/docs/air-quality-api" rel="noopener">Open-Meteo Air Quality</a> · Map © OpenStreetMap contributors</span></div>
+    </div>
+    <div id="aqDetails" class="aq-details"></div>
+  </section>
+
+  <h2 id="featuresTitle" class="duo-title">Sky details</h2>
+  <section id="featureGrid" class="duo-grid" aria-labelledby="featuresTitle"></section>
+
+  <section class="duo-grid" aria-label="Moon and Sun">
+    <article class="card glass half moon-card" aria-labelledby="moonTitle">
+      <div class="section-head"><h2 id="moonTitle">Moon</h2><span id="moonPhaseName" class="score-pill">—</span></div>
+      <div id="moonDisc" class="moon-disc" aria-hidden="true"></div>
+      <div class="moon-facts" id="moonFacts">Calculating the Moon…</div>
+    </article>
+    <article class="card glass half sun-card" aria-labelledby="sunTitle">
+      <div class="section-head"><h2 id="sunTitle">Sun</h2></div>
+      <div id="sunArc" class="sun-arc" aria-hidden="true"></div>
+      <p class="muted small sun-note">Calculated on-device.</p>
+    </article>
+  </section>
+
+
+  <section id="skyBottom" class="sky-bottom" aria-label="Bottom of the sky">
+    <div id="droplets" class="droplets" aria-hidden="true"></div>
+    <button id="mascotBtn" class="mascot" type="button" aria-label="Tap the cloud for a little celebration">
+      <svg viewBox="0 0 120 96" aria-hidden="true"><g class="mascot-sun"><circle cx="88" cy="26" r="13" fill="#ffe28a" stroke="#f5c451" stroke-width="3"/></g><path d="M28 74a15 15 0 0 1 2-29.7A21 21 0 0 1 71 36a17 17 0 0 1 9 33z" fill="#fff" stroke="#b9d9f6" stroke-width="3"/><circle cx="46" cy="60" r="3.2" fill="#173a5e"/><circle cx="64" cy="60" r="3.2" fill="#173a5e"/><path d="M50 67q5 5 10 0" fill="none" stroke="#173a5e" stroke-width="3" stroke-linecap="round"/><ellipse cx="38" cy="67" rx="5" ry="3" fill="#ffb7c5" opacity=".8"/><ellipse cx="72" cy="67" rx="5" ry="3" fill="#ffb7c5" opacity=".8"/></svg>
+    </button>
+    <p id="skyBottomMsg" class="sky-bottom-msg" role="status" aria-live="polite">Psst — scroll right to the bottom…</p>
+  </section>
+
+  <footer class="muted small">Weather &amp; air: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> · Radar: RainViewer. Settings and place are saved only in this browser. <span id="updated"></span> <span aria-label="Version">v12 Tiny</span></footer>
+</main>
+
+
+<dialog id="installDialog" class="dialog glass install-sheet" aria-labelledby="installSheetTitle">
+  <form method="dialog" class="dialog-head"><h2 id="installSheetTitle">Install Glass Weather</h2><button class="btn soft" value="close" aria-label="Close install help">Close</button></form>
+  <p id="installSheetStatus" class="muted" role="status" aria-live="polite"></p>
+  <div id="installSteps">
+    <p id="installBrowserWarn" class="install-warn" hidden></p>
+    <ol class="install-steps">
+      <li><span class="step-num">1</span><div><strong>Tap Share</strong><p>At the bottom of Safari, tap the Share button <svg class="share-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></p></div></li>
+      <li><span class="step-num">2</span><div><strong>Tap “Add to Home Screen”</strong><p>Scroll down in the share sheet if you don’t see it straight away.</p></div></li>
+      <li><span class="step-num">3</span><div><strong>Keep “Open as Web App” on, tap Add</strong><p>That gives you the cloud icon and full-screen app.</p></div></li>
+    </ol>
+    <button id="nativeInstallBtn" class="btn primary wide" type="button" hidden>Install now</button>
+    <div class="install-share">
+      <div class="qr-box" aria-label="QR code linking to Glass Weather">
+        <svg viewBox="0 0 37 37" role="img" aria-label="QR code for nhpf924.github.io/glass-weather-pwa"><rect width="37" height="37" fill="#fff"/><path d="M2 2h7v1h-7zM10 2h1v1h-1zM16 2h2v1h-2zM20 2h3v1h-3zM24 2h3v1h-3zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM15 3h4v1h-4zM20 3h1v1h-1zM22 3h2v1h-2zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h2v1h-2zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h2v1h-2zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM11 5h2v1h-2zM15 5h2v1h-2zM20 5h1v1h-1zM24 5h3v1h-3zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h2v1h-2zM16 6h3v1h-3zM20 6h1v1h-1zM23 6h1v1h-1zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h5v1h-5zM16 7h1v1h-1zM18 7h3v1h-3zM22 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h2v1h-2zM20 9h4v1h-4zM3 10h7v1h-7zM11 10h7v1h-7zM19 10h4v1h-4zM29 10h2v1h-2zM34 10h1v1h-1zM2 11h1v1h-1zM4 11h4v1h-4zM9 11h1v1h-1zM12 11h2v1h-2zM16 11h2v1h-2zM19 11h8v1h-8zM28 11h2v1h-2zM31 11h2v1h-2zM34 11h1v1h-1zM4 12h2v1h-2zM8 12h3v1h-3zM12 12h1v1h-1zM14 12h1v1h-1zM19 12h1v1h-1zM23 12h2v1h-2zM26 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM7 13h1v1h-1zM10 13h2v1h-2zM19 13h2v1h-2zM23 13h3v1h-3zM27 13h2v1h-2zM30 13h5v1h-5zM6 14h4v1h-4zM12 14h1v1h-1zM16 14h2v1h-2zM21 14h1v1h-1zM24 14h1v1h-1zM30 14h2v1h-2zM33 14h2v1h-2zM2 15h2v1h-2zM5 15h3v1h-3zM9 15h1v1h-1zM12 15h2v1h-2zM16 15h1v1h-1zM18 15h4v1h-4zM23 15h3v1h-3zM28 15h1v1h-1zM31 15h1v1h-1zM33 15h2v1h-2zM2 16h1v1h-1zM4 16h1v1h-1zM7 16h3v1h-3zM11 16h1v1h-1zM13 16h2v1h-2zM16 16h1v1h-1zM20 16h1v1h-1zM22 16h3v1h-3zM27 16h2v1h-2zM30 16h2v1h-2zM33 16h1v1h-1zM3 17h4v1h-4zM9 17h1v1h-1zM11 17h2v1h-2zM16 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM26 17h4v1h-4zM31 17h2v1h-2zM3 18h3v1h-3zM8 18h1v1h-1zM14 18h1v1h-1zM17 18h4v1h-4zM26 18h2v1h-2zM29 18h2v1h-2zM34 18h1v1h-1zM2 19h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM16 19h2v1h-2zM19 19h1v1h-1zM21 19h3v1h-3zM25 19h1v1h-1zM28 19h2v1h-2zM31 19h2v1h-2zM34 19h1v1h-1zM2 20h2v1h-2zM5 20h1v1h-1zM7 20h2v1h-2zM14 20h4v1h-4zM19 20h1v1h-1zM26 20h5v1h-5zM32 20h2v1h-2zM2 21h1v1h-1zM4 21h1v1h-1zM11 21h1v1h-1zM14 21h1v1h-1zM16 21h3v1h-3zM22 21h2v1h-2zM26 21h2v1h-2zM29 21h5v1h-5zM3 22h2v1h-2zM7 22h2v1h-2zM10 22h1v1h-1zM13 22h1v1h-1zM16 22h2v1h-2zM19 22h1v1h-1zM26 22h2v1h-2zM30 22h2v1h-2zM34 22h1v1h-1zM2 23h3v1h-3zM6 23h1v1h-1zM9 23h1v1h-1zM14 23h3v1h-3zM18 23h2v1h-2zM21 23h2v1h-2zM25 23h1v1h-1zM27 23h2v1h-2zM31 23h2v1h-2zM34 23h1v1h-1zM2 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM12 24h1v1h-1zM18 24h3v1h-3zM22 24h1v1h-1zM24 24h1v1h-1zM27 24h2v1h-2zM31 24h1v1h-1zM33 24h1v1h-1zM2 25h1v1h-1zM4 25h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM18 25h1v1h-1zM21 25h3v1h-3zM28 25h2v1h-2zM31 25h2v1h-2zM2 26h1v1h-1zM4 26h2v1h-2zM8 26h3v1h-3zM12 26h1v1h-1zM17 26h2v1h-2zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h5v1h-5zM33 26h2v1h-2zM10 27h1v1h-1zM15 27h3v1h-3zM19 27h4v1h-4zM25 27h2v1h-2zM30 27h1v1h-1zM32 27h1v1h-1zM34 27h1v1h-1zM2 28h7v1h-7zM10 28h2v1h-2zM13 28h1v1h-1zM17 28h1v1h-1zM22 28h5v1h-5zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h2v1h-2zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM15 29h4v1h-4zM20 29h1v1h-1zM23 29h4v1h-4zM30 29h3v1h-3zM34 29h1v1h-1zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h2v1h-2zM15 30h2v1h-2zM19 30h1v1h-1zM21 30h2v1h-2zM24 30h1v1h-1zM26 30h6v1h-6zM33 30h2v1h-2zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h1v1h-1zM13 31h2v1h-2zM16 31h1v1h-1zM18 31h1v1h-1zM21 31h4v1h-4zM26 31h2v1h-2zM30 31h2v1h-2zM34 31h1v1h-1zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h2v1h-2zM15 32h2v1h-2zM18 32h3v1h-3zM24 32h1v1h-1zM28 32h2v1h-2zM32 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM14 33h7v1h-7zM23 33h2v1h-2zM27 33h1v1h-1zM30 33h3v1h-3zM2 34h7v1h-7zM14 34h2v1h-2zM18 34h2v1h-2zM24 34h6v1h-6zM33 34h1v1h-1z" fill="#12365c"/></svg>
+        <small>Scan to open on another device</small>
+      </div>
+      <div class="install-link">
+        <p class="muted">Or copy the link:</p>
+        <p class="install-url">nhpf924.github.io/glass-weather-pwa</p>
+        <button id="copyLinkBtn" class="btn soft" type="button">Copy link</button>
+        <p id="copyMsg" class="inline-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="settingsDialog" class="dialog glass">
+  <form method="dialog" class="dialog-head"><h2>Settings</h2><button class="btn soft" value="close" aria-label="Close settings">Close</button></form>
+  <p class="muted">Saved on this device only. This static GitHub Pages version has no email account sign-in.</p>
+  <label>Display name or email (optional, local only)<input id="profileInput" type="text" autocomplete="email" placeholder="you@example.com"></label>
+  <div class="grid2">
+    <label>Temperature<select id="tempUnit"><option value="c">Celsius (°C)</option><option value="f">Fahrenheit (°F)</option></select></label>
+    <label>Wind<select id="windUnit"><option value="kmh">km/h</option><option value="mph">mph</option></select></label>
+  </div>
+  <h3>Location</h3>
+  <div class="row wrap"><button id="locateBtn" class="btn primary" type="button">Use my phone location</button>
+  <form id="townForm" class="inline-form"><input id="townInput" type="search" placeholder="Type your town" autocomplete="off" aria-label="Town"><button class="btn soft" type="submit">Search</button></form></div>
+  <p id="townMsg" class="inline-msg" role="status" aria-live="polite"></p><div id="townResults" class="results"></div>
+  <div class="row wrap quick" id="quickPlaces"></div>
+  <button id="saveSettings" class="btn primary wide" type="button">Save settings</button>
+</dialog>
+<script src="app.js?v=12" defer></script>
+<!-- Project Glass nav v1 -->
+<style>
+#pgNavBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:9998;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#0b4f9e;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.28),inset 0 1px 0 #fff;cursor:pointer;animation:pgBob 3.2s ease-in-out infinite}
+#pgNavBtn:active{transform:scale(.93)}
+@keyframes pgBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+#pgNavWrap{position:fixed;inset:0;z-index:9999;display:none}
+#pgNavWrap.open{display:block}
+#pgNavBack{position:absolute;inset:0;background:rgba(70,130,200,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:pgFade .25s ease}
+#pgNav{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);right:12px;left:12px;max-width:460px;margin-left:auto;max-height:calc(100dvh - 90px);overflow:auto;background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(210,235,255,.78));backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);border:1px solid rgba(255,255,255,.95);border-radius:28px;padding:16px;box-shadow:0 24px 60px rgba(40,100,190,.35),inset 0 1px 0 #fff;animation:pgSpring .45s cubic-bezier(.2,1.4,.3,1)}
+@keyframes pgSpring{from{opacity:0;transform:translateY(-18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pgFade{from{opacity:0}}
+#pgNav h2{margin:2px 4px 12px;color:#0b4f9e;font:800 22px -apple-system,system-ui,sans-serif}
+#pgNavGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pgNavGrid a{display:flex;align-items:center;gap:9px;text-decoration:none;color:#123a63;font:700 15px -apple-system,system-ui,sans-serif;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:11px;box-shadow:inset 0 1px 0 #fff;animation:pgPop .4s cubic-bezier(.2,1.5,.3,1) both}
+#pgNavGrid a:active{transform:scale(.95)}
+#pgNavGrid a.pg-cur{outline:2px solid #1b7cff;background:rgba(190,225,255,.9)}
+#pgNavGrid img{width:36px;height:36px;border-radius:10px;flex:none}
+@keyframes pgPop{from{opacity:0;transform:scale(.85) translateY(8px)}}
+@media(prefers-reduced-motion:reduce){#pgNavBtn,#pgNav,#pgNavGrid a{animation:none}}
+</style>
+<button id="pgNavBtn" aria-label="Open Project Glass navigation" aria-haspopup="true">☰ Apps</button>
+<div id="pgNavWrap" role="dialog" aria-label="Project Glass apps"><div id="pgNavBack"></div><nav id="pgNav"><h2>🫧 Project Glass</h2><div id="pgNavGrid"><a href="../"><img src="../icon-192.png" alt="" onerror="this.remove()"><span>🏠 Project Glass</span></a><a href="./" aria-current="page" class="pg-cur"><img src="../../icons/image.png" alt="" onerror="this.remove()"><span>🌦️ Glass Weather</span></a><a href="../glass-darts/"><img src="../glass-darts/icon-192.png" alt="" onerror="this.remove()"><span>🎯 Glass Darts</span></a><a href="../glass-chess/"><img src="../glass-chess/icon-192.png" alt="" onerror="this.remove()"><span>♟️ Glass Chess</span></a><a href="../glass-print/"><img src="../glass-print/icon-192.png" alt="" onerror="this.remove()"><span>🖨️ Glass Print</span></a><a href="../glass-ai/"><img src="../glass-ai/icon-192.png" alt="" onerror="this.remove()"><span>✨ Glass AI</span></a><a href="../glass-sky/"><img src="../glass-sky/icon-192.png" alt="" onerror="this.remove()"><span>🌙 Glass Sky</span></a><a href="../glass-coast/"><img src="../glass-coast/icon-192.png" alt="" onerror="this.remove()"><span>🌊 Glass Coast</span></a><a href="../glass-notes/"><img src="../glass-notes/icon-192.png" alt="" onerror="this.remove()"><span>📝 Glass Notes</span></a><a href="../glass-music/"><img src="../glass-music/icon-192.png" alt="" onerror="this.remove()"><span>🎵 Glass Music</span></a><a href="../glass-os/"><img src="../glass-os/icon-192.png" alt="" onerror="this.remove()"><span>🖥️ Glass OS</span></a></div></nav></div>
+<script>(()=>{const w=document.getElementById('pgNavWrap'),b=document.getElementById('pgNavBtn');const t=o=>{w.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};b.onclick=()=>t(!w.classList.contains('open'));document.getElementById('pgNavBack').onclick=()=>t(false);addEventListener('keydown',e=>{if(e.key==='Escape')t(false)});document.querySelectorAll('#pgNavGrid a').forEach((a,i)=>a.style.animationDelay=(i*35)+'ms')})();</script>
+
+</body>
+</html>

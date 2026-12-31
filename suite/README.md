@@ -12,3 +12,5 @@ Renamed to Project Glass on 31 Dec 2026 (board approved); individual Glass app n
 - Project Glass hub + Glass OS: launcher linking separate apps + live Weather, install instructions, honest limits.
 
 Limitations: not yet tested on Noah's iPhone; SW/install need HTTPS (published) or localhost; iOS may evict PWA storage; Pollinations free tier may change/end and is NOT high-usage; BYOK may hit CORS; Coast tides need UKHO; astronomy approximate (moonrise/set ~+/-30min).
+
+- Glass Weather (Project Glass edition): `glass-weather/` — duplicate of root Glass Weather v12 with ☰ Apps nav; original at repo root unchanged.
