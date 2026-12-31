@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Glass Weather · Project Glass V2 · V2</title>
+<meta name="description" content="Calm blue-and-white liquid glass weather PWA powered by Open-Meteo.">
+<meta name="theme-color" content="#bcdfff"><!-- PG-THEME v1 --><script>(function(){try{var t=localStorage.getItem('pg-theme');if(t!=='dark'&&t!=='minimal')t='light';document.documentElement.dataset.pgTheme=t;document.documentElement.style.colorScheme=(t==='light'?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=(t==='light'?'#bcdfff':t==='dark'?'#0b1220':'#000000');}catch(e){document.documentElement.dataset.pgTheme='light'}})();</script>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Glass Weather">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="180x180" href="../../../icons/image.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../../../icons/image.png">
+<link rel="shortcut icon" type="image/png" sizes="180x180" href="../../../icons/image.png">
+<style>html{background:#bcdfff}body{background:linear-gradient(180deg,#bcdfff 0,#dcefff 34%,#eef7ff 70%,#f7fbff 100%)}[hidden]{display:none!important}html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}*,*::before,*::after{box-sizing:border-box}.app{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:520px;margin:0 auto}.app>*{min-width:0;max-width:100%}img,svg{max-width:100%}
+/* ===== Project Glass V2 overhaul ===== */
+:root{--v2bar:58px}
+html{scrollbar-width:none}::-webkit-scrollbar{display:none}
+body{padding-top:calc(52px + env(safe-area-inset-top))!important;padding-bottom:calc(var(--v2bar) + 14px + env(safe-area-inset-bottom))!important;font-size:14px!important;line-height:1.35!important}
+main.card,section.card,.card{padding:10px 12px!important;margin:6px auto!important;border-radius:18px!important;max-width:560px!important}
+h1{font-size:21px!important;margin:0!important;letter-spacing:-.4px}
+h2{font-size:16px!important;margin:2px 0 6px!important}h3{font-size:14px!important;margin:6px 0 4px!important}
+p{margin:4px 0!important}.sub{font-size:12px!important;margin:2px 0 6px!important}
+button,input,select,textarea{padding:7px 10px!important;border-radius:12px!important;min-height:36px;font-size:14px!important}
+button{min-height:36px}.grid{gap:6px!important}.row{gap:6px!important}
+a.app{padding:10px!important;border-radius:16px!important}a.app img{width:42px!important;height:42px!important}
+.big{font-size:34px!important}li{margin:3px 0!important}
+.v2-hidden{display:none!important}
+.v2-badge{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9998;background:linear-gradient(135deg,#1b7cff,#7b5cff);color:#fff;font-weight:800;font-size:11px;padding:4px 10px;border-radius:999px;box-shadow:0 6px 18px rgba(27,124,255,.4);text-decoration:none}
+.v2-tabs{position:fixed;left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:9999;display:flex;gap:4px;overflow-x:auto;padding:6px;border-radius:20px;background:rgba(255,255,255,.72);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 34px rgba(30,90,180,.28);scrollbar-width:none}
+.v2-tabs button{flex:1 0 auto;min-width:56px;max-width:96px;border:0!important;background:transparent!important;color:inherit;font-size:10px!important;font-weight:700;padding:5px 4px!important;border-radius:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-tabs button span{display:block;font-size:17px;line-height:1.1}
+.v2-tabs button.on{background:linear-gradient(135deg,#1b7cff,#38b6ff)!important;color:#fff!important;box-shadow:0 6px 16px rgba(27,124,255,.45)}
+html[data-theme="dark"] .v2-tabs{background:rgba(16,28,52,.78);border-color:rgba(255,255,255,.18)}
+html[data-theme="minimal"] .v2-tabs{background:#000;border:1px dotted #fff;border-radius:0;box-shadow:none}
+html[data-theme="minimal"] .v2-tabs button.on{background:#fff!important;color:#000!important;border-radius:0!important}
+html[data-theme="minimal"] .v2-badge{background:#fff;color:#000;border-radius:0}
+@media (prefers-reduced-motion:no-preference){.card{animation:v2in .35s cubic-bezier(.2,1.4,.4,1) both}@keyframes v2in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}}
+</style>
+<link rel="stylesheet" href="styles.css?v=13">
+<style id="pgThemeCss">
+/* Project Glass themes v1 + UI polish */
+html{-webkit-tap-highlight-color:transparent}
+body,.card,main.card,section.card,a.app,button,input,select,textarea,#pgNav,#pgNavBtn,#pgNavGrid a{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
+:focus-visible{outline:3px solid #1b7cff;outline-offset:2px;border-radius:8px}
+::selection{background:#1b7cff;color:#fff}
+/* Settings in nav drawer */
+#pgSettings{margin-top:14px;padding-top:14px;border-top:1px solid rgba(11,79,158,.18)}
+#pgSettings h3{margin:0 4px 10px;font:800 18px -apple-system,system-ui,sans-serif;color:#0b4f9e}
+#pgThemeRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#pgThemeRow button{appearance:none;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.65);color:#123a63;font:700 13px -apple-system,system-ui,sans-serif;border-radius:16px;padding:11px 6px;cursor:pointer;box-shadow:inset 0 1px 0 #fff;min-height:52px}
+#pgThemeRow button:active{transform:scale(.95)}
+#pgThemeRow button[aria-pressed="true"]{outline:2px solid #1b7cff;background:rgba(190,225,255,.95)}
+#pgSettings p{margin:9px 4px 0;font:500 12px -apple-system,system-ui,sans-serif;opacity:.75;color:#123a63}
+/* ---- Dark ---- */
+html[data-pg-theme="dark"]{background:#0b1220}
+html[data-pg-theme="dark"] body{background:linear-gradient(165deg,#0b1220,#12233f 55%,#0d1830)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] body::before{background:radial-gradient(circle at 35% 35%,#1d3a66,#0e2142 70%)!important}
+html[data-pg-theme="dark"] body::after{background:radial-gradient(circle at 40% 40%,#274a7d,#122a4d 75%)!important}
+html[data-pg-theme="dark"] h1,html[data-pg-theme="dark"] h2,html[data-pg-theme="dark"] h3,html[data-pg-theme="dark"] h4{color:#dbeafe!important;background:none!important;-webkit-text-fill-color:#dbeafe}
+html[data-pg-theme="dark"] p,html[data-pg-theme="dark"] li,html[data-pg-theme="dark"] label,html[data-pg-theme="dark"] td,html[data-pg-theme="dark"] th,html[data-pg-theme="dark"] .sub,html[data-pg-theme="dark"] .small,html[data-pg-theme="dark"] small,html[data-pg-theme="dark"] .muted,html[data-pg-theme="dark"] .meta{color:#b9cee8!important}
+html[data-pg-theme="dark"] b,html[data-pg-theme="dark"] strong{color:#eef6ff}
+html[data-pg-theme="dark"] a{color:#7cc0ff}
+html[data-pg-theme="dark"] .card,html[data-pg-theme="dark"] main.card,html[data-pg-theme="dark"] section.card,html[data-pg-theme="dark"] .box,html[data-pg-theme="dark"] .modal>*,html[data-pg-theme="dark"] .banner,html[data-pg-theme="dark"] .stat,html[data-pg-theme="dark"] .player,html[data-pg-theme="dark"] .msg,html[data-pg-theme="dark"] .hero,html[data-pg-theme="dark"] .panel{background:linear-gradient(155deg,rgba(30,48,80,.82),rgba(16,28,50,.78))!important;border-color:rgba(160,200,255,.22)!important;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] a.app{background:linear-gradient(170deg,rgba(34,54,90,.9),rgba(18,32,58,.85))!important;border-color:rgba(160,200,255,.25)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] a.app small,html[data-pg-theme="dark"] a.app span{color:#b9cee8!important}
+html[data-pg-theme="dark"] button.ghost,html[data-pg-theme="dark"] button.secondary,html[data-pg-theme="dark"] .pill,html[data-pg-theme="dark"] .seg button{background:rgba(30,48,80,.85)!important;color:#dbeafe!important;border-color:rgba(160,200,255,.3)!important}
+html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-theme="dark"] textarea{background:rgba(10,20,38,.9)!important;color:#eef6ff!important;border-color:rgba(160,200,255,.35)!important}
+html[data-pg-theme="dark"] input::placeholder,html[data-pg-theme="dark"] textarea::placeholder{color:#7d97b8}
+html[data-pg-theme="dark"] table{color:#dbeafe}
+html[data-pg-theme="dark"] tr{border-color:rgba(160,200,255,.15)!important}
+html[data-pg-theme="dark"] nav.bottom,html[data-pg-theme="dark"] .bottomnav,html[data-pg-theme="dark"] .tabbar{background:rgba(13,24,45,.92)!important;border-color:rgba(160,200,255,.2)!important;color:#dbeafe!important}
+html[data-pg-theme="dark"] #pgNavBtn{background:rgba(20,36,64,.78)!important;color:#bfe0ff!important;border-color:rgba(160,200,255,.35)!important;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+html[data-pg-theme="dark"] #pgNavBack{background:rgba(2,6,16,.55)}
+html[data-pg-theme="dark"] #pgNav{background:linear-gradient(160deg,rgba(24,40,70,.94),rgba(12,24,46,.94))!important;border-color:rgba(160,200,255,.3)!important;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+html[data-pg-theme="dark"] #pgNav h2,html[data-pg-theme="dark"] #pgSettings h3{color:#bfe0ff!important}
+html[data-pg-theme="dark"] #pgNavGrid a{background:rgba(30,48,80,.85)!important;border-color:rgba(160,200,255,.25)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] #pgNavGrid a.pg-cur{background:rgba(27,80,160,.9)!important}
+html[data-pg-theme="dark"] #pgSettings{border-top-color:rgba(160,200,255,.25)}
+html[data-pg-theme="dark"] #pgThemeRow button{background:rgba(30,48,80,.85);color:#dbeafe;border-color:rgba(160,200,255,.3);box-shadow:none}
+html[data-pg-theme="dark"] #pgThemeRow button[aria-pressed="true"]{background:rgba(27,80,160,.95)}
+html[data-pg-theme="dark"] #pgSettings p{color:#b9cee8}
+/* ---- Minimalist Dark: inverted dot-matrix text aesthetic ---- */
+html[data-pg-theme="minimal"]{background:#000}
+html[data-pg-theme="minimal"] body{background:#000!important;background-image:radial-gradient(circle,#262626 1px,transparent 1.3px)!important;background-size:15px 15px!important;color:#fff!important;font-family:ui-monospace,"SF Mono",Menlo,"Courier New",monospace!important;letter-spacing:.02em}
+html[data-pg-theme="minimal"] body::before,html[data-pg-theme="minimal"] body::after{display:none!important}
+html[data-pg-theme="minimal"] *{font-family:ui-monospace,"SF Mono",Menlo,"Courier New",monospace!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+html[data-pg-theme="minimal"] h1,html[data-pg-theme="minimal"] h2,html[data-pg-theme="minimal"] h3,html[data-pg-theme="minimal"] h4{color:#fff!important;background:none!important;-webkit-text-fill-color:#fff;text-transform:uppercase;letter-spacing:.14em;font-weight:700}
+html[data-pg-theme="minimal"] p,html[data-pg-theme="minimal"] li,html[data-pg-theme="minimal"] label,html[data-pg-theme="minimal"] td,html[data-pg-theme="minimal"] th,html[data-pg-theme="minimal"] .sub,html[data-pg-theme="minimal"] .small,html[data-pg-theme="minimal"] small,html[data-pg-theme="minimal"] .muted,html[data-pg-theme="minimal"] .meta,html[data-pg-theme="minimal"] b,html[data-pg-theme="minimal"] strong,html[data-pg-theme="minimal"] span{color:#f2f2f2!important}
+html[data-pg-theme="minimal"] a{color:#fff;text-decoration:underline dotted}
+html[data-pg-theme="minimal"] .card,html[data-pg-theme="minimal"] main.card,html[data-pg-theme="minimal"] section.card,html[data-pg-theme="minimal"] .box,html[data-pg-theme="minimal"] .modal>*,html[data-pg-theme="minimal"] .banner,html[data-pg-theme="minimal"] .stat,html[data-pg-theme="minimal"] .player,html[data-pg-theme="minimal"] .msg,html[data-pg-theme="minimal"] .hero,html[data-pg-theme="minimal"] .panel{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;color:#fff!important;animation:none!important}
+html[data-pg-theme="minimal"] a.app{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;color:#fff!important;animation:none!important}
+html[data-pg-theme="minimal"] a.app img,html[data-pg-theme="minimal"] #pgNavGrid img{filter:grayscale(1) contrast(1.15);animation:none!important;border-radius:2px}
+html[data-pg-theme="minimal"] button{background:#000!important;color:#fff!important;border:1px solid #fff!important;border-radius:4px!important;box-shadow:none!important;text-transform:uppercase;letter-spacing:.08em}
+html[data-pg-theme="minimal"] button.primary,html[data-pg-theme="minimal"] .primary{background:#fff!important;color:#000!important}
+html[data-pg-theme="minimal"] input,html[data-pg-theme="minimal"] select,html[data-pg-theme="minimal"] textarea{background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:4px!important}
+html[data-pg-theme="minimal"] input::placeholder,html[data-pg-theme="minimal"] textarea::placeholder{color:#999}
+html[data-pg-theme="minimal"] .pill,html[data-pg-theme="minimal"] .seg button{background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:999px!important}
+html[data-pg-theme="minimal"] table{color:#fff}
+html[data-pg-theme="minimal"] tr{border-color:#444!important}
+html[data-pg-theme="minimal"] nav.bottom,html[data-pg-theme="minimal"] .bottomnav,html[data-pg-theme="minimal"] .tabbar{background:#000!important;border-top:1px dotted #fff!important;color:#fff!important}
+html[data-pg-theme="minimal"] #pgNavBtn{background:#000!important;color:#fff!important;border:1px solid #fff!important;border-radius:4px!important;box-shadow:none!important;animation:none!important;text-transform:uppercase}
+html[data-pg-theme="minimal"] #pgNavBack{background:rgba(0,0,0,.85)}
+html[data-pg-theme="minimal"] #pgNav{background:#000!important;background-image:radial-gradient(circle,#262626 1px,transparent 1.3px)!important;background-size:15px 15px!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;animation:none!important}
+html[data-pg-theme="minimal"] #pgNav h2,html[data-pg-theme="minimal"] #pgSettings h3{color:#fff!important;text-transform:uppercase;letter-spacing:.14em}
+html[data-pg-theme="minimal"] #pgNavGrid a{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;color:#fff!important;box-shadow:none!important;animation:none!important;text-decoration:none}
+html[data-pg-theme="minimal"] #pgNavGrid a.pg-cur{outline:2px solid #fff;background:#1a1a1a!important}
+html[data-pg-theme="minimal"] #pgSettings{border-top:1px dotted #fff}
+html[data-pg-theme="minimal"] #pgThemeRow button{background:#000;color:#fff;border:1px dotted #fff;border-radius:4px;box-shadow:none}
+html[data-pg-theme="minimal"] #pgThemeRow button[aria-pressed="true"]{background:#fff;color:#000;outline:none}
+html[data-pg-theme="minimal"] #pgSettings p{color:#ccc}
+html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
+@media(prefers-reduced-motion:reduce){body,.card,a.app,button{transition:none}}
+</style></head>
+<body>
+<main class="app">
+  <header class="topbar glass">
+    <div class="brand"><img src="../../../icons/image.png" onerror="this.onerror=null;this.src='icon.svg'" alt="" width="42" height="42"><div><h1>Glass Weather</h1><p id="placeLine">Berlin, Germany</p></div></div>
+    <div class="actions">
+      <button id="installBtn" class="btn soft" type="button">Install app</button>
+      <button id="settingsBtn" class="btn soft" type="button" aria-haspopup="dialog">Settings</button>
+      <button id="refreshBtn" class="btn primary" type="button"><span class="btn-label">Refresh</span></button>
+    </div>
+  </header>
+
+  <section id="installCard" class="card glass install" hidden>
+    <div><strong>Get the app icon</strong><p id="installText">Add Glass Weather to your Home Screen for full-screen, app-like use. Takes about 10 seconds.</p></div>
+    <div class="install-actions">
+      <button id="installHowBtn" class="btn primary" type="button">Show me how</button>
+      <button id="installDismiss" class="btn soft" type="button" aria-label="Dismiss install help">Not now</button>
+    </div>
+  </section>
+
+  <section id="setupCard" class="card glass" hidden>
+    <h2>Set up your weather</h2>
+    <p class="muted">Choose your units and place. Settings are saved on this device only — no account or password.</p>
+    <div class="grid2">
+      <label>Temperature
+        <select id="setupTempUnit"><option value="c">Celsius (°C)</option><option value="f">Fahrenheit (°F)</option></select>
+      </label>
+      <label>Wind
+        <select id="setupWindUnit"><option value="kmh">km/h</option><option value="mph">mph</option></select>
+      </label>
+    </div>
+    <div class="row wrap">
+      <button id="setupLocate" class="btn primary" type="button">Use my phone location</button>
+      <span class="muted">or</span>
+      <form id="setupTownForm" class="inline-form"><input id="setupTown" type="search" placeholder="Type your town" autocomplete="off" aria-label="Town"><button class="btn soft" type="submit">Search</button></form>
+    </div>
+    <p id="setupMsg" class="inline-msg" role="status" aria-live="polite"></p><div id="setupResults" class="results"></div>
+    <button id="setupSkip" class="btn ghost" type="button">Keep Berlin and continue</button>
+  </section>
+
+  <p id="status" class="status" role="status" aria-live="polite">Loading weather…</p>
+  <section id="errorCard" class="card glass error" hidden><h2>Couldn’t load weather</h2><p id="errorText"></p><button id="retryBtn" class="btn primary" type="button">Try again</button></section>
+
+  
+  <section id="alertBanner" class="card glass" hidden role="alert" aria-live="polite" style="border-left:6px solid #f5a623">
+    <h2 style="margin:0 0 6px">⚠️ Forecast heads-up</h2>
+    <div id="alertList"></div>
+    <p class="muted small" style="margin:8px 0 0">Worked out on this device from the Open-Meteo forecast below — <b>not</b> an official Met Office warning. Check official warnings for anything safety-related.</p>
+  </section>
+
+  <section class="card glass" aria-labelledby="favTitle">
+    <div class="section-head"><h2 id="favTitle">⭐ Favourite locations</h2>
+    <button id="favAddBtn" class="btn soft" type="button">⭐ Save current place</button></div>
+    <div id="favList" class="row wrap quick"></div>
+    <p class="muted small" id="favMsg" role="status">Saved on this device only. Tap a favourite to switch the forecast to it.</p>
+  </section>
+
+  <section class="hero-combined glass" aria-labelledby="currentHeading">
+    <div class="hero">
+      <div>
+        <p class="eyebrow" id="localTime">—</p>
+        <h2 id="currentHeading"><span id="currentTemp">--°</span></h2>
+        <p id="condition" class="condition">—</p>
+        <p id="feelsLike" class="muted">—</p>
+        <p id="todayRange" class="muted">—</p>
+      </div>
+      <div id="heroIcon" class="hero-icon" aria-hidden="true"></div>
+    </div>
+    <div class="sky-window" aria-labelledby="skyTitle">
+      <div class="section-head"><h2 id="skyTitle">Best Sky Window</h2><span id="skyScore" class="score-pill">—</span></div>
+      <p id="skyWindowText" class="sky-main">Finding the best time to be outside…</p>
+      <div id="skyTimeline" class="sky-timeline" aria-label="Hourly sky score timeline"></div>
+      <p id="skyAdvice" class="muted sky-advice"></p>
+    </div>
+    <div class="details" id="detailsGrid" aria-label="Weather details"></div>
+  </section>
+
+  <section class="card glass">
+    <div class="section-head"><h2>Next 24 hours</h2><span class="muted">Temperature · rain chance · wind</span></div>
+    <div id="hourChart" class="chart" aria-hidden="true"></div>
+    <div id="hours" class="hours" tabindex="0" aria-label="Hourly forecast"></div>
+  </section>
+
+
+  <section class="card glass" aria-labelledby="chartTitle">
+    <div class="section-head"><h2 id="chartTitle">📈 Next 24 hours chart</h2><span class="muted">Temperature line · rain-chance bars</span></div>
+    <div id="bigChart" role="img" aria-label="Chart of temperature and rain chance for the next 24 hours"></div>
+    <p class="muted small" id="chartReadout" role="status">Tap a point on the chart for that hour. Drawn from the same forecast shown above.</p>
+  </section>
+
+  <section class="card glass">
+    <div class="section-head"><h2>10-day forecast</h2><span class="muted">Tap a day for detail</span></div>
+    <div id="days" class="days"></div>
+  </section>
+
+  <section class="card glass map-card" aria-labelledby="radarTitle">
+    <div class="section-head"><h2 id="radarTitle">Weather radar</h2><span id="radarTime" class="muted">Loading…</span></div>
+    <div class="map-shell" id="radarShell">
+      <div id="radarMap" class="tile-map" role="application" aria-label="Rain radar map. Drag to move, pinch or use buttons to zoom."><div class="map-loading">Loading radar map…</div></div>
+      <div class="map-controls"><button id="radarRetry" class="btn soft" type="button" hidden>Retry radar</button><button id="radarPlay" class="btn soft" type="button">Play</button><button id="radarZoomOut" class="btn soft" type="button" aria-label="Zoom radar out">−</button><button id="radarZoomIn" class="btn soft" type="button" aria-label="Zoom radar in">+</button><button id="radarCentre" class="btn soft" type="button">Centre</button><button id="radarFull" class="btn primary" type="button" aria-expanded="false">Full screen</button><span class="muted small">Drag to move · pinch to zoom<br>Radar: <a href="https://www.rainviewer.com/" rel="noopener">RainViewer</a> · Map © OpenStreetMap contributors</span></div>
+    </div>
+  </section>
+
+  <section class="card glass map-card" aria-labelledby="aqTitle">
+    <div class="section-head"><h2 id="aqTitle">Air quality</h2><span id="aqBadge" class="score-pill">—</span></div>
+    <p id="aqText" class="sky-main">Checking the air…</p>
+    <div class="map-shell" id="aqShell">
+      <div id="aqMap" class="tile-map" role="application" aria-label="Air quality map. Drag to move, pinch or use buttons to zoom."><div class="map-loading">Loading air map…</div></div>
+      <div class="map-controls"><button id="aqRetry" class="btn soft" type="button" hidden>Retry air map</button><button id="aqZoomOut" class="btn soft" type="button" aria-label="Zoom air quality map out">−</button><button id="aqZoomIn" class="btn soft" type="button" aria-label="Zoom air quality map in">+</button><button id="aqCentre" class="btn soft" type="button">Centre</button><button id="aqFull" class="btn primary" type="button" aria-expanded="false">Full screen</button><span class="muted small">Drag to move · pinch to zoom<br>Air data: <a href="https://open-meteo.com/en/docs/air-quality-api" rel="noopener">Open-Meteo Air Quality</a> · Map © OpenStreetMap contributors</span></div>
+    </div>
+    <div id="aqDetails" class="aq-details"></div>
+  </section>
+
+  <h2 id="featuresTitle" class="duo-title">Sky details</h2>
+  <section id="featureGrid" class="duo-grid" aria-labelledby="featuresTitle"></section>
+
+  <section class="duo-grid" aria-label="Moon and Sun">
+    <article class="card glass half moon-card" aria-labelledby="moonTitle">
+      <div class="section-head"><h2 id="moonTitle">Moon</h2><span id="moonPhaseName" class="score-pill">—</span></div>
+      <div id="moonDisc" class="moon-disc" aria-hidden="true"></div>
+      <div class="moon-facts" id="moonFacts">Calculating the Moon…</div>
+    </article>
+    <article class="card glass half sun-card" aria-labelledby="sunTitle">
+      <div class="section-head"><h2 id="sunTitle">Sun</h2></div>
+      <div id="sunArc" class="sun-arc" aria-hidden="true"></div>
+      <p class="muted small sun-note">Calculated on-device.</p>
+    </article>
+  </section>
+
+
+  <section id="skyBottom" class="sky-bottom" aria-label="Bottom of the sky">
+    <div id="droplets" class="droplets" aria-hidden="true"></div>
+    <button id="mascotBtn" class="mascot" type="button" aria-label="Tap the cloud for a little celebration">
+      <svg viewBox="0 0 120 96" aria-hidden="true"><g class="mascot-sun"><circle cx="88" cy="26" r="13" fill="#ffe28a" stroke="#f5c451" stroke-width="3"/></g><path d="M28 74a15 15 0 0 1 2-29.7A21 21 0 0 1 71 36a17 17 0 0 1 9 33z" fill="#fff" stroke="#b9d9f6" stroke-width="3"/><circle cx="46" cy="60" r="3.2" fill="#173a5e"/><circle cx="64" cy="60" r="3.2" fill="#173a5e"/><path d="M50 67q5 5 10 0" fill="none" stroke="#173a5e" stroke-width="3" stroke-linecap="round"/><ellipse cx="38" cy="67" rx="5" ry="3" fill="#ffb7c5" opacity=".8"/><ellipse cx="72" cy="67" rx="5" ry="3" fill="#ffb7c5" opacity=".8"/></svg>
+    </button>
+    <p id="skyBottomMsg" class="sky-bottom-msg" role="status" aria-live="polite">Psst — scroll right to the bottom…</p>
+  </section>
+
+  <footer class="muted small">Weather &amp; air: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> · Radar: RainViewer. Settings and place are saved only in this browser. <span id="updated"></span> <span aria-label="Version">v13 Tiny · Project Glass Part 3</span></footer>
+</main>
+
+
+<dialog id="installDialog" class="dialog glass install-sheet" aria-labelledby="installSheetTitle">
+  <form method="dialog" class="dialog-head"><h2 id="installSheetTitle">Install Glass Weather</h2><button class="btn soft" value="close" aria-label="Close install help">Close</button></form>
+  <p id="installSheetStatus" class="muted" role="status" aria-live="polite"></p>
+  <div id="installSteps">
+    <p id="installBrowserWarn" class="install-warn" hidden></p>
+    <ol class="install-steps">
+      <li><span class="step-num">1</span><div><strong>Tap Share</strong><p>At the bottom of Safari, tap the Share button <svg class="share-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v8h14v-8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></p></div></li>
+      <li><span class="step-num">2</span><div><strong>Tap “Add to Home Screen”</strong><p>Scroll down in the share sheet if you don’t see it straight away.</p></div></li>
+      <li><span class="step-num">3</span><div><strong>Keep “Open as Web App” on, tap Add</strong><p>That gives you the cloud icon and full-screen app.</p></div></li>
+    </ol>
+    <button id="nativeInstallBtn" class="btn primary wide" type="button" hidden>Install now</button>
+    <div class="install-share">
+      <div class="qr-box" aria-label="QR code linking to Glass Weather">
+        <svg viewBox="0 0 37 37" role="img" aria-label="QR code for nhpf924.github.io/glass-weather-pwa"><rect width="37" height="37" fill="#fff"/><path d="M2 2h7v1h-7zM10 2h1v1h-1zM16 2h2v1h-2zM20 2h3v1h-3zM24 2h3v1h-3zM28 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM15 3h4v1h-4zM20 3h1v1h-1zM22 3h2v1h-2zM28 3h1v1h-1zM34 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h2v1h-2zM18 4h1v1h-1zM20 4h1v1h-1zM22 4h2v1h-2zM26 4h1v1h-1zM28 4h1v1h-1zM30 4h3v1h-3zM34 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM11 5h2v1h-2zM15 5h2v1h-2zM20 5h1v1h-1zM24 5h3v1h-3zM28 5h1v1h-1zM30 5h3v1h-3zM34 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h2v1h-2zM16 6h3v1h-3zM20 6h1v1h-1zM23 6h1v1h-1zM25 6h1v1h-1zM28 6h1v1h-1zM30 6h3v1h-3zM34 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h5v1h-5zM16 7h1v1h-1zM18 7h3v1h-3zM22 7h1v1h-1zM26 7h1v1h-1zM28 7h1v1h-1zM34 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h7v1h-7zM11 9h1v1h-1zM13 9h1v1h-1zM15 9h1v1h-1zM17 9h2v1h-2zM20 9h4v1h-4zM3 10h7v1h-7zM11 10h7v1h-7zM19 10h4v1h-4zM29 10h2v1h-2zM34 10h1v1h-1zM2 11h1v1h-1zM4 11h4v1h-4zM9 11h1v1h-1zM12 11h2v1h-2zM16 11h2v1h-2zM19 11h8v1h-8zM28 11h2v1h-2zM31 11h2v1h-2zM34 11h1v1h-1zM4 12h2v1h-2zM8 12h3v1h-3zM12 12h1v1h-1zM14 12h1v1h-1zM19 12h1v1h-1zM23 12h2v1h-2zM26 12h1v1h-1zM30 12h1v1h-1zM32 12h1v1h-1zM7 13h1v1h-1zM10 13h2v1h-2zM19 13h2v1h-2zM23 13h3v1h-3zM27 13h2v1h-2zM30 13h5v1h-5zM6 14h4v1h-4zM12 14h1v1h-1zM16 14h2v1h-2zM21 14h1v1h-1zM24 14h1v1h-1zM30 14h2v1h-2zM33 14h2v1h-2zM2 15h2v1h-2zM5 15h3v1h-3zM9 15h1v1h-1zM12 15h2v1h-2zM16 15h1v1h-1zM18 15h4v1h-4zM23 15h3v1h-3zM28 15h1v1h-1zM31 15h1v1h-1zM33 15h2v1h-2zM2 16h1v1h-1zM4 16h1v1h-1zM7 16h3v1h-3zM11 16h1v1h-1zM13 16h2v1h-2zM16 16h1v1h-1zM20 16h1v1h-1zM22 16h3v1h-3zM27 16h2v1h-2zM30 16h2v1h-2zM33 16h1v1h-1zM3 17h4v1h-4zM9 17h1v1h-1zM11 17h2v1h-2zM16 17h1v1h-1zM18 17h1v1h-1zM20 17h1v1h-1zM23 17h1v1h-1zM26 17h4v1h-4zM31 17h2v1h-2zM3 18h3v1h-3zM8 18h1v1h-1zM14 18h1v1h-1zM17 18h4v1h-4zM26 18h2v1h-2zM29 18h2v1h-2zM34 18h1v1h-1zM2 19h1v1h-1zM4 19h1v1h-1zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h1v1h-1zM13 19h1v1h-1zM16 19h2v1h-2zM19 19h1v1h-1zM21 19h3v1h-3zM25 19h1v1h-1zM28 19h2v1h-2zM31 19h2v1h-2zM34 19h1v1h-1zM2 20h2v1h-2zM5 20h1v1h-1zM7 20h2v1h-2zM14 20h4v1h-4zM19 20h1v1h-1zM26 20h5v1h-5zM32 20h2v1h-2zM2 21h1v1h-1zM4 21h1v1h-1zM11 21h1v1h-1zM14 21h1v1h-1zM16 21h3v1h-3zM22 21h2v1h-2zM26 21h2v1h-2zM29 21h5v1h-5zM3 22h2v1h-2zM7 22h2v1h-2zM10 22h1v1h-1zM13 22h1v1h-1zM16 22h2v1h-2zM19 22h1v1h-1zM26 22h2v1h-2zM30 22h2v1h-2zM34 22h1v1h-1zM2 23h3v1h-3zM6 23h1v1h-1zM9 23h1v1h-1zM14 23h3v1h-3zM18 23h2v1h-2zM21 23h2v1h-2zM25 23h1v1h-1zM27 23h2v1h-2zM31 23h2v1h-2zM34 23h1v1h-1zM2 24h1v1h-1zM6 24h1v1h-1zM8 24h1v1h-1zM12 24h1v1h-1zM18 24h3v1h-3zM22 24h1v1h-1zM24 24h1v1h-1zM27 24h2v1h-2zM31 24h1v1h-1zM33 24h1v1h-1zM2 25h1v1h-1zM4 25h1v1h-1zM7 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM18 25h1v1h-1zM21 25h3v1h-3zM28 25h2v1h-2zM31 25h2v1h-2zM2 26h1v1h-1zM4 26h2v1h-2zM8 26h3v1h-3zM12 26h1v1h-1zM17 26h2v1h-2zM22 26h1v1h-1zM24 26h1v1h-1zM26 26h5v1h-5zM33 26h2v1h-2zM10 27h1v1h-1zM15 27h3v1h-3zM19 27h4v1h-4zM25 27h2v1h-2zM30 27h1v1h-1zM32 27h1v1h-1zM34 27h1v1h-1zM2 28h7v1h-7zM10 28h2v1h-2zM13 28h1v1h-1zM17 28h1v1h-1zM22 28h5v1h-5zM28 28h1v1h-1zM30 28h1v1h-1zM32 28h2v1h-2zM2 29h1v1h-1zM8 29h1v1h-1zM10 29h1v1h-1zM15 29h4v1h-4zM20 29h1v1h-1zM23 29h4v1h-4zM30 29h3v1h-3zM34 29h1v1h-1zM2 30h1v1h-1zM4 30h3v1h-3zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h2v1h-2zM15 30h2v1h-2zM19 30h1v1h-1zM21 30h2v1h-2zM24 30h1v1h-1zM26 30h6v1h-6zM33 30h2v1h-2zM2 31h1v1h-1zM4 31h3v1h-3zM8 31h1v1h-1zM10 31h1v1h-1zM13 31h2v1h-2zM16 31h1v1h-1zM18 31h1v1h-1zM21 31h4v1h-4zM26 31h2v1h-2zM30 31h2v1h-2zM34 31h1v1h-1zM2 32h1v1h-1zM4 32h3v1h-3zM8 32h1v1h-1zM10 32h2v1h-2zM15 32h2v1h-2zM18 32h3v1h-3zM24 32h1v1h-1zM28 32h2v1h-2zM32 32h1v1h-1zM2 33h1v1h-1zM8 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM14 33h7v1h-7zM23 33h2v1h-2zM27 33h1v1h-1zM30 33h3v1h-3zM2 34h7v1h-7zM14 34h2v1h-2zM18 34h2v1h-2zM24 34h6v1h-6zM33 34h1v1h-1z" fill="#12365c"/></svg>
+        <small>Scan to open on another device</small>
+      </div>
+      <div class="install-link">
+        <p class="muted">Or copy the link:</p>
+        <p class="install-url">nhpf924.github.io/glass-weather-pwa</p>
+        <button id="copyLinkBtn" class="btn soft" type="button">Copy link</button>
+        <p id="copyMsg" class="inline-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="settingsDialog" class="dialog glass">
+  <form method="dialog" class="dialog-head"><h2>Settings</h2><button class="btn soft" value="close" aria-label="Close settings">Close</button></form>
+  <p class="muted">Saved on this device only. This static GitHub Pages version has no email account sign-in.</p>
+  <label>Display name or email (optional, local only)<input id="profileInput" type="text" autocomplete="email" placeholder="you@example.com"></label>
+  <div class="grid2">
+    <label>Temperature<select id="tempUnit"><option value="c">Celsius (°C)</option><option value="f">Fahrenheit (°F)</option></select></label>
+    <label>Wind<select id="windUnit"><option value="kmh">km/h</option><option value="mph">mph</option></select></label>
+  </div>
+  <h3>Location</h3>
+  <div class="row wrap"><button id="locateBtn" class="btn primary" type="button">Use my phone location</button>
+  <form id="townForm" class="inline-form"><input id="townInput" type="search" placeholder="Type your town" autocomplete="off" aria-label="Town"><button class="btn soft" type="submit">Search</button></form></div>
+  <p id="townMsg" class="inline-msg" role="status" aria-live="polite"></p><div id="townResults" class="results"></div>
+  <div class="row wrap quick" id="quickPlaces"></div>
+  <button id="saveSettings" class="btn primary wide" type="button">Save settings</button>
+</dialog>
+<script src="app.js?v=13" defer></script>
+<script>
+/* Project Glass Part 3 — internal Glass Weather favourites / chart / heads-up.
+   Reads the app's own saved settings + the forecast it already rendered;
+   no extra network calls, original standalone weather untouched. */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var SETTINGS_KEY="glass-weather-settings-v1",FAV_KEY="glass-weather-favs-v1";
+function readSettings(){try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}catch(e){return{}}}
+function loadFavs(){try{return JSON.parse(localStorage.getItem(FAV_KEY)||"[]")}catch(e){return[]}}
+function saveFavs(l){try{localStorage.setItem(FAV_KEY,JSON.stringify(l))}catch(e){}}
+function renderFavs(){
+  var list=loadFavs(),box=$("favList"),cur=(readSettings().place||{});
+  if(!list.length){box.innerHTML='<span class="muted small">No favourites yet — tap “Save current place”.</span>';return}
+  box.innerHTML=list.map(function(f,i){
+    var isCur=Math.abs((cur.latitude||0)-f.latitude)<0.001&&Math.abs((cur.longitude||0)-f.longitude)<0.001;
+    return '<span style="display:inline-flex;gap:4px;align-items:center">'+
+      '<button type="button" class="btn '+(isCur?"primary":"soft")+'" data-fav="'+i+'">⭐ '+esc(f.name)+(f.country?", "+esc(f.country):"")+(isCur?" ✓":"")+"</button>"+
+      '<button type="button" class="btn soft" data-fav-del="'+i+'" aria-label="Remove '+esc(f.name)+'">✕</button></span>';
+  }).join("");
+  box.querySelectorAll("[data-fav]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var f=list[+b.dataset.fav],s=readSettings();
+      s.place={name:f.name,admin:f.admin||"",country:f.country||"",latitude:f.latitude,longitude:f.longitude};
+      s.setupDone=true;
+      try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(s))}catch(e){}
+      $("favMsg").textContent="Switching to "+f.name+"…";
+      location.reload();
+    });
+  });
+  box.querySelectorAll("[data-fav-del]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var l=loadFavs(),removed=l.splice(+b.dataset.favDel,1)[0];
+      saveFavs(l);renderFavs();
+      $("favMsg").textContent="Removed "+(removed?removed.name:"favourite")+".";
+    });
+  });
+}
+$("favAddBtn").addEventListener("click",function(){
+  var place=readSettings().place;
+  if(!place||!isFinite(place.latitude)){
+    $("favMsg").textContent="Set a place first (Settings), then save it here.";return;
+  }
+  var list=loadFavs().filter(function(f){
+    return Math.abs(f.latitude-place.latitude)>0.001||Math.abs(f.longitude-place.longitude)>0.001;
+  });
+  list.unshift({name:place.name||"Saved place",admin:place.admin||"",country:place.country||"",
+    latitude:place.latitude,longitude:place.longitude});
+  saveFavs(list.slice(0,8));renderFavs();
+  $("favMsg").textContent="Saved "+(place.name||"current place")+" to favourites ⭐";
+});
+renderFavs();
+/* --- parse the hourly forecast the app already rendered --- */
+function parseHours(){
+  return [].slice.call(document.querySelectorAll("#hours .hour")).map(function(el){
+    var smalls=el.querySelectorAll("small");
+    var tempTxt=(el.querySelector("b")||{}).textContent||"";
+    var rainTxt=smalls[1]?smalls[1].textContent:"";
+    var windTxt=smalls[2]?smalls[2].textContent:"";
+    var svg=el.querySelector("svg");
+    return{
+      time:smalls[0]?smalls[0].textContent:"",
+      temp:parseFloat(tempTxt),tempTxt:tempTxt,
+      rain:parseFloat((rainTxt.match(/[0-9.]+/)||[])[0]),
+      wind:parseFloat((windTxt.match(/[0-9.]+/)||[])[0]),
+      windTxt:windTxt,
+      condition:svg?(svg.getAttribute("aria-label")||""):""
+    };
+  }).filter(function(h){return isFinite(h.temp)});
+}
+function renderChart(){
+  var hours=parseHours(),box=$("bigChart");
+  if(hours.length<2){box.innerHTML='<p class="muted">Chart appears once the forecast loads.</p>';return}
+  var W=720,H=240,padL=44,padR=14,padT=26,padB=34;
+  var temps=hours.map(function(h){return h.temp});
+  var min=Math.min.apply(null,temps),max=Math.max.apply(null,temps);
+  if(max-min<2){max+=1;min-=1}
+  var x=function(i){return padL+i*(W-padL-padR)/(hours.length-1)};
+  var y=function(t){return padT+(1-(t-min)/(max-min))*(H-padT-padB)};
+  var bw=Math.max(6,(W-padL-padR)/hours.length*0.55);
+  var bars=hours.map(function(h,i){
+    var rain=isFinite(h.rain)?h.rain:0,bh=(rain/100)*(H-padT-padB);
+    return '<rect x="'+(x(i)-bw/2)+'" y="'+(H-padB-bh)+'" width="'+bw+'" height="'+bh+
+      '" rx="3" fill="rgba(75,155,216,.45)"><title>'+esc(h.time)+" rain "+rain+"%</title></rect>";
+  }).join("");
+  var pts=hours.map(function(h,i){return x(i)+","+y(h.temp)}).join(" ");
+  var dots=hours.map(function(h,i){
+    return '<circle class="wx-pt" data-i="'+i+'" cx="'+x(i)+'" cy="'+y(h.temp)+'" r="9" fill="transparent" style="cursor:pointer"/>'+
+      '<circle cx="'+x(i)+'" cy="'+y(h.temp)+'" r="3.2" fill="#2f7fc4" pointer-events="none"/>';
+  }).join("");
+  var labels=hours.map(function(h,i){
+    if(i%4!==0&&i!==hours.length-1)return"";
+    return '<text x="'+x(i)+'" y="'+(H-10)+'" font-size="13" text-anchor="middle" fill="currentColor" opacity=".65">'+esc(h.time)+"</text>";
+  }).join("");
+  box.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" style="width:100%;height:auto;display:block" aria-hidden="true">'+
+    '<text x="'+padL+'" y="16" font-size="14" fill="currentColor" opacity=".75">'+esc(hours[temps.indexOf(Math.max.apply(null,temps))].tempTxt)+" max</text>"+
+    '<text x="'+(W-padR)+'" y="16" font-size="14" text-anchor="end" fill="currentColor" opacity=".75">'+esc(hours[temps.indexOf(Math.min.apply(null,temps))].tempTxt)+" min</text>"+
+    bars+
+    '<polyline points="'+pts+'" fill="none" stroke="#2f7fc4" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'+
+    dots+labels+"</svg>";
+  box.querySelectorAll(".wx-pt").forEach(function(c){
+    c.addEventListener("click",function(){
+      var h=hours[+c.dataset.i];
+      $("chartReadout").textContent=h.time+" — "+h.tempTxt+", "+(h.condition||"")+
+        ", rain chance "+(isFinite(h.rain)?h.rain+"%":"—")+", wind "+h.windTxt+".";
+    });
+  });
+}
+function renderAlerts(){
+  var hours=parseHours(),alerts=[];
+  if(!hours.length){$("alertBanner").hidden=true;return}
+  var thunder=hours.filter(function(h){return /thunder/i.test(h.condition)});
+  if(thunder.length)alerts.push("⛈️ Thunderstorms in the forecast around "+thunder[0].time+" — plan indoor options and keep away from water/high ground if it arrives.");
+  var heavyRain=hours.filter(function(h){return isFinite(h.rain)&&h.rain>=70});
+  if(heavyRain.length)alerts.push("🌧️ High rain chance ("+Math.max.apply(null,heavyRain.map(function(h){return h.rain}))+"%) from about "+heavyRain[0].time+" — waterproofs worth it.");
+  var unitF=/F/.test(hours[0].tempTxt);
+  var hot=hours.filter(function(h){return unitF?h.temp>=86:h.temp>=30});
+  var frost=hours.filter(function(h){return unitF?h.temp<=32:h.temp<=0});
+  if(hot.length)alerts.push("🥵 Hot spell up to "+hours.reduce(function(a,h){return h.temp>a.temp?h:a}).tempTxt+" — shade, water, sunscreen.");
+  if(frost.length)alerts.push("🥶 At or below freezing around "+frost[0].time+" — watch for ice and frost.");
+  var mph=/mph/.test(hours[0].windTxt);
+  var gusty=hours.filter(function(h){return isFinite(h.wind)&&(mph?h.wind>=31:h.wind>=50)});
+  if(gusty.length)alerts.push("💨 Strong wind ("+gusty[0].windTxt+"+) from about "+gusty[0].time+" — secure loose things outside.");
+  var snow=hours.filter(function(h){return /snow/i.test(h.condition)});
+  if(snow.length)alerts.push("❄️ Snow in the forecast around "+snow[0].time+".");
+  $("alertBanner").hidden=!alerts.length;
+  $("alertList").innerHTML=alerts.map(function(a){return "<p style=\"margin:6px 0\">"+esc(a)+"</p>"}).join("");
+}
+function refreshDerived(){renderChart();renderAlerts();renderFavs()}
+var hoursEl=$("hours");
+if(hoursEl)new MutationObserver(function(){refreshDerived()}).observe(hoursEl,{childList:true});
+refreshDerived();
+})();
+</script>
+
+<!-- Project Glass nav v1 -->
+<style>
+#pgNavBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:9998;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#0b4f9e;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.28),inset 0 1px 0 #fff;cursor:pointer;animation:pgBob 3.2s ease-in-out infinite}
+#pgNavBtn:active{transform:scale(.93)}
+@keyframes pgBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+#pgNavWrap{position:fixed;inset:0;z-index:9999;display:none}
+#pgNavWrap.open{display:block}
+#pgNavBack{position:absolute;inset:0;background:rgba(70,130,200,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:pgFade .25s ease}
+#pgNav{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);right:12px;left:12px;max-width:460px;margin-left:auto;max-height:calc(100dvh - 90px);overflow:auto;background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(210,235,255,.78));backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);border:1px solid rgba(255,255,255,.95);border-radius:28px;padding:16px;box-shadow:0 24px 60px rgba(40,100,190,.35),inset 0 1px 0 #fff;animation:pgSpring .45s cubic-bezier(.2,1.4,.3,1)}
+@keyframes pgSpring{from{opacity:0;transform:translateY(-18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pgFade{from{opacity:0}}
+#pgNav h2{margin:2px 4px 12px;color:#0b4f9e;font:800 22px -apple-system,system-ui,sans-serif}
+#pgNavGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pgNavGrid a{display:flex;align-items:center;gap:9px;text-decoration:none;color:#123a63;font:700 15px -apple-system,system-ui,sans-serif;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:11px;box-shadow:inset 0 1px 0 #fff;animation:pgPop .4s cubic-bezier(.2,1.5,.3,1) both}
+#pgNavGrid a:active{transform:scale(.95)}
+#pgNavGrid a.pg-cur{outline:2px solid #1b7cff;background:rgba(190,225,255,.9)}
+#pgNavGrid img{width:36px;height:36px;border-radius:10px;flex:none}
+@keyframes pgPop{from{opacity:0;transform:scale(.85) translateY(8px)}}
+@media(prefers-reduced-motion:reduce){#pgNavBtn,#pgNav,#pgNavGrid a{animation:none}}
+</style>
+<button id="pgNavBtn" aria-label="Open Project Glass navigation" aria-haspopup="true">☰ Apps</button>
+<div id="pgNavWrap" role="dialog" aria-label="Project Glass apps"><div id="pgNavBack"></div><nav id="pgNav"><h2>🫧 Project Glass</h2><div id="pgNavGrid"><a href="../"><img src="../../icon-192.png" alt="" onerror="this.remove()"><span>🏠 Project Glass</span></a><a href="./" aria-current="page" class="pg-cur"><img src="../../../icons/image.png" alt="" onerror="this.remove()"><span>🌦️ Glass Weather</span></a><a href="../glass-darts/"><img src="../../glass-darts/icon-192.png" alt="" onerror="this.remove()"><span>🎯 Glass Darts</span></a><a href="../glass-chess/"><img src="../../glass-chess/icon-192.png" alt="" onerror="this.remove()"><span>♟️ Glass Chess</span></a><a href="../glass-print/"><img src="../../glass-print/icon-192.png" alt="" onerror="this.remove()"><span>🖨️ Glass Print</span></a><a href="../glass-ai/"><img src="../../glass-ai/icon-192.png" alt="" onerror="this.remove()"><span>✨ Glass AI</span></a><a href="../glass-sky/"><img src="../../glass-sky/icon-192.png" alt="" onerror="this.remove()"><span>🌙 Glass Sky</span></a><a href="../glass-coast/"><img src="../../glass-coast/icon-192.png" alt="" onerror="this.remove()"><span>🌊 Glass Coast</span></a><a href="../glass-notes/"><img src="../../glass-notes/icon-192.png" alt="" onerror="this.remove()"><span>📝 Glass Notes</span></a><a href="../glass-music/"><img src="../../glass-music/icon-192.png" alt="" onerror="this.remove()"><span>🎵 Glass Music</span></a><a href="../glass-os/"><img src="../../glass-os/icon-192.png" alt="" onerror="this.remove()"><span>🖥️ Glass OS</span></a></div></nav></div>
+<script>(()=>{const w=document.getElementById('pgNavWrap'),b=document.getElementById('pgNavBtn');const t=o=>{w.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};b.onclick=()=>t(!w.classList.contains('open'));document.getElementById('pgNavBack').onclick=()=>t(false);addEventListener('keydown',e=>{if(e.key==='Escape')t(false)});document.querySelectorAll('#pgNavGrid a').forEach((a,i)=>a.style.animationDelay=(i*35)+'ms')})();</script>
+
+<script id="pgThemeJs">(function(){
+var KEY='pg-theme',META={light:'#bcdfff',dark:'#0b1220',minimal:'#000000'};
+function cur(){try{var t=localStorage.getItem(KEY);return (t==='dark'||t==='minimal')?t:'light'}catch(e){return document.documentElement.dataset.pgTheme||'light'}}
+function apply(t,save){document.documentElement.dataset.pgTheme=t;document.documentElement.style.colorScheme=(t==='light'?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=META[t];if(save){try{localStorage.setItem(KEY,t)}catch(e){}}document.querySelectorAll('#pgThemeRow button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===t))});}
+var nav=document.getElementById('pgNav');
+if(nav&&!document.getElementById('pgSettings')){
+ var s=document.createElement('section');s.id='pgSettings';s.setAttribute('aria-label','Settings');
+ s.innerHTML='<h3>\u2699\uFE0F Settings</h3><div id="pgThemeRow" role="group" aria-label="Theme">'
+ +'<button type="button" data-theme="light" aria-pressed="false">\u2600\uFE0F<br>Light</button>'
+ +'<button type="button" data-theme="dark" aria-pressed="false">\uD83C\uDF19<br>Dark</button>'
+ +'<button type="button" data-theme="minimal" aria-pressed="false">\u26AB<br>Minimalist Dark</button></div>'
+ +'<p>Theme applies to every Project Glass app and is remembered on this device.</p>';
+ nav.appendChild(s);
+ s.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.theme,true)})});
+}
+apply(cur(),false);
+addEventListener('storage',function(e){if(e.key===KEY)apply(cur(),false)});
+})();</script>
+<!-- Project Glass layout+install v1 -->
+<style>
+html{min-height:100%;background:linear-gradient(180deg,#bcdfff,#f7fbff)}
+html[data-pg-theme="dark"]{background:#0b1220}
+html[data-pg-theme="minimal"]{background:#000}
+body{position:relative;padding-top:calc(70px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))!important;min-height:100dvh}
+#pgNavBtn{position:absolute!important;top:calc(14px + env(safe-area-inset-top,0px))!important;right:calc(14px + env(safe-area-inset-right,0px))!important;animation:none!important}
+#pgInstallBtn{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));z-index:9998;border:1px solid rgba(255,255,255,.9);background:#1b7cff;color:#fff;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.35),inset 0 1px 0 rgba(255,255,255,.6);cursor:pointer;min-height:44px}
+#pgInstallBtn:active{transform:scale(.93)}
+#pgInstallWrap{position:fixed;inset:0;z-index:10000;display:none}
+#pgInstallWrap.open{display:block}
+#pgInstallBack{position:absolute;inset:0;background:rgba(40,90,160,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#pgInstallSheet{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(215,238,255,.92));border:1px solid #fff;border-radius:28px;padding:20px;box-shadow:0 24px 60px rgba(40,100,190,.4);color:#123a63;font-family:-apple-system,system-ui,sans-serif;animation:pgSpring .4s cubic-bezier(.2,1.4,.3,1)}
+#pgInstallSheet h2{margin:0 0 10px;font-size:22px}
+#pgInstallSheet ol{margin:8px 0;padding-left:22px;line-height:1.55}
+#pgInstallSheet button{width:100%;min-height:48px;border:0;border-radius:16px;background:#1b7cff;color:#fff;font:700 16px -apple-system,system-ui,sans-serif;cursor:pointer;margin-top:10px}
+html[data-pg-theme="dark"] #pgInstallBtn{background:#2f8cff}
+html[data-pg-theme="dark"] #pgInstallSheet{background:linear-gradient(160deg,#16263f,#0f1d33);color:#e8f2ff;border-color:rgba(255,255,255,.25)}
+html[data-pg-theme="minimal"] #pgInstallBtn{background:#000;color:#fff;border:1px dotted #fff;border-radius:0;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase}
+html[data-pg-theme="minimal"] #pgInstallSheet{background:#000;color:#fff;border:1px dotted #fff;border-radius:0;font-family:ui-monospace,Menlo,monospace}
+html[data-pg-theme="minimal"] #pgInstallSheet button{background:#fff;color:#000;border-radius:0}
+@media(prefers-reduced-motion:reduce){#pgInstallSheet{animation:none}}
+</style>
+<button id="pgInstallBtn" type="button" aria-haspopup="dialog">⬇ Install</button>
+<div id="pgInstallWrap" role="dialog" aria-modal="true" aria-label="Install this app"><div id="pgInstallBack"></div><section id="pgInstallSheet"><h2>📲 Install this app</h2><div id="pgInstallSteps"></div><button id="pgInstallClose" type="button">Done</button></section></div>
+<script>(function(){
+var btn=document.getElementById('pgInstallBtn'),wrap=document.getElementById('pgInstallWrap'),steps=document.getElementById('pgInstallSteps'),deferred=null;
+function installed(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function refresh(){btn.style.display=installed()?'none':''}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;refresh()});
+addEventListener('appinstalled',function(){deferred=null;wrap.classList.remove('open');refresh()});
+function sheet(){
+ var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ steps.innerHTML=ios?'<ol><li>Tap <b>Share</b> in Safari (square with arrow up).</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b> — the icon carries to your Home Screen.</li></ol><p>Repeat for each Project Glass app you want; each installs separately with its own icon.</p>'
+ :'<ol><li>Open your browser menu.</li><li>Tap <b>Install app</b> or <b>Add to Home Screen</b>.</li><li>Confirm <b>Install / Add</b>.</li></ol><p>Each Project Glass app installs separately with its own icon.</p>';
+ wrap.classList.add('open');
+}
+btn.addEventListener('click',function(){
+ if(deferred){var p=deferred;deferred=null;p.prompt();if(p.userChoice)p.userChoice.then(function(){refresh()});}
+ else sheet();
+});
+document.getElementById('pgInstallClose').onclick=function(){wrap.classList.remove('open')};
+document.getElementById('pgInstallBack').onclick=function(){wrap.classList.remove('open')};
+addEventListener('keydown',function(e){if(e.key==='Escape')wrap.classList.remove('open')});
+refresh();
+})();</script>
+
+<script>
+/* Project Glass V2 tab shell: every v1 feature kept, one compact section at a time */
+(function(){
+function ready(fn){document.readyState!=='loading'?fn():document.addEventListener('DOMContentLoaded',fn)}
+ready(function(){
+ try{
+  var isHub=!location.pathname.match(/glass-[a-z]+\/?$/);
+  var badge=document.createElement('a');badge.className='v2-badge';badge.textContent='✨ V2 · compare V1';
+  badge.href=isHub?'../':'../../'+location.pathname.split('/').filter(Boolean).pop()+'/';
+  document.body.appendChild(badge);
+  var all=[].slice.call(document.querySelectorAll('main.card,section.card,div.card'));
+  var secs=all.filter(function(el){return !all.some(function(o){return o!==el&&o.contains(el)})});
+  if(secs.length<2)return;
+  function label(el,i){var h=el.querySelector('h1,h2,h3');var t=h?h.textContent.trim().replace(/\s+/g,' '):'Section '+(i+1);
+    t=t.replace(/^(🫧|📲|✨|🎯|♞|🖨️|🌙|🌊|📝|🎵|🔍|🧩|🎨|⭐|⚠️|📈|🏖️|🚶|🕐|📅|⚖️|🥾|☀️|🌕|🪐|🔭|⏱️|💾|💬|🧾|🏷️|🕘|🎵)\s*/,'');
+    if(/Project Glass/i.test(t))t='Apps'; if(/Install/i.test(t))t='Install';
+    return t.slice(0,18)}
+  function icon(t){var m=[[/home|project|apps/i,'🏠'],[/weather|sky|sun|moon/i,'🌤️'],[/chat|ai/i,'✨'],[/stat|chart|graph|analysis/i,'📊'],[/practice|puzzle|trainer/i,'🧩'],[/history|log|recent/i,'🕘'],[/install/i,'⬇️'],[/setting|theme/i,'⚙️'],[/note|task/i,'📝'],[/music|playlist|play/i,'🎵'],[/print|filament|spool|queue/i,'🖨️'],[/chess|game|move|pgn/i,'♞'],[/dart|match|checkout/i,'🎯'],[/coast|beach|walk|tide/i,'🌊'],[/data|backup|export/i,'💾'],[/spotlight|search/i,'🔍'],[/widget/i,'🧩'],[/wallpaper/i,'🎨'],[/favourite|favorite/i,'⭐'],[/hour|day|forecast/i,'📅'],[/planet|observation|iss/i,'🔭'],[/sleep|lyrics/i,'🌙'],[/focus|timer/i,'⏱️'],[/small print|about/i,'ℹ️']];
+    for(var i=0;i<m.length;i++)if(m[i][0].test(t))return m[i][1];return '•'}
+  var bar=document.createElement('nav');bar.className='v2-tabs';bar.setAttribute('aria-label','V2 sections');
+  var btns=[];
+  function show(i){secs.forEach(function(el,j){el.classList.toggle('v2-hidden',j!==i)});
+    btns.forEach(function(b,j){b.classList.toggle('on',j===i);if(j===i)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
+    window.scrollTo({top:0,behavior:'instant'});setTimeout(function(){window.dispatchEvent(new Event('resize'))},60);
+    try{localStorage.setItem('pg-v2-tab:'+location.pathname,i)}catch(e){}}
+  secs.forEach(function(el,i){var t=i===0?'Home':label(el,i);var b=document.createElement('button');
+    b.innerHTML='<span>'+icon(t)+'</span>'+t.replace(/</g,'&lt;');b.title=label(el,i);
+    b.onclick=function(){show(i)};bar.appendChild(b);btns.push(b)});
+  document.body.appendChild(bar);
+  var saved=0;try{saved=+localStorage.getItem('pg-v2-tab:'+location.pathname)||0}catch(e){}
+  show(Math.min(saved,secs.length-1));
+ }catch(e){console.warn('V2 shell',e)}
+});
+})();
+</script>
+</body>
+</html>

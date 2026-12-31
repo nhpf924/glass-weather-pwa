@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glass Sky · V2</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg"><meta name="theme-color" content="#bcdfff"><!-- PG-THEME v1 --><script>(function(){try{var t=localStorage.getItem('pg-theme');if(t!=='dark'&&t!=='minimal')t='light';document.documentElement.dataset.pgTheme=t;document.documentElement.style.colorScheme=(t==='light'?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=(t==='light'?'#bcdfff':t==='dark'?'#0b1220':'#000000');}catch(e){document.documentElement.dataset.pgTheme='light'}})();</script>
+<link rel="apple-touch-icon" sizes="180x180" href="../../glass-sky/apple-touch-icon.png"><link rel="apple-touch-icon-precomposed" sizes="180x180" href="../../glass-sky/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="../../glass-sky/icon-192.png"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Glass Sky">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(165deg,#e8f5ff,#a8d4ff 55%,#eaf7ff);color:#0d2b4d;min-height:100vh;padding:max(16px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom))}
+.card{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.85);border-radius:28px;padding:18px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:720px;margin:12px auto}
+h1{margin:0;font-size:34px;letter-spacing:-.5px}h2{margin:4px 0 10px;font-size:19px}.sub{opacity:.75;margin:4px 0 14px}
+button,input,select{font:inherit;border-radius:15px;border:1px solid rgba(255,255,255,.95);padding:11px 13px;background:rgba(255,255,255,.8);color:#0d2b4d;min-height:44px}
+button{background:#1b7cff;color:#fff;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.75);color:#0d2b4d}button:disabled{opacity:.55}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1 1 120px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.6);border:1px solid #fff;border-radius:20px;padding:13px}.stat b{display:block;font-size:22px;margin-top:2px}.stat span{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.75);font-size:13px;margin:2px 2px 2px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 5px;border-bottom:1px solid rgba(255,255,255,.7);text-align:left}
+small{opacity:.75;line-height:1.45}.warn{background:rgba(255,244,214,.8);border-radius:16px;padding:11px 13px}
+canvas{width:100%;height:auto;border-radius:20px;display:block}
+a{color:#0b5fc0}label{font-size:13px;opacity:.8;display:block;margin-bottom:4px}
+
+/* Project Glass UI v6 — same liquid glass as Glass Weather v12: calm blue/white, fun animations, fills screen */
+html{color-scheme:light;-webkit-text-size-adjust:100%;width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip;background:#bcdfff}
+body{background:linear-gradient(180deg,#bcdfff 0,#cfe8ff 22%,#e3f2ff 52%,#f2f9ff 82%,#f7fbff 100%)!important;background-attachment:fixed!important;color:#173a5e!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;font-size:15px;line-height:1.4;letter-spacing:-.01em;width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip;min-height:100dvh;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))!important}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(52px) saturate(1.2);opacity:.55;pointer-events:none;z-index:0}
+body::before{width:min(62vw,340px);height:min(62vw,340px);background:radial-gradient(circle at 35% 35%,#eaf6ff,#a9d4ff 70%);top:-18vw;right:-16vw;animation:pg-drift 14s ease-in-out infinite}
+body::after{width:min(54vw,300px);height:min(54vw,300px);background:radial-gradient(circle at 40% 40%,#fff,#cfe8ff 75%);bottom:-20vw;left:-16vw;animation:pg-drift 18s ease-in-out infinite reverse}
+@keyframes pg-drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,18px)}}
+.card,header,footer{position:relative;z-index:1}
+.card,main.card,section.card{background:linear-gradient(155deg,rgba(255,255,255,.78),rgba(255,255,255,.46) 55%,rgba(226,242,255,.55))!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 14px 34px rgba(63,126,190,.16),0 2px 8px rgba(63,126,190,.08),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(169,212,255,.35)!important;backdrop-filter:blur(22px) saturate(1.45);-webkit-backdrop-filter:blur(22px) saturate(1.45);border-radius:24px!important;width:100%;max-width:520px;margin:0 auto 10px!important;padding:14px!important;min-width:0;overflow:hidden;animation:pg-spring .55s cubic-bezier(.22,1.4,.36,1) both}
+.card:nth-of-type(2){animation-delay:70ms}.card:nth-of-type(3){animation-delay:140ms}.card:nth-of-type(4){animation-delay:210ms}.card:nth-of-type(5){animation-delay:280ms}.card:nth-of-type(n+6){animation-delay:350ms}
+@keyframes pg-spring{from{opacity:0;transform:translateY(22px) scale(.96)}60%{opacity:1;transform:translateY(-3px) scale(1.008)}to{opacity:1;transform:none}}
+@keyframes pg-pop{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pg-bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+@keyframes pg-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-.7deg)}55%{transform:rotate(.7deg)}80%{transform:rotate(-.35deg)}}
+.wrap,header,footer{width:100%;max-width:520px;margin-left:auto!important;margin-right:auto!important;min-width:0}
+header{padding:6px 4px 10px!important;animation:pg-pop .5s cubic-bezier(.22,1.3,.36,1) both}
+h1{font-size:2rem!important;line-height:1.08;letter-spacing:-.035em!important;color:#12365c;background:linear-gradient(160deg,#1b6cb8,#0f4c86);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h2{color:#12365c;letter-spacing:-.02em}h3{color:#14558f}
+.sub{color:#52779c!important;opacity:1!important}
+button{border-radius:999px!important;min-height:44px;touch-action:manipulation;transition:transform .16s ease,box-shadow .16s ease,background .16s ease,opacity .16s ease}
+button:active{transform:scale(.965)}
+button:not(.secondary):not(.ghost):not(.danger){background:linear-gradient(160deg,#3d90d6,#2370b8)!important;color:#fff!important;box-shadow:0 8px 20px rgba(35,112,184,.32),inset 0 1px 0 rgba(255,255,255,.45)}
+button.secondary{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(235,246,255,.72))!important;color:#1d5f9e!important;border:1px solid rgba(125,184,239,.5)!important;box-shadow:0 4px 14px rgba(63,126,190,.1),inset 0 1px 0 #fff}
+input,select,textarea{font-size:16px!important;border-radius:14px!important;border:1px solid rgba(125,184,239,.55)!important;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(240,248,255,.9))!important;box-shadow:inset 0 1px 3px rgba(63,126,190,.08),0 1px 0 rgba(255,255,255,.9);color:#173a5e!important;max-width:100%;min-width:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #7db8ef;outline-offset:2px}
+a{color:#1d5f9e}
+.grid{gap:10px!important}
+a.app{background:linear-gradient(170deg,rgba(255,255,255,.85),rgba(228,242,255,.6))!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 5px 14px rgba(63,126,190,.09),inset 0 1px 0 #fff;border-radius:20px!important;padding:14px!important;animation:pg-pop .5s cubic-bezier(.22,1.3,.36,1) both;transition:transform .16s ease}
+a.app:nth-child(2){animation-delay:60ms}a.app:nth-child(3){animation-delay:120ms}a.app:nth-child(4){animation-delay:180ms}a.app:nth-child(5){animation-delay:240ms}a.app:nth-child(6){animation-delay:300ms}a.app:nth-child(7){animation-delay:360ms}a.app:nth-child(8){animation-delay:420ms}a.app:nth-child(9){animation-delay:480ms}a.app:nth-child(10){animation-delay:540ms}
+a.app:active{transform:scale(.965)}
+a.app img{animation:pg-bob 4.5s ease-in-out infinite}
+.pill{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(235,246,255,.72))!important;border:1px solid rgba(125,184,239,.45);color:#1d5f9e}
+img,svg,canvas,video{max-width:100%}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ===== Project Glass V2 overhaul ===== */
+:root{--v2bar:58px}
+html{scrollbar-width:none}::-webkit-scrollbar{display:none}
+body{padding-top:calc(52px + env(safe-area-inset-top))!important;padding-bottom:calc(var(--v2bar) + 14px + env(safe-area-inset-bottom))!important;font-size:14px!important;line-height:1.35!important}
+main.card,section.card,.card{padding:10px 12px!important;margin:6px auto!important;border-radius:18px!important;max-width:560px!important}
+h1{font-size:21px!important;margin:0!important;letter-spacing:-.4px}
+h2{font-size:16px!important;margin:2px 0 6px!important}h3{font-size:14px!important;margin:6px 0 4px!important}
+p{margin:4px 0!important}.sub{font-size:12px!important;margin:2px 0 6px!important}
+button,input,select,textarea{padding:7px 10px!important;border-radius:12px!important;min-height:36px;font-size:14px!important}
+button{min-height:36px}.grid{gap:6px!important}.row{gap:6px!important}
+a.app{padding:10px!important;border-radius:16px!important}a.app img{width:42px!important;height:42px!important}
+.big{font-size:34px!important}li{margin:3px 0!important}
+.v2-hidden{display:none!important}
+.v2-badge{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9998;background:linear-gradient(135deg,#1b7cff,#7b5cff);color:#fff;font-weight:800;font-size:11px;padding:4px 10px;border-radius:999px;box-shadow:0 6px 18px rgba(27,124,255,.4);text-decoration:none}
+.v2-tabs{position:fixed;left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:9999;display:flex;gap:4px;overflow-x:auto;padding:6px;border-radius:20px;background:rgba(255,255,255,.72);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 34px rgba(30,90,180,.28);scrollbar-width:none}
+.v2-tabs button{flex:1 0 auto;min-width:56px;max-width:96px;border:0!important;background:transparent!important;color:inherit;font-size:10px!important;font-weight:700;padding:5px 4px!important;border-radius:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-tabs button span{display:block;font-size:17px;line-height:1.1}
+.v2-tabs button.on{background:linear-gradient(135deg,#1b7cff,#38b6ff)!important;color:#fff!important;box-shadow:0 6px 16px rgba(27,124,255,.45)}
+html[data-theme="dark"] .v2-tabs{background:rgba(16,28,52,.78);border-color:rgba(255,255,255,.18)}
+html[data-theme="minimal"] .v2-tabs{background:#000;border:1px dotted #fff;border-radius:0;box-shadow:none}
+html[data-theme="minimal"] .v2-tabs button.on{background:#fff!important;color:#000!important;border-radius:0!important}
+html[data-theme="minimal"] .v2-badge{background:#fff;color:#000;border-radius:0}
+@media (prefers-reduced-motion:no-preference){.card{animation:v2in .35s cubic-bezier(.2,1.4,.4,1) both}@keyframes v2in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}}
+</style><style id="pgThemeCss">
+/* Project Glass themes v1 + UI polish */
+html{-webkit-tap-highlight-color:transparent}
+body,.card,main.card,section.card,a.app,button,input,select,textarea,#pgNav,#pgNavBtn,#pgNavGrid a{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
+:focus-visible{outline:3px solid #1b7cff;outline-offset:2px;border-radius:8px}
+::selection{background:#1b7cff;color:#fff}
+/* Settings in nav drawer */
+#pgSettings{margin-top:14px;padding-top:14px;border-top:1px solid rgba(11,79,158,.18)}
+#pgSettings h3{margin:0 4px 10px;font:800 18px -apple-system,system-ui,sans-serif;color:#0b4f9e}
+#pgThemeRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#pgThemeRow button{appearance:none;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.65);color:#123a63;font:700 13px -apple-system,system-ui,sans-serif;border-radius:16px;padding:11px 6px;cursor:pointer;box-shadow:inset 0 1px 0 #fff;min-height:52px}
+#pgThemeRow button:active{transform:scale(.95)}
+#pgThemeRow button[aria-pressed="true"]{outline:2px solid #1b7cff;background:rgba(190,225,255,.95)}
+#pgSettings p{margin:9px 4px 0;font:500 12px -apple-system,system-ui,sans-serif;opacity:.75;color:#123a63}
+/* ---- Dark ---- */
+html[data-pg-theme="dark"]{background:#0b1220}
+html[data-pg-theme="dark"] body{background:linear-gradient(165deg,#0b1220,#12233f 55%,#0d1830)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] body::before{background:radial-gradient(circle at 35% 35%,#1d3a66,#0e2142 70%)!important}
+html[data-pg-theme="dark"] body::after{background:radial-gradient(circle at 40% 40%,#274a7d,#122a4d 75%)!important}
+html[data-pg-theme="dark"] h1,html[data-pg-theme="dark"] h2,html[data-pg-theme="dark"] h3,html[data-pg-theme="dark"] h4{color:#dbeafe!important;background:none!important;-webkit-text-fill-color:#dbeafe}
+html[data-pg-theme="dark"] p,html[data-pg-theme="dark"] li,html[data-pg-theme="dark"] label,html[data-pg-theme="dark"] td,html[data-pg-theme="dark"] th,html[data-pg-theme="dark"] .sub,html[data-pg-theme="dark"] .small,html[data-pg-theme="dark"] small,html[data-pg-theme="dark"] .muted,html[data-pg-theme="dark"] .meta{color:#b9cee8!important}
+html[data-pg-theme="dark"] b,html[data-pg-theme="dark"] strong{color:#eef6ff}
+html[data-pg-theme="dark"] a{color:#7cc0ff}
+html[data-pg-theme="dark"] .card,html[data-pg-theme="dark"] main.card,html[data-pg-theme="dark"] section.card,html[data-pg-theme="dark"] .box,html[data-pg-theme="dark"] .modal>*,html[data-pg-theme="dark"] .banner,html[data-pg-theme="dark"] .stat,html[data-pg-theme="dark"] .player,html[data-pg-theme="dark"] .msg,html[data-pg-theme="dark"] .hero,html[data-pg-theme="dark"] .panel{background:linear-gradient(155deg,rgba(30,48,80,.82),rgba(16,28,50,.78))!important;border-color:rgba(160,200,255,.22)!important;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] a.app{background:linear-gradient(170deg,rgba(34,54,90,.9),rgba(18,32,58,.85))!important;border-color:rgba(160,200,255,.25)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] a.app small,html[data-pg-theme="dark"] a.app span{color:#b9cee8!important}
+html[data-pg-theme="dark"] button.ghost,html[data-pg-theme="dark"] button.secondary,html[data-pg-theme="dark"] .pill,html[data-pg-theme="dark"] .seg button{background:rgba(30,48,80,.85)!important;color:#dbeafe!important;border-color:rgba(160,200,255,.3)!important}
+html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-theme="dark"] textarea{background:rgba(10,20,38,.9)!important;color:#eef6ff!important;border-color:rgba(160,200,255,.35)!important}
+html[data-pg-theme="dark"] input::placeholder,html[data-pg-theme="dark"] textarea::placeholder{color:#7d97b8}
+html[data-pg-theme="dark"] table{color:#dbeafe}
+html[data-pg-theme="dark"] tr{border-color:rgba(160,200,255,.15)!important}
+html[data-pg-theme="dark"] nav.bottom,html[data-pg-theme="dark"] .bottomnav,html[data-pg-theme="dark"] .tabbar{background:rgba(13,24,45,.92)!important;border-color:rgba(160,200,255,.2)!important;color:#dbeafe!important}
+html[data-pg-theme="dark"] #pgNavBtn{background:rgba(20,36,64,.78)!important;color:#bfe0ff!important;border-color:rgba(160,200,255,.35)!important;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+html[data-pg-theme="dark"] #pgNavBack{background:rgba(2,6,16,.55)}
+html[data-pg-theme="dark"] #pgNav{background:linear-gradient(160deg,rgba(24,40,70,.94),rgba(12,24,46,.94))!important;border-color:rgba(160,200,255,.3)!important;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+html[data-pg-theme="dark"] #pgNav h2,html[data-pg-theme="dark"] #pgSettings h3{color:#bfe0ff!important}
+html[data-pg-theme="dark"] #pgNavGrid a{background:rgba(30,48,80,.85)!important;border-color:rgba(160,200,255,.25)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] #pgNavGrid a.pg-cur{background:rgba(27,80,160,.9)!important}
+html[data-pg-theme="dark"] #pgSettings{border-top-color:rgba(160,200,255,.25)}
+html[data-pg-theme="dark"] #pgThemeRow button{background:rgba(30,48,80,.85);color:#dbeafe;border-color:rgba(160,200,255,.3);box-shadow:none}
+html[data-pg-theme="dark"] #pgThemeRow button[aria-pressed="true"]{background:rgba(27,80,160,.95)}
+html[data-pg-theme="dark"] #pgSettings p{color:#b9cee8}
+/* ---- Minimalist Dark: inverted dot-matrix text aesthetic ---- */
+html[data-pg-theme="minimal"]{background:#000}
+html[data-pg-theme="minimal"] body{background:#000!important;background-image:radial-gradient(circle,#262626 1px,transparent 1.3px)!important;background-size:15px 15px!important;color:#fff!important;font-family:ui-monospace,"SF Mono",Menlo,"Courier New",monospace!important;letter-spacing:.02em}
+html[data-pg-theme="minimal"] body::before,html[data-pg-theme="minimal"] body::after{display:none!important}
+html[data-pg-theme="minimal"] *{font-family:ui-monospace,"SF Mono",Menlo,"Courier New",monospace!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+html[data-pg-theme="minimal"] h1,html[data-pg-theme="minimal"] h2,html[data-pg-theme="minimal"] h3,html[data-pg-theme="minimal"] h4{color:#fff!important;background:none!important;-webkit-text-fill-color:#fff;text-transform:uppercase;letter-spacing:.14em;font-weight:700}
+html[data-pg-theme="minimal"] p,html[data-pg-theme="minimal"] li,html[data-pg-theme="minimal"] label,html[data-pg-theme="minimal"] td,html[data-pg-theme="minimal"] th,html[data-pg-theme="minimal"] .sub,html[data-pg-theme="minimal"] .small,html[data-pg-theme="minimal"] small,html[data-pg-theme="minimal"] .muted,html[data-pg-theme="minimal"] .meta,html[data-pg-theme="minimal"] b,html[data-pg-theme="minimal"] strong,html[data-pg-theme="minimal"] span{color:#f2f2f2!important}
+html[data-pg-theme="minimal"] a{color:#fff;text-decoration:underline dotted}
+html[data-pg-theme="minimal"] .card,html[data-pg-theme="minimal"] main.card,html[data-pg-theme="minimal"] section.card,html[data-pg-theme="minimal"] .box,html[data-pg-theme="minimal"] .modal>*,html[data-pg-theme="minimal"] .banner,html[data-pg-theme="minimal"] .stat,html[data-pg-theme="minimal"] .player,html[data-pg-theme="minimal"] .msg,html[data-pg-theme="minimal"] .hero,html[data-pg-theme="minimal"] .panel{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;color:#fff!important;animation:none!important}
+html[data-pg-theme="minimal"] a.app{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;color:#fff!important;animation:none!important}
+html[data-pg-theme="minimal"] a.app img,html[data-pg-theme="minimal"] #pgNavGrid img{filter:grayscale(1) contrast(1.15);animation:none!important;border-radius:2px}
+html[data-pg-theme="minimal"] button{background:#000!important;color:#fff!important;border:1px solid #fff!important;border-radius:4px!important;box-shadow:none!important;text-transform:uppercase;letter-spacing:.08em}
+html[data-pg-theme="minimal"] button.primary,html[data-pg-theme="minimal"] .primary{background:#fff!important;color:#000!important}
+html[data-pg-theme="minimal"] input,html[data-pg-theme="minimal"] select,html[data-pg-theme="minimal"] textarea{background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:4px!important}
+html[data-pg-theme="minimal"] input::placeholder,html[data-pg-theme="minimal"] textarea::placeholder{color:#999}
+html[data-pg-theme="minimal"] .pill,html[data-pg-theme="minimal"] .seg button{background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:999px!important}
+html[data-pg-theme="minimal"] table{color:#fff}
+html[data-pg-theme="minimal"] tr{border-color:#444!important}
+html[data-pg-theme="minimal"] nav.bottom,html[data-pg-theme="minimal"] .bottomnav,html[data-pg-theme="minimal"] .tabbar{background:#000!important;border-top:1px dotted #fff!important;color:#fff!important}
+html[data-pg-theme="minimal"] #pgNavBtn{background:#000!important;color:#fff!important;border:1px solid #fff!important;border-radius:4px!important;box-shadow:none!important;animation:none!important;text-transform:uppercase}
+html[data-pg-theme="minimal"] #pgNavBack{background:rgba(0,0,0,.85)}
+html[data-pg-theme="minimal"] #pgNav{background:#000!important;background-image:radial-gradient(circle,#262626 1px,transparent 1.3px)!important;background-size:15px 15px!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;animation:none!important}
+html[data-pg-theme="minimal"] #pgNav h2,html[data-pg-theme="minimal"] #pgSettings h3{color:#fff!important;text-transform:uppercase;letter-spacing:.14em}
+html[data-pg-theme="minimal"] #pgNavGrid a{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;color:#fff!important;box-shadow:none!important;animation:none!important;text-decoration:none}
+html[data-pg-theme="minimal"] #pgNavGrid a.pg-cur{outline:2px solid #fff;background:#1a1a1a!important}
+html[data-pg-theme="minimal"] #pgSettings{border-top:1px dotted #fff}
+html[data-pg-theme="minimal"] #pgThemeRow button{background:#000;color:#fff;border:1px dotted #fff;border-radius:4px;box-shadow:none}
+html[data-pg-theme="minimal"] #pgThemeRow button[aria-pressed="true"]{background:#fff;color:#000;outline:none}
+html[data-pg-theme="minimal"] #pgSettings p{color:#ccc}
+html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
+@media(prefers-reduced-motion:reduce){body,.card,a.app,button{transition:none}}
+</style></head><body>
+<main class="card">
+<h1>🌙 Glass Sky</h1>
+<p class="sub">Real on-device Sun &amp; Moon calculations, plus a Best Sky Window scored from the live Open-Meteo forecast. Separate installable app — Safari Share → Add to Home Screen.</p>
+<canvas id="stars" width="680" height="300" aria-label="Star field illustration dimmed by tonight's moonlight"></canvas>
+<p><span class="pill" id="locLabel">Farnham (approx. town centre)</span> <span class="pill" id="updated">Astronomy calculated on this device</span></p>
+<div class="row">
+<button class="ghost" onclick="preset('Farnham (approx. town centre)',51.214,-0.798)">Farnham</button>
+<button class="ghost" onclick="preset('Eastbourne',50.768,0.290)">Eastbourne</button>
+<button class="ghost" onclick="useGPS()">📍 My location</button>
+</div>
+<div class="row" style="margin-top:9px">
+<div><label for="lat">Latitude</label><input id="lat" inputmode="decimal" value="51.214"></div>
+<div><label for="lon">Longitude</label><input id="lon" inputmode="decimal" value="-0.798"></div>
+<div><label for="date">Date</label><input id="date" type="date"></div>
+</div>
+<div class="row" style="margin-top:9px">
+<button onclick="applyManual()">Use these coordinates</button>
+<button class="ghost" onclick="loadForecast(true)">↻ Refresh forecast</button>
+</div>
+<p id="status" role="status"></p>
+</main>
+
+<main class="card"><h2>☀️ Sun — now &amp; today</h2><div class="grid" id="sunGrid"></div>
+<p><small>Calculated on-device with a low-precision solar algorithm (NOAA-style approximations). Expect sunrise/sunset within a few minutes; horizon, hills and buildings change what you actually see. Times are in this device's timezone.</small></p></main>
+
+<main class="card"><h2>🌕 Moon</h2><div class="grid" id="moonGrid"></div>
+<p><small>Phase and illumination from the Moon's age/elongation; position from a truncated lunar model. Moonrise/moonset are <b>approximate</b> (allow roughly ±30 minutes) — good for planning, not navigation. Approximate planet positions are further down the page, with their accuracy stated.</small></p></main>
+
+<main class="card"><h2>✨ Best Sky Window — tonight</h2>
+<div id="best"><p>Loading forecast…</p></div>
+<div id="hours"></div>
+<p><small>Score = darkness (Sun below −6°) minus cloud cover, rain chance and wind, with a small penalty for bright moonlight when the Moon is up. Forecast: Open-Meteo (free, no key) — your coordinates are sent to Open-Meteo only when the forecast loads. The last forecast is cached on this device and shown with its timestamp if you're offline.</small></p></main>
+
+
+<main class="card"><h2>🪐 Planets — approximate positions</h2>
+<div id="planets"><p>Calculating…</p></div>
+<p><small>Calculated on this device from JPL approximate Keplerian orbital elements (valid roughly 1800–2050). Expect positions within a few degrees — plenty for finding a bright planet with the naked eye, <b>not</b> for telescope pointing or navigation. “Elongation” is the angle from the Sun: under ~20° a planet is lost in the Sun's glare. Uses the location and date set above; altitude/azimuth are for right now.</small></p>
+<div class="row"><button class="ghost" id="issBtn" type="button">🛰️ Where is the ISS right now?</button></div>
+<div id="issOut"><p><small>Live ISS position from wheretheiss.at (needs internet; your coordinates are <b>not</b> sent — distance/bearing are worked out on this device). This is its current position only, <b>not</b> a pass prediction: real pass times need fresh orbital elements (TLE) and propagation, which this app doesn't fake.</small></p></div>
+</main>
+
+<main class="card"><h2>🔭 Observation log</h2>
+<div class="row">
+<div><label for="logObject">What did you see?</label><input id="logObject" placeholder="e.g. Jupiter, ISS, Perseids…" style="width:100%"></div>
+<div><label for="logSeeing">Seeing (1–5)</label><input id="logSeeing" type="number" min="1" max="5" step="1" value="3" style="width:100%"></div>
+</div>
+<div style="margin-top:9px"><label for="logNotes">Notes</label>
+<textarea id="logNotes" rows="3" placeholder="Conditions, equipment, what it looked like…" style="width:100%;padding:11px 13px;border-radius:15px" aria-label="Observation notes"></textarea></div>
+<div class="row" style="margin-top:9px">
+<button id="logAdd" type="button">Add to log</button>
+<button class="ghost" id="logExport" type="button">Export log (.txt)</button>
+</div>
+<p id="logStatus" role="status"></p>
+<div id="logList"></div>
+<p><small>Saved on this device only (localStorage), with the date/time and the location set above.</small></p></main>
+
+<main class="card"><p><small><a href="../">← Project Glass hub</a> · <a href="../glass-os/">Glass OS</a><br>
+Install this app on its own: open it in Safari, tap Share, then “Add to Home Screen”. Astronomy works offline; the forecast needs internet or uses the cached copy.</small></p></main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let LAT=51.214,LON=-0.798,LOC="Farnham (approx. town centre)";
+try{const s=JSON.parse(localStorage.getItem("glassSkyLoc")||"null");if(s){LAT=s.lat;LON=s.lon;LOC=s.name}}catch(e){}
+
+/*ASTRO-BEGIN*/
+const D=Math.PI/180, SYNODIC=29.530588853;
+const norm360=x=>((x%360)+360)%360;
+function julian(date){return date.getTime()/86400000+2440587.5}
+function altAz(raHours,decDeg,date,lat,lon){
+  const gmst=norm360((18.697374558+24.06570982441908*(julian(date)-2451545))*15);
+  const ha=(norm360(gmst+lon-raHours*15+180)-180)*D, dec=decDeg*D, phi=lat*D;
+  const alt=Math.asin(Math.sin(dec)*Math.sin(phi)+Math.cos(dec)*Math.cos(phi)*Math.cos(ha));
+  const az=Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(phi)-Math.tan(dec)*Math.cos(phi))/D+180;
+  return {alt:alt/D,az:norm360(az)};
+}
+function sunPos(date,lat,lon){
+  const n=julian(date)-2451545;
+  const L=norm360(280.460+0.9856474*n), g=norm360(357.528+0.9856003*n)*D;
+  const lambda=(L+1.915*Math.sin(g)+0.020*Math.sin(2*g))*D, eps=23.439*D;
+  const ra=norm360(Math.atan2(Math.cos(eps)*Math.sin(lambda),Math.cos(lambda))/D)/15;
+  const dec=Math.asin(Math.sin(eps)*Math.sin(lambda))/D;
+  return Object.assign({ra,dec,eclLon:norm360(lambda/D)},altAz(ra,dec,date,lat,lon));
+}
+function moonPos(date,lat,lon){
+  const n=julian(date)-2451545;
+  const L=norm360(218.316+13.176396*n), M=norm360(134.963+13.064993*n)*D, F=norm360(93.272+13.229350*n)*D;
+  const eclLon=L+6.289*Math.sin(M), eclLat=5.128*Math.sin(F), distKm=385001-20905*Math.cos(M);
+  const lam=eclLon*D, bet=eclLat*D, eps=23.439*D;
+  const ra=norm360(Math.atan2(Math.sin(lam)*Math.cos(eps)-Math.tan(bet)*Math.sin(eps),Math.cos(lam))/D)/15;
+  const dec=Math.asin(Math.sin(bet)*Math.cos(eps)+Math.cos(bet)*Math.sin(eps)*Math.sin(lam))/D;
+  return Object.assign({ra,dec,eclLon:norm360(eclLon),distKm},altAz(ra,dec,date,lat,lon));
+}
+function moonPhase(date){
+  const knownNew=Date.UTC(2000,0,6,18,14);
+  const age=((date.getTime()-knownNew)/86400000)%SYNODIC;
+  const a=age<0?age+SYNODIC:age;
+  const elong=norm360(moonPos(date,0,0).eclLon-sunPos(date,0,0).eclLon);
+  const illum=(1-Math.cos(elong*D))/2;
+  const names=["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"];
+  const name=names[Math.floor(((a/SYNODIC)*8+0.5))%8];
+  return {age:a,illum,name,elong,
+    daysToFull:((SYNODIC/2-a)%SYNODIC+SYNODIC)%SYNODIC,
+    daysToNew:((SYNODIC-a)%SYNODIC+SYNODIC)%SYNODIC};
+}
+/* Find when body's altitude crosses altDeg during the device-local day of `day`. */
+function crossings(day,lat,lon,body,altDeg){
+  const start=new Date(day.getFullYear(),day.getMonth(),day.getDate());
+  const pos=body==="sun"?sunPos:moonPos; let prevT=start,prevA=pos(start,lat,lon).alt-altDeg;
+  const out=[];
+  for(let m=5;m<=1440;m+=5){
+    const t=new Date(start.getTime()+m*60000), a=pos(t,lat,lon).alt-altDeg;
+    if((prevA<0&&a>=0)||(prevA>=0&&a<0)){
+      let lo=prevT.getTime(),hi=t.getTime();
+      for(let i=0;i<24;i++){const mid=(lo+hi)/2,ma=pos(new Date(mid),lat,lon).alt-altDeg;
+        if((prevA<0)===(ma<0))lo=mid;else hi=mid}
+      out.push({time:new Date((lo+hi)/2),rising:a>prevA});
+    }
+    prevT=t;prevA=a;
+  }
+  return out;
+}
+function solarNoon(day,lat,lon){
+  const start=new Date(day.getFullYear(),day.getMonth(),day.getDate());
+  let best=start,bestAlt=-999;
+  for(let m=0;m<=1440;m+=2){const t=new Date(start.getTime()+m*60000),a=sunPos(t,lat,lon).alt;
+    if(a>bestAlt){bestAlt=a;best=t}}
+  return {time:best,alt:bestAlt};
+}
+function compass(az){return ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(az/22.5)%16]}
+/*ASTRO-END*/
+
+const fmtT=d=>d?d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"—";
+const stat=(label,value)=>`<div class="stat"><span>${label}</span><b>${value}</b></div>`;
+function pick(list,rising){const x=list.find(c=>c.rising===rising);return x?x.time:null}
+
+function renderAstro(){
+  const day=$("date").value?new Date($("date").value+"T12:00:00"):new Date();
+  const now=new Date(), sun=sunPos(now,LAT,LON), noon=solarNoon(day,LAT,LON);
+  const sunC=crossings(day,LAT,LON,"sun",-0.833), civil=crossings(day,LAT,LON,"sun",-6),
+        naut=crossings(day,LAT,LON,"sun",-12), astro=crossings(day,LAT,LON,"sun",-18);
+  const rise=pick(sunC,true), set=pick(sunC,false);
+  const dayLen=(rise&&set)?((set-rise)/3600000):null;
+  $("sunGrid").innerHTML=
+    stat("Sun altitude now",sun.alt.toFixed(1)+"°")+
+    stat("Sun azimuth now",Math.round(sun.az)+"° "+compass(sun.az))+
+    stat("Sunrise",fmtT(rise))+stat("Sunset",fmtT(set))+
+    stat("Solar noon",fmtT(noon.time)+" ("+noon.alt.toFixed(0)+"° high)")+
+    stat("Day length",dayLen?Math.floor(dayLen)+"h "+Math.round((dayLen%1)*60)+"m":"—")+
+    stat("Civil twilight",fmtT(pick(civil,true))+" – "+fmtT(pick(civil,false)))+
+    stat("Nautical twilight",fmtT(pick(naut,true))+" – "+fmtT(pick(naut,false)))+
+    stat("Astronomical dark",fmtT(pick(astro,false))+" – "+fmtT(pick(astro,true)))+
+    stat("Golden hour ends ~",fmtT(pick(crossings(day,LAT,LON,"sun",6),false)));
+  const ph=moonPhase(now), mp=moonPos(now,LAT,LON), mc=crossings(day,LAT,LON,"moon",0.125);
+  $("moonGrid").innerHTML=
+    stat("Phase",ph.name)+
+    stat("Illuminated",Math.round(ph.illum*100)+"%")+
+    stat("Moon age",ph.age.toFixed(1)+" days")+
+    stat("Altitude now",mp.alt.toFixed(1)+"°"+(mp.alt<0?" (below horizon)":""))+
+    stat("Azimuth now",Math.round(mp.az)+"° "+compass(mp.az))+
+    stat("Distance ≈",Math.round(mp.distKm).toLocaleString()+" km")+
+    stat("Moonrise ≈",fmtT(pick(mc,true)))+stat("Moonset ≈",fmtT(pick(mc,false)))+
+    stat("Next full moon ≈",ph.daysToFull<1?"today/tomorrow":"in "+ph.daysToFull.toFixed(1)+" days")+
+    stat("Next new moon ≈",ph.daysToNew<1?"today/tomorrow":"in "+ph.daysToNew.toFixed(1)+" days");
+  drawStars(ph);
+}
+function drawStars(ph){
+  const c=$("stars"),x=c.getContext("2d"),W=c.width,H=c.height;
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#071d42");g.addColorStop(1,"#14509e");
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  let seed=42;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  const dim=1-ph.illum*0.75; /* bright moon washes out faint stars */
+  for(let i=0;i<260;i++){const a=(0.25+rnd()*0.75)*dim;x.fillStyle=`rgba(255,255,255,${a.toFixed(2)})`;
+    x.beginPath();x.arc(rnd()*W,rnd()*H,0.6+rnd()*1.5,0,7);x.fill()}
+  /* Moon disc with phase shadow: waxing lit on the right (Northern hemisphere) */
+  const mx=W-92,my=76,r=42,waxing=ph.age<SYNODIC/2,k=Math.cos(2*Math.PI*ph.age/SYNODIC);
+  x.fillStyle="#f4f8ff";x.beginPath();x.arc(mx,my,r,0,7);x.fill();
+  x.fillStyle="rgba(10,35,80,.92)";x.beginPath();
+  x.ellipse(mx,my,Math.max(1,Math.abs(k)*r),r,0,0,7);
+  if((waxing&&k>0)||(!waxing&&k<0)){x.rect(mx-r,my-r,r,2*r)}else{x.rect(mx,my-r,r,2*r)}
+  x.fill("evenodd");
+  x.fillStyle="rgba(255,255,255,.85)";x.font="15px -apple-system,system-ui";
+  x.fillText(ph.name+" · "+Math.round(ph.illum*100)+"% lit",16,H-16);
+}
+
+function scoreHour(t,cloud,rainP,wind){
+  const sunAlt=sunPos(t,LAT,LON).alt, moon=moonPos(t,LAT,LON), ph=moonPhase(t);
+  if(sunAlt>-6)return null; /* not dark enough */
+  let s=100-(cloud??50)*0.62-(rainP??0)*0.28-Math.max(0,(wind??0)-18)*0.7;
+  if(sunAlt>-12)s-=14; if(sunAlt>-18)s-=8; /* twilight still bright */
+  if(moon.alt>0)s-=ph.illum*14;
+  return Math.max(0,Math.min(100,Math.round(s)));
+}
+function renderForecast(data,fetchedAt,fromCache){
+  const h=data.hourly, off=(data.utc_offset_seconds||0)*1000, rows=[];
+  for(let i=0;i<h.time.length;i++){
+    const t=new Date(Date.parse(h.time[i]+"Z")-off);
+    if(t<new Date(Date.now()-3600000)||t>new Date(Date.now()+20*3600000))continue;
+    const sc=scoreHour(t,h.cloud_cover?.[i],h.precipitation_probability?.[i],h.wind_speed_10m?.[i]);
+    if(sc!==null)rows.push({t,sc,cloud:h.cloud_cover?.[i],rain:h.precipitation_probability?.[i],
+      wind:h.wind_speed_10m?.[i],temp:h.temperature_2m?.[i]});
+  }
+  if(!rows.length){$("best").innerHTML="<p>No properly dark hours in the next 20 hours at this location (summer twilight or polar day). Try again nearer nightfall.</p>";$("hours").innerHTML="";return}
+  let bestI=0,bestAvg=-1;
+  for(let i=0;i<rows.length;i++){
+    const win=rows.slice(i,i+3);if(win.length<2)continue;
+    const avg=win.reduce((a,r)=>a+r.sc,0)/win.length;
+    if(avg>bestAvg){bestAvg=avg;bestI=i}
+  }
+  const win=rows.slice(bestI,bestI+3), end=new Date(win[win.length-1].t.getTime()+3600000);
+  const verdict=bestAvg>=75?"Excellent — get outside":bestAvg>=55?"Good chance of clear spells":bestAvg>=35?"Patchy — worth a look":"Poor — cloud/rain likely wins";
+  $("best").innerHTML=`<p style="font-size:20px"><b>${fmtT(win[0].t)} – ${fmtT(end)}</b> · score <b>${Math.round(bestAvg)}/100</b></p>
+  <p>${verdict}. Moon ${Math.round(moonPhase(new Date()).illum*100)}% lit tonight.</p>
+  <p><small>Forecast ${fromCache?"from cache, fetched ":"fetched "}${new Date(fetchedAt).toLocaleString()} · Open-Meteo · ${LOC}</small></p>`;
+  $("hours").innerHTML="<table><tr><th>Hour</th><th>Score</th><th>Cloud</th><th>Rain %</th><th>Wind</th><th>Temp</th></tr>"+
+    rows.map(r=>`<tr${win.includes(r)?' style="font-weight:700"':""}><td>${fmtT(r.t)}</td><td>${r.sc}</td><td>${r.cloud??"—"}%</td><td>${r.rain??"—"}%</td><td>${r.wind!=null?Math.round(r.wind)+" km/h":"—"}</td><td>${r.temp!=null?Math.round(r.temp)+"°C":"—"}</td></tr>`).join("")+"</table>";
+}
+async function loadForecast(manual){
+  const url="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+
+    "&hourly=temperature_2m,cloud_cover,precipitation_probability,precipitation,wind_speed_10m&forecast_days=3&timezone=auto";
+  try{
+    const r=await fetch(url); if(!r.ok)throw new Error("HTTP "+r.status);
+    const data=await r.json(), fetchedAt=Date.now();
+    localStorage.setItem("glassSkyCache",JSON.stringify({fetchedAt,lat:LAT,lon:LON,loc:LOC,data}));
+    renderForecast(data,fetchedAt,false);
+    $("status").textContent="";
+  }catch(e){
+    try{
+      const c=JSON.parse(localStorage.getItem("glassSkyCache")||"null");
+      if(c&&c.data){renderForecast(c.data,c.fetchedAt,true);
+        $("status").innerHTML='<span class="warn">Offline or forecast failed ('+e.message+') — showing the cached forecast from '+new Date(c.fetchedAt).toLocaleString()+' for '+(c.loc||"saved location")+'.</span>';return}
+    }catch(_){}
+    $("best").innerHTML="<p>Couldn't load the forecast ("+e.message+") and there's no cached copy yet. Astronomy above still works offline.</p>";
+  }
+}
+function setLoc(name,lat,lon){
+  LAT=lat;LON=lon;LOC=name;
+  $("lat").value=lat;$("lon").value=lon;$("locLabel").textContent=name+" · "+lat.toFixed(3)+", "+lon.toFixed(3);
+  localStorage.setItem("glassSkyLoc",JSON.stringify({name,lat,lon}));
+  renderAstro();loadForecast();
+}
+function preset(name,lat,lon){setLoc(name,lat,lon)}
+function applyManual(){
+  const lat=parseFloat($("lat").value),lon=parseFloat($("lon").value);
+  if(!(lat>=-90&&lat<=90&&lon>=-180&&lon<=180)){$("status").textContent="Latitude must be −90…90 and longitude −180…180.";return}
+  setLoc("Manual coordinates",lat,lon);
+}
+function useGPS(){
+  if(!navigator.geolocation){$("status").textContent="Geolocation isn't available in this browser.";return}
+  $("status").textContent="Asking for your location…";
+  navigator.geolocation.getCurrentPosition(
+    p=>setLoc("My location",+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4)),
+    e=>{$("status").textContent="Location not granted ("+e.message+"). Presets and manual coordinates still work."},
+    {timeout:10000});
+}
+$("date").value=new Date().toISOString().slice(0,10);
+$("date").addEventListener("change",renderAstro);
+$("lat").value=LAT;$("lon").value=LON;$("locLabel").textContent=LOC+" · "+LAT.toFixed(3)+", "+LON.toFixed(3);
+renderAstro();loadForecast();
+setInterval(renderAstro,60000);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script>
+<script>
+/* Project Glass Part 3 — Glass Sky planets / ISS position / observation log */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+function loc(){return{lat:parseFloat($("lat").value)||51.214,lon:parseFloat($("lon").value)||-0.798,
+  name:($("locLabel").textContent||"").split(" · ")[0]||"Saved location"}}
+/* JPL approximate Keplerian elements + rates per Julian century (EM barycentre for Earth) */
+var PLANETS=[
+ ["Mercury",0.38709927,0.20563593,7.00497902,252.25032350,77.45779628,48.33076593,0.00000037,0.00001906,-0.00594749,149472.67411175,0.16047689,-0.12534081],
+ ["Venus",0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255,0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418],
+ ["Earth",1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0,0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0],
+ ["Mars",1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891,0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343],
+ ["Jupiter",5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909,-0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106],
+ ["Saturn",9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448,-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794]
+];
+var RAD=Math.PI/180;
+function helio(p,date){
+  var T=(date.getTime()/86400000+2440587.5-2451545)/36525;
+  var a=p[1]+p[7]*T,e=p[2]+p[8]*T,I=(p[3]+p[9]*T)*RAD,L=p[4]+p[10]*T,peri=p[5]+p[11]*T,node=(p[6]+p[12]*T)*RAD;
+  var w=(peri-p[6]-p[12]*T)*RAD,M=((L-peri)%360)*RAD;
+  var E=M+e*Math.sin(M);
+  for(var i=0;i<12;i++){E=E-(E-e*Math.sin(E)-M)/(1-e*Math.cos(E))}
+  var xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E);
+  var cw=Math.cos(w),sw=Math.sin(w),cO=Math.cos(node),sO=Math.sin(node),cI=Math.cos(I),sI=Math.sin(I);
+  return{
+    x:(cw*cO-sw*sO*cI)*xp+(-sw*cO-cw*sO*cI)*yp,
+    y:(cw*sO+sw*cO*cI)*xp+(-sw*sO+cw*cO*cI)*yp,
+    z:(sw*sI)*xp+(cw*sI)*yp};
+}
+function planetPos(p,date,lat,lon){
+  var hp=helio(p,date),he=helio(PLANETS[2],date);
+  var x=hp.x-he.x,y=hp.y-he.y,z=hp.z-he.z;
+  var eps=23.439*RAD;
+  var xe=x,ye=y*Math.cos(eps)-z*Math.sin(eps),ze=y*Math.sin(eps)+z*Math.cos(eps);
+  var ra=((Math.atan2(ye,xe)/RAD)%360+360)%360/15;
+  var dec=Math.asin(ze/Math.sqrt(x*x+y*y+z*z))/RAD;
+  var aa=(typeof altAz==="function")?altAz(ra,dec,date,lat,lon):{alt:0,az:0};
+  var sun=(typeof sunPos==="function")?sunPos(date,lat,lon):null;
+  var elong=null;
+  if(sun){
+    var dRA=(ra-sun.ra)*15*RAD,d1=dec*RAD,d2=sun.dec*RAD;
+    elong=Math.acos(Math.max(-1,Math.min(1,Math.sin(d1)*Math.sin(d2)+Math.cos(d1)*Math.cos(d2)*Math.cos(dRA))))/RAD;
+  }
+  return{ra:ra,dec:dec,alt:aa.alt,az:aa.az,elong:elong,distAU:Math.sqrt(x*x+y*y+z*z)};
+}
+function renderPlanets(){
+  var L=loc(),now=new Date();
+  var rows=PLANETS.filter(function(p){return p[0]!=="Earth"}).map(function(p){
+    var r=planetPos(p,now,L.lat,L.lon);
+    var vis=r.elong!==null&&r.elong<20?"Too close to Sun":(r.alt>0?"Above horizon":"Below horizon");
+    return "<tr><td><b>"+p[0]+"</b></td><td>"+r.alt.toFixed(0)+"\u00B0</td><td>"+
+      Math.round(r.az)+"\u00B0 "+(typeof compass==="function"?compass(r.az):"")+"</td><td>"+
+      (r.elong===null?"—":Math.round(r.elong)+"\u00B0")+"</td><td>"+r.distAU.toFixed(2)+" AU</td><td>"+vis+"</td></tr>";
+  }).join("");
+  $("planets").innerHTML="<table><tr><th>Planet</th><th>Alt now</th><th>Azimuth</th><th>From Sun</th><th>Distance</th><th></th></tr>"+rows+"</table>"+
+    "<p><small>For "+esc(L.name)+" ("+L.lat.toFixed(3)+", "+L.lon.toFixed(3)+") at "+now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+". Altitude above 0\u00B0 + well away from the Sun + dark sky (see Best Sky Window) = worth looking.</small></p>";
+}
+renderPlanets();setInterval(renderPlanets,60000);
+["lat","lon","date"].forEach(function(id){$(id).addEventListener("change",renderPlanets)});
+/* --- ISS live position (not pass prediction) --- */
+$("issBtn").addEventListener("click",function(){
+  var out=$("issOut");out.innerHTML="<p>Asking wheretheiss.at for the ISS position…</p>";
+  fetch("https://api.wheretheiss.at/v1/satellites/25544").then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);return r.json();
+  }).then(function(d){
+    var L=loc(),phi1=L.lat*RAD,phi2=d.latitude*RAD,dPhi=(d.latitude-L.lat)*RAD,dLam=(d.longitude-L.lon)*RAD;
+    var a=Math.sin(dPhi/2)*Math.sin(dPhi/2)+Math.cos(phi1)*Math.cos(phi2)*Math.sin(dLam/2)*Math.sin(dLam/2);
+    var dist=6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+    var y=Math.sin(dLam)*Math.cos(phi2),x=Math.cos(phi1)*Math.sin(phi2)-Math.sin(phi1)*Math.cos(phi2)*Math.cos(dLam);
+    var bearing=((Math.atan2(y,x)/RAD)%360+360)%360;
+    var when=d.timestamp?new Date(d.timestamp*1000):new Date();
+    out.innerHTML="<p>🛰️ ISS is over <b>"+d.latitude.toFixed(1)+"\u00B0, "+d.longitude.toFixed(1)+"\u00B0</b> at "+when.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+
+      " — about <b>"+Math.round(dist).toLocaleString()+" km</b> away from "+esc(L.name)+" on the ground, bearing "+Math.round(bearing)+"\u00B0 "+
+      (typeof compass==="function"?compass(bearing):"")+", altitude "+Math.round(d.altitude)+" km, speed "+Math.round(d.velocity).toLocaleString()+" km/h.</p>"+
+      "<p><small>"+(dist<2000?"That's within typical visible-pass range — if it's dark where you are and the ISS is sunlit, look up now.":"Too far away to see right now — it orbits roughly every 93 minutes, so check again later.")+
+      " Position: wheretheiss.at. Not a pass prediction.</small></p>";
+  }).catch(function(e){
+    out.innerHTML="<p>Couldn't fetch the ISS position ("+esc(e.message)+") — needs internet. Planets and astronomy above still work offline.</p>";
+  });
+});
+/* --- observation log --- */
+var LKEY="glass-sky-log-v1";
+function loadLog(){try{return JSON.parse(localStorage.getItem(LKEY)||"[]")}catch(e){return[]}}
+function saveLog(list){try{localStorage.setItem(LKEY,JSON.stringify(list))}catch(e){}}
+function renderLog(){
+  var list=loadLog(),box=$("logList");
+  if(!list.length){box.innerHTML="<p><small>No observations logged yet — your first clear night awaits. ✨</small></p>";return}
+  box.innerHTML=list.map(function(e,i){
+    return '<div class="stat" style="margin:8px 0"><span>'+new Date(e.at).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" · "+esc(e.place)+" · seeing "+e.seeing+"/5</span>"+
+      "<b style=\"font-size:17px\">"+esc(e.object)+"</b>"+
+      (e.notes?"<p style=\"margin:4px 0\">"+esc(e.notes)+"</p>":"")+
+      '<button type="button" class="ghost" data-log-del="'+i+'" style="min-height:36px;padding:6px 12px">Delete</button></div>';
+  }).join("");
+  box.querySelectorAll("[data-log-del]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var l=loadLog();l.splice(+b.dataset.logDel,1);saveLog(l);renderLog();
+      $("logStatus").textContent="Entry deleted.";
+    });
+  });
+}
+$("logAdd").addEventListener("click",function(){
+  var obj=$("logObject").value.trim();
+  if(!obj){$("logStatus").textContent="Type what you saw first.";return}
+  var seeing=Math.max(1,Math.min(5,parseInt($("logSeeing").value,10)||3));
+  var list=loadLog();
+  list.unshift({at:Date.now(),object:obj,seeing:seeing,notes:$("logNotes").value.trim(),place:loc().name});
+  saveLog(list);renderLog();
+  $("logObject").value="";$("logNotes").value="";
+  $("logStatus").textContent="Logged “"+obj+"”. 🔭";
+});
+$("logExport").addEventListener("click",function(){
+  var list=loadLog();
+  if(!list.length){$("logStatus").textContent="Nothing to export yet.";return}
+  var txt="Glass Sky observation log\nExported "+new Date().toLocaleString()+"\n\n"+list.map(function(e){
+    return new Date(e.at).toLocaleString()+" — "+e.object+" ("+e.place+", seeing "+e.seeing+"/5)"+(e.notes?"\n  "+e.notes:"");
+  }).join("\n\n")+"\n";
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));
+  a.download="glass-sky-observation-log.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+});
+renderLog();
+})();
+</script>
+<!-- Project Glass nav v1 -->
+<style>
+#pgNavBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:9998;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#0b4f9e;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.28),inset 0 1px 0 #fff;cursor:pointer;animation:pgBob 3.2s ease-in-out infinite}
+#pgNavBtn:active{transform:scale(.93)}
+@keyframes pgBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+#pgNavWrap{position:fixed;inset:0;z-index:9999;display:none}
+#pgNavWrap.open{display:block}
+#pgNavBack{position:absolute;inset:0;background:rgba(70,130,200,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:pgFade .25s ease}
+#pgNav{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);right:12px;left:12px;max-width:460px;margin-left:auto;max-height:calc(100dvh - 90px);overflow:auto;background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(210,235,255,.78));backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);border:1px solid rgba(255,255,255,.95);border-radius:28px;padding:16px;box-shadow:0 24px 60px rgba(40,100,190,.35),inset 0 1px 0 #fff;animation:pgSpring .45s cubic-bezier(.2,1.4,.3,1)}
+@keyframes pgSpring{from{opacity:0;transform:translateY(-18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pgFade{from{opacity:0}}
+#pgNav h2{margin:2px 4px 12px;color:#0b4f9e;font:800 22px -apple-system,system-ui,sans-serif}
+#pgNavGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pgNavGrid a{display:flex;align-items:center;gap:9px;text-decoration:none;color:#123a63;font:700 15px -apple-system,system-ui,sans-serif;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:11px;box-shadow:inset 0 1px 0 #fff;animation:pgPop .4s cubic-bezier(.2,1.5,.3,1) both}
+#pgNavGrid a:active{transform:scale(.95)}
+#pgNavGrid a.pg-cur{outline:2px solid #1b7cff;background:rgba(190,225,255,.9)}
+#pgNavGrid img{width:36px;height:36px;border-radius:10px;flex:none}
+@keyframes pgPop{from{opacity:0;transform:scale(.85) translateY(8px)}}
+@media(prefers-reduced-motion:reduce){#pgNavBtn,#pgNav,#pgNavGrid a{animation:none}}
+</style>
+<button id="pgNavBtn" aria-label="Open Project Glass navigation" aria-haspopup="true">☰ Apps</button>
+<div id="pgNavWrap" role="dialog" aria-label="Project Glass apps"><div id="pgNavBack"></div><nav id="pgNav"><h2>🫧 Project Glass</h2><div id="pgNavGrid"><a href="../"><img src="../../icon-192.png" alt="" onerror="this.remove()"><span>🏠 Project Glass</span></a><a href="../glass-weather/"><img src="../../../icons/image.png" alt="" onerror="this.remove()"><span>🌦️ Glass Weather</span></a><a href="../glass-darts/"><img src="../../glass-darts/icon-192.png" alt="" onerror="this.remove()"><span>🎯 Glass Darts</span></a><a href="../glass-chess/"><img src="../../glass-chess/icon-192.png" alt="" onerror="this.remove()"><span>♟️ Glass Chess</span></a><a href="../glass-print/"><img src="../../glass-print/icon-192.png" alt="" onerror="this.remove()"><span>🖨️ Glass Print</span></a><a href="../glass-ai/"><img src="../../glass-ai/icon-192.png" alt="" onerror="this.remove()"><span>✨ Glass AI</span></a><a href="../glass-sky/" aria-current="page" class="pg-cur"><img src="../../glass-sky/icon-192.png" alt="" onerror="this.remove()"><span>🌙 Glass Sky</span></a><a href="../glass-coast/"><img src="../../glass-coast/icon-192.png" alt="" onerror="this.remove()"><span>🌊 Glass Coast</span></a><a href="../glass-notes/"><img src="../../glass-notes/icon-192.png" alt="" onerror="this.remove()"><span>📝 Glass Notes</span></a><a href="../glass-music/"><img src="../../glass-music/icon-192.png" alt="" onerror="this.remove()"><span>🎵 Glass Music</span></a><a href="../glass-os/"><img src="../../glass-os/icon-192.png" alt="" onerror="this.remove()"><span>🖥️ Glass OS</span></a></div></nav></div>
+<script>(()=>{const w=document.getElementById('pgNavWrap'),b=document.getElementById('pgNavBtn');const t=o=>{w.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};b.onclick=()=>t(!w.classList.contains('open'));document.getElementById('pgNavBack').onclick=()=>t(false);addEventListener('keydown',e=>{if(e.key==='Escape')t(false)});document.querySelectorAll('#pgNavGrid a').forEach((a,i)=>a.style.animationDelay=(i*35)+'ms')})();</script>
+<script id="pgThemeJs">(function(){
+var KEY='pg-theme',META={light:'#bcdfff',dark:'#0b1220',minimal:'#000000'};
+function cur(){try{var t=localStorage.getItem(KEY);return (t==='dark'||t==='minimal')?t:'light'}catch(e){return document.documentElement.dataset.pgTheme||'light'}}
+function apply(t,save){document.documentElement.dataset.pgTheme=t;document.documentElement.style.colorScheme=(t==='light'?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=META[t];if(save){try{localStorage.setItem(KEY,t)}catch(e){}}document.querySelectorAll('#pgThemeRow button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===t))});}
+var nav=document.getElementById('pgNav');
+if(nav&&!document.getElementById('pgSettings')){
+ var s=document.createElement('section');s.id='pgSettings';s.setAttribute('aria-label','Settings');
+ s.innerHTML='<h3>\u2699\uFE0F Settings</h3><div id="pgThemeRow" role="group" aria-label="Theme">'
+ +'<button type="button" data-theme="light" aria-pressed="false">\u2600\uFE0F<br>Light</button>'
+ +'<button type="button" data-theme="dark" aria-pressed="false">\uD83C\uDF19<br>Dark</button>'
+ +'<button type="button" data-theme="minimal" aria-pressed="false">\u26AB<br>Minimalist Dark</button></div>'
+ +'<p>Theme applies to every Project Glass app and is remembered on this device.</p>';
+ nav.appendChild(s);
+ s.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.theme,true)})});
+}
+apply(cur(),false);
+addEventListener('storage',function(e){if(e.key===KEY)apply(cur(),false)});
+})();</script>
+<!-- Project Glass layout+install v1 -->
+<style>
+html{min-height:100%;background:linear-gradient(180deg,#bcdfff,#f7fbff)}
+html[data-pg-theme="dark"]{background:#0b1220}
+html[data-pg-theme="minimal"]{background:#000}
+body{position:relative;padding-top:calc(70px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))!important;min-height:100dvh}
+#pgNavBtn{position:absolute!important;top:calc(14px + env(safe-area-inset-top,0px))!important;right:calc(14px + env(safe-area-inset-right,0px))!important;animation:none!important}
+#pgInstallBtn{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));z-index:9998;border:1px solid rgba(255,255,255,.9);background:#1b7cff;color:#fff;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.35),inset 0 1px 0 rgba(255,255,255,.6);cursor:pointer;min-height:44px}
+#pgInstallBtn:active{transform:scale(.93)}
+#pgInstallWrap{position:fixed;inset:0;z-index:10000;display:none}
+#pgInstallWrap.open{display:block}
+#pgInstallBack{position:absolute;inset:0;background:rgba(40,90,160,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#pgInstallSheet{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(215,238,255,.92));border:1px solid #fff;border-radius:28px;padding:20px;box-shadow:0 24px 60px rgba(40,100,190,.4);color:#123a63;font-family:-apple-system,system-ui,sans-serif;animation:pgSpring .4s cubic-bezier(.2,1.4,.3,1)}
+#pgInstallSheet h2{margin:0 0 10px;font-size:22px}
+#pgInstallSheet ol{margin:8px 0;padding-left:22px;line-height:1.55}
+#pgInstallSheet button{width:100%;min-height:48px;border:0;border-radius:16px;background:#1b7cff;color:#fff;font:700 16px -apple-system,system-ui,sans-serif;cursor:pointer;margin-top:10px}
+html[data-pg-theme="dark"] #pgInstallBtn{background:#2f8cff}
+html[data-pg-theme="dark"] #pgInstallSheet{background:linear-gradient(160deg,#16263f,#0f1d33);color:#e8f2ff;border-color:rgba(255,255,255,.25)}
+html[data-pg-theme="minimal"] #pgInstallBtn{background:#000;color:#fff;border:1px dotted #fff;border-radius:0;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase}
+html[data-pg-theme="minimal"] #pgInstallSheet{background:#000;color:#fff;border:1px dotted #fff;border-radius:0;font-family:ui-monospace,Menlo,monospace}
+html[data-pg-theme="minimal"] #pgInstallSheet button{background:#fff;color:#000;border-radius:0}
+@media(prefers-reduced-motion:reduce){#pgInstallSheet{animation:none}}
+</style>
+<button id="pgInstallBtn" type="button" aria-haspopup="dialog">⬇ Install</button>
+<div id="pgInstallWrap" role="dialog" aria-modal="true" aria-label="Install this app"><div id="pgInstallBack"></div><section id="pgInstallSheet"><h2>📲 Install this app</h2><div id="pgInstallSteps"></div><button id="pgInstallClose" type="button">Done</button></section></div>
+<script>(function(){
+var btn=document.getElementById('pgInstallBtn'),wrap=document.getElementById('pgInstallWrap'),steps=document.getElementById('pgInstallSteps'),deferred=null;
+function installed(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function refresh(){btn.style.display=installed()?'none':''}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;refresh()});
+addEventListener('appinstalled',function(){deferred=null;wrap.classList.remove('open');refresh()});
+function sheet(){
+ var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ steps.innerHTML=ios?'<ol><li>Tap <b>Share</b> in Safari (square with arrow up).</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b> — the icon carries to your Home Screen.</li></ol><p>Repeat for each Project Glass app you want; each installs separately with its own icon.</p>'
+ :'<ol><li>Open your browser menu.</li><li>Tap <b>Install app</b> or <b>Add to Home Screen</b>.</li><li>Confirm <b>Install / Add</b>.</li></ol><p>Each Project Glass app installs separately with its own icon.</p>';
+ wrap.classList.add('open');
+}
+btn.addEventListener('click',function(){
+ if(deferred){var p=deferred;deferred=null;p.prompt();if(p.userChoice)p.userChoice.then(function(){refresh()});}
+ else sheet();
+});
+document.getElementById('pgInstallClose').onclick=function(){wrap.classList.remove('open')};
+document.getElementById('pgInstallBack').onclick=function(){wrap.classList.remove('open')};
+addEventListener('keydown',function(e){if(e.key==='Escape')wrap.classList.remove('open')});
+refresh();
+})();</script>
+
+<script>
+/* Project Glass V2 tab shell: every v1 feature kept, one compact section at a time */
+(function(){
+function ready(fn){document.readyState!=='loading'?fn():document.addEventListener('DOMContentLoaded',fn)}
+ready(function(){
+ try{
+  var isHub=!location.pathname.match(/glass-[a-z]+\/?$/);
+  var badge=document.createElement('a');badge.className='v2-badge';badge.textContent='✨ V2 · compare V1';
+  badge.href=isHub?'../':'../../'+location.pathname.split('/').filter(Boolean).pop()+'/';
+  document.body.appendChild(badge);
+  var all=[].slice.call(document.querySelectorAll('main.card,section.card,div.card'));
+  var secs=all.filter(function(el){return !all.some(function(o){return o!==el&&o.contains(el)})});
+  if(secs.length<2)return;
+  function label(el,i){var h=el.querySelector('h1,h2,h3');var t=h?h.textContent.trim().replace(/\s+/g,' '):'Section '+(i+1);
+    t=t.replace(/^(🫧|📲|✨|🎯|♞|🖨️|🌙|🌊|📝|🎵|🔍|🧩|🎨|⭐|⚠️|📈|🏖️|🚶|🕐|📅|⚖️|🥾|☀️|🌕|🪐|🔭|⏱️|💾|💬|🧾|🏷️|🕘|🎵)\s*/,'');
+    if(/Project Glass/i.test(t))t='Apps'; if(/Install/i.test(t))t='Install';
+    return t.slice(0,18)}
+  function icon(t){var m=[[/home|project|apps/i,'🏠'],[/weather|sky|sun|moon/i,'🌤️'],[/chat|ai/i,'✨'],[/stat|chart|graph|analysis/i,'📊'],[/practice|puzzle|trainer/i,'🧩'],[/history|log|recent/i,'🕘'],[/install/i,'⬇️'],[/setting|theme/i,'⚙️'],[/note|task/i,'📝'],[/music|playlist|play/i,'🎵'],[/print|filament|spool|queue/i,'🖨️'],[/chess|game|move|pgn/i,'♞'],[/dart|match|checkout/i,'🎯'],[/coast|beach|walk|tide/i,'🌊'],[/data|backup|export/i,'💾'],[/spotlight|search/i,'🔍'],[/widget/i,'🧩'],[/wallpaper/i,'🎨'],[/favourite|favorite/i,'⭐'],[/hour|day|forecast/i,'📅'],[/planet|observation|iss/i,'🔭'],[/sleep|lyrics/i,'🌙'],[/focus|timer/i,'⏱️'],[/small print|about/i,'ℹ️']];
+    for(var i=0;i<m.length;i++)if(m[i][0].test(t))return m[i][1];return '•'}
+  var bar=document.createElement('nav');bar.className='v2-tabs';bar.setAttribute('aria-label','V2 sections');
+  var btns=[];
+  function show(i){secs.forEach(function(el,j){el.classList.toggle('v2-hidden',j!==i)});
+    btns.forEach(function(b,j){b.classList.toggle('on',j===i);if(j===i)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
+    window.scrollTo({top:0,behavior:'instant'});setTimeout(function(){window.dispatchEvent(new Event('resize'))},60);
+    try{localStorage.setItem('pg-v2-tab:'+location.pathname,i)}catch(e){}}
+  secs.forEach(function(el,i){var t=i===0?'Home':label(el,i);var b=document.createElement('button');
+    b.innerHTML='<span>'+icon(t)+'</span>'+t.replace(/</g,'&lt;');b.title=label(el,i);
+    b.onclick=function(){show(i)};bar.appendChild(b);btns.push(b)});
+  document.body.appendChild(bar);
+  var saved=0;try{saved=+localStorage.getItem('pg-v2-tab:'+location.pathname)||0}catch(e){}
+  show(Math.min(saved,secs.length-1));
+ }catch(e){console.warn('V2 shell',e)}
+});
+})();
+</script>
+</body></html>

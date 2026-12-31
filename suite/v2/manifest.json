@@ -1,0 +1,44 @@
+{
+  "name": "Project Glass V2",
+  "short_name": "Project Glass V2",
+  "start_url": ".",
+  "scope": ".",
+  "display": "standalone",
+  "background_color": "#dff1ff",
+  "theme_color": "#bcdfff",
+  "description": "Project Glass - hub for the separate installable Glass apps by Fifty Pence Foundry.",
+  "icons": [
+    {
+      "src": "../apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "../icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "id": "./",
+  "lang": "en-GB"
+}

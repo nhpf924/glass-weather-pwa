@@ -1,0 +1,605 @@
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glass Print · V2</title><meta name="theme-color" content="#bcdfff"><!-- PG-THEME v1 --><script>(function(){try{var t=localStorage.getItem('pg-theme');if(t!=='dark'&&t!=='minimal')t='light';document.documentElement.dataset.pgTheme=t;document.documentElement.style.colorScheme=(t==='light'?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=(t==='light'?'#bcdfff':t==='dark'?'#0b1220':'#000000');}catch(e){document.documentElement.dataset.pgTheme='light'}})();</script>
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Glass Print">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" sizes="180x180" href="../../glass-print/apple-touch-icon.png"><link rel="apple-touch-icon-precomposed" sizes="180x180" href="../../glass-print/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="../../glass-print/icon-192.png"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="../../glass-print/icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#07345e;background:linear-gradient(160deg,#dff3ff,#f7fcff 45%,#cfeaff);min-height:100dvh;padding:env(safe-area-inset-top) 14px calc(86px + env(safe-area-inset-bottom))}
+header{padding:22px 4px 8px}h1{margin:0;font-size:34px;letter-spacing:-.5px}h2{margin:4px 0 12px;font-size:20px}h3{margin:0 0 6px}.sub{color:#39719e;margin:4px 0}
+.card{background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:16px;margin:12px 0;box-shadow:0 12px 32px rgba(0,90,160,.14)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat b{font-size:26px;display:block}.stat span{color:#39719e;font-size:13px}
+button,input,select,textarea{font:inherit}button{min-height:48px;border:0;border-radius:16px;padding:11px 16px;background:#0b7ee8;color:#fff;font-weight:700;cursor:pointer}button.secondary{background:rgba(255,255,255,.8);color:#075b9e;border:1px solid #b9ddf7}button.danger{background:#e5484d}button.small{min-height:40px;padding:7px 12px;font-size:14px}
+input,select,textarea{width:100%;min-height:48px;border:1px solid #b9ddf7;border-radius:14px;padding:11px;background:rgba(255,255,255,.88);color:#07345e}textarea{min-height:84px}label{font-size:13px;font-weight:700;color:#39719e;display:block;margin:10px 0 5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row button{flex:0 1 auto}
+.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#e1f2ff;font-size:12px;font-weight:700;margin:2px}.warn{background:#fff1d6;color:#8a5a00}.bad{background:#ffe3e3;color:#9b1c1c}.ok{background:#dff7e8;color:#146c3c}
+.bar{height:10px;background:#dceef9;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0b7ee8,#39c2ff)}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:4px;background:rgba(255,255,255,.78);backdrop-filter:blur(20px);border:1px solid #fff;border-radius:24px;padding:7px;box-shadow:0 14px 36px rgba(0,80,140,.22);z-index:5}
+nav button{flex:1;background:transparent;color:#39719e;padding:8px 2px;font-size:12px;border-radius:17px}nav button.on{background:#0b7ee8;color:#fff}
+section{display:none}section.on{display:block}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 6px;text-align:left;border-bottom:1px solid #d7ecfa}.muted{color:#39719e;font-size:14px}.swatch{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #b9ddf7;display:inline-block;vertical-align:-6px;margin-right:7px}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));background:#07345e;color:#fff;border-radius:18px;padding:13px;display:none;z-index:9;align-items:center;gap:10px}#toast button{background:#fff;color:#07345e}
+@media(min-width:700px){body{max-width:760px;margin:auto}.grid{grid-template-columns:repeat(4,1fr)}}
+
+/* Project Glass UI v6 — same liquid glass as Glass Weather v12: calm blue/white, fun animations, fills screen */
+html{color-scheme:light;-webkit-text-size-adjust:100%;width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip;background:#bcdfff}
+body{background:linear-gradient(180deg,#bcdfff 0,#cfe8ff 22%,#e3f2ff 52%,#f2f9ff 82%,#f7fbff 100%)!important;background-attachment:fixed!important;color:#173a5e!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;font-size:15px;line-height:1.4;letter-spacing:-.01em;width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip;min-height:100dvh;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))!important}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(52px) saturate(1.2);opacity:.55;pointer-events:none;z-index:0}
+body::before{width:min(62vw,340px);height:min(62vw,340px);background:radial-gradient(circle at 35% 35%,#eaf6ff,#a9d4ff 70%);top:-18vw;right:-16vw;animation:pg-drift 14s ease-in-out infinite}
+body::after{width:min(54vw,300px);height:min(54vw,300px);background:radial-gradient(circle at 40% 40%,#fff,#cfe8ff 75%);bottom:-20vw;left:-16vw;animation:pg-drift 18s ease-in-out infinite reverse}
+@keyframes pg-drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,18px)}}
+.card,header,footer{position:relative;z-index:1}
+.card,main.card,section.card{background:linear-gradient(155deg,rgba(255,255,255,.78),rgba(255,255,255,.46) 55%,rgba(226,242,255,.55))!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 14px 34px rgba(63,126,190,.16),0 2px 8px rgba(63,126,190,.08),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(169,212,255,.35)!important;backdrop-filter:blur(22px) saturate(1.45);-webkit-backdrop-filter:blur(22px) saturate(1.45);border-radius:24px!important;width:100%;max-width:520px;margin:0 auto 10px!important;padding:14px!important;min-width:0;overflow:hidden;animation:pg-spring .55s cubic-bezier(.22,1.4,.36,1) both}
+.card:nth-of-type(2){animation-delay:70ms}.card:nth-of-type(3){animation-delay:140ms}.card:nth-of-type(4){animation-delay:210ms}.card:nth-of-type(5){animation-delay:280ms}.card:nth-of-type(n+6){animation-delay:350ms}
+@keyframes pg-spring{from{opacity:0;transform:translateY(22px) scale(.96)}60%{opacity:1;transform:translateY(-3px) scale(1.008)}to{opacity:1;transform:none}}
+@keyframes pg-pop{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pg-bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+@keyframes pg-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-.7deg)}55%{transform:rotate(.7deg)}80%{transform:rotate(-.35deg)}}
+.wrap,header,footer{width:100%;max-width:520px;margin-left:auto!important;margin-right:auto!important;min-width:0}
+header{padding:6px 4px 10px!important;animation:pg-pop .5s cubic-bezier(.22,1.3,.36,1) both}
+h1{font-size:2rem!important;line-height:1.08;letter-spacing:-.035em!important;color:#12365c;background:linear-gradient(160deg,#1b6cb8,#0f4c86);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h2{color:#12365c;letter-spacing:-.02em}h3{color:#14558f}
+.sub{color:#52779c!important;opacity:1!important}
+button{border-radius:999px!important;min-height:44px;touch-action:manipulation;transition:transform .16s ease,box-shadow .16s ease,background .16s ease,opacity .16s ease}
+button:active{transform:scale(.965)}
+button:not(.secondary):not(.ghost):not(.danger){background:linear-gradient(160deg,#3d90d6,#2370b8)!important;color:#fff!important;box-shadow:0 8px 20px rgba(35,112,184,.32),inset 0 1px 0 rgba(255,255,255,.45)}
+button.secondary{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(235,246,255,.72))!important;color:#1d5f9e!important;border:1px solid rgba(125,184,239,.5)!important;box-shadow:0 4px 14px rgba(63,126,190,.1),inset 0 1px 0 #fff}
+input,select,textarea{font-size:16px!important;border-radius:14px!important;border:1px solid rgba(125,184,239,.55)!important;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(240,248,255,.9))!important;box-shadow:inset 0 1px 3px rgba(63,126,190,.08),0 1px 0 rgba(255,255,255,.9);color:#173a5e!important;max-width:100%;min-width:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #7db8ef;outline-offset:2px}
+a{color:#1d5f9e}
+.grid{gap:10px!important}
+a.app{background:linear-gradient(170deg,rgba(255,255,255,.85),rgba(228,242,255,.6))!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 5px 14px rgba(63,126,190,.09),inset 0 1px 0 #fff;border-radius:20px!important;padding:14px!important;animation:pg-pop .5s cubic-bezier(.22,1.3,.36,1) both;transition:transform .16s ease}
+a.app:nth-child(2){animation-delay:60ms}a.app:nth-child(3){animation-delay:120ms}a.app:nth-child(4){animation-delay:180ms}a.app:nth-child(5){animation-delay:240ms}a.app:nth-child(6){animation-delay:300ms}a.app:nth-child(7){animation-delay:360ms}a.app:nth-child(8){animation-delay:420ms}a.app:nth-child(9){animation-delay:480ms}a.app:nth-child(10){animation-delay:540ms}
+a.app:active{transform:scale(.965)}
+a.app img{animation:pg-bob 4.5s ease-in-out infinite}
+.pill{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(235,246,255,.72))!important;border:1px solid rgba(125,184,239,.45);color:#1d5f9e}
+img,svg,canvas,video{max-width:100%}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+
+/* ===== Project Glass V2 overhaul ===== */
+:root{--v2bar:58px}
+html{scrollbar-width:none}::-webkit-scrollbar{display:none}
+body{padding-top:calc(52px + env(safe-area-inset-top))!important;padding-bottom:calc(var(--v2bar) + 14px + env(safe-area-inset-bottom))!important;font-size:14px!important;line-height:1.35!important}
+main.card,section.card,.card{padding:10px 12px!important;margin:6px auto!important;border-radius:18px!important;max-width:560px!important}
+h1{font-size:21px!important;margin:0!important;letter-spacing:-.4px}
+h2{font-size:16px!important;margin:2px 0 6px!important}h3{font-size:14px!important;margin:6px 0 4px!important}
+p{margin:4px 0!important}.sub{font-size:12px!important;margin:2px 0 6px!important}
+button,input,select,textarea{padding:7px 10px!important;border-radius:12px!important;min-height:36px;font-size:14px!important}
+button{min-height:36px}.grid{gap:6px!important}.row{gap:6px!important}
+a.app{padding:10px!important;border-radius:16px!important}a.app img{width:42px!important;height:42px!important}
+.big{font-size:34px!important}li{margin:3px 0!important}
+.v2-hidden{display:none!important}
+.v2-badge{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9998;background:linear-gradient(135deg,#1b7cff,#7b5cff);color:#fff;font-weight:800;font-size:11px;padding:4px 10px;border-radius:999px;box-shadow:0 6px 18px rgba(27,124,255,.4);text-decoration:none}
+.v2-tabs{position:fixed;left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:9999;display:flex;gap:4px;overflow-x:auto;padding:6px;border-radius:20px;background:rgba(255,255,255,.72);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 34px rgba(30,90,180,.28);scrollbar-width:none}
+.v2-tabs button{flex:1 0 auto;min-width:56px;max-width:96px;border:0!important;background:transparent!important;color:inherit;font-size:10px!important;font-weight:700;padding:5px 4px!important;border-radius:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-tabs button span{display:block;font-size:17px;line-height:1.1}
+.v2-tabs button.on{background:linear-gradient(135deg,#1b7cff,#38b6ff)!important;color:#fff!important;box-shadow:0 6px 16px rgba(27,124,255,.45)}
+html[data-theme="dark"] .v2-tabs{background:rgba(16,28,52,.78);border-color:rgba(255,255,255,.18)}
+html[data-theme="minimal"] .v2-tabs{background:#000;border:1px dotted #fff;border-radius:0;box-shadow:none}
+html[data-theme="minimal"] .v2-tabs button.on{background:#fff!important;color:#000!important;border-radius:0!important}
+html[data-theme="minimal"] .v2-badge{background:#fff;color:#000;border-radius:0}
+@media (prefers-reduced-motion:no-preference){.card{animation:v2in .35s cubic-bezier(.2,1.4,.4,1) both}@keyframes v2in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}}
+</style><style id="pgThemeCss">
+/* Project Glass themes v1 + UI polish */
+html{-webkit-tap-highlight-color:transparent}
+body,.card,main.card,section.card,a.app,button,input,select,textarea,#pgNav,#pgNavBtn,#pgNavGrid a{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
+:focus-visible{outline:3px solid #1b7cff;outline-offset:2px;border-radius:8px}
+::selection{background:#1b7cff;color:#fff}
+/* Settings in nav drawer */
+#pgSettings{margin-top:14px;padding-top:14px;border-top:1px solid rgba(11,79,158,.18)}
+#pgSettings h3{margin:0 4px 10px;font:800 18px -apple-system,system-ui,sans-serif;color:#0b4f9e}
+#pgThemeRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#pgThemeRow button{appearance:none;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.65);color:#123a63;font:700 13px -apple-system,system-ui,sans-serif;border-radius:16px;padding:11px 6px;cursor:pointer;box-shadow:inset 0 1px 0 #fff;min-height:52px}
+#pgThemeRow button:active{transform:scale(.95)}
+#pgThemeRow button[aria-pressed="true"]{outline:2px solid #1b7cff;background:rgba(190,225,255,.95)}
+#pgSettings p{margin:9px 4px 0;font:500 12px -apple-system,system-ui,sans-serif;opacity:.75;color:#123a63}
+/* ---- Dark ---- */
+html[data-pg-theme="dark"]{background:#0b1220}
+html[data-pg-theme="dark"] body{background:linear-gradient(165deg,#0b1220,#12233f 55%,#0d1830)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] body::before{background:radial-gradient(circle at 35% 35%,#1d3a66,#0e2142 70%)!important}
+html[data-pg-theme="dark"] body::after{background:radial-gradient(circle at 40% 40%,#274a7d,#122a4d 75%)!important}
+html[data-pg-theme="dark"] h1,html[data-pg-theme="dark"] h2,html[data-pg-theme="dark"] h3,html[data-pg-theme="dark"] h4{color:#dbeafe!important;background:none!important;-webkit-text-fill-color:#dbeafe}
+html[data-pg-theme="dark"] p,html[data-pg-theme="dark"] li,html[data-pg-theme="dark"] label,html[data-pg-theme="dark"] td,html[data-pg-theme="dark"] th,html[data-pg-theme="dark"] .sub,html[data-pg-theme="dark"] .small,html[data-pg-theme="dark"] small,html[data-pg-theme="dark"] .muted,html[data-pg-theme="dark"] .meta{color:#b9cee8!important}
+html[data-pg-theme="dark"] b,html[data-pg-theme="dark"] strong{color:#eef6ff}
+html[data-pg-theme="dark"] a{color:#7cc0ff}
+html[data-pg-theme="dark"] .card,html[data-pg-theme="dark"] main.card,html[data-pg-theme="dark"] section.card,html[data-pg-theme="dark"] .box,html[data-pg-theme="dark"] .modal>*,html[data-pg-theme="dark"] .banner,html[data-pg-theme="dark"] .stat,html[data-pg-theme="dark"] .player,html[data-pg-theme="dark"] .msg,html[data-pg-theme="dark"] .hero,html[data-pg-theme="dark"] .panel{background:linear-gradient(155deg,rgba(30,48,80,.82),rgba(16,28,50,.78))!important;border-color:rgba(160,200,255,.22)!important;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] a.app{background:linear-gradient(170deg,rgba(34,54,90,.9),rgba(18,32,58,.85))!important;border-color:rgba(160,200,255,.25)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] a.app small,html[data-pg-theme="dark"] a.app span{color:#b9cee8!important}
+html[data-pg-theme="dark"] button.ghost,html[data-pg-theme="dark"] button.secondary,html[data-pg-theme="dark"] .pill,html[data-pg-theme="dark"] .seg button{background:rgba(30,48,80,.85)!important;color:#dbeafe!important;border-color:rgba(160,200,255,.3)!important}
+html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-theme="dark"] textarea{background:rgba(10,20,38,.9)!important;color:#eef6ff!important;border-color:rgba(160,200,255,.35)!important}
+html[data-pg-theme="dark"] input::placeholder,html[data-pg-theme="dark"] textarea::placeholder{color:#7d97b8}
+html[data-pg-theme="dark"] table{color:#dbeafe}
+html[data-pg-theme="dark"] tr{border-color:rgba(160,200,255,.15)!important}
+html[data-pg-theme="dark"] nav.bottom,html[data-pg-theme="dark"] .bottomnav,html[data-pg-theme="dark"] .tabbar{background:rgba(13,24,45,.92)!important;border-color:rgba(160,200,255,.2)!important;color:#dbeafe!important}
+html[data-pg-theme="dark"] #pgNavBtn{background:rgba(20,36,64,.78)!important;color:#bfe0ff!important;border-color:rgba(160,200,255,.35)!important;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+html[data-pg-theme="dark"] #pgNavBack{background:rgba(2,6,16,.55)}
+html[data-pg-theme="dark"] #pgNav{background:linear-gradient(160deg,rgba(24,40,70,.94),rgba(12,24,46,.94))!important;border-color:rgba(160,200,255,.3)!important;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+html[data-pg-theme="dark"] #pgNav h2,html[data-pg-theme="dark"] #pgSettings h3{color:#bfe0ff!important}
+html[data-pg-theme="dark"] #pgNavGrid a{background:rgba(30,48,80,.85)!important;border-color:rgba(160,200,255,.25)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] #pgNavGrid a.pg-cur{background:rgba(27,80,160,.9)!important}
+html[data-pg-theme="dark"] #pgSettings{border-top-color:rgba(160,200,255,.25)}
+html[data-pg-theme="dark"] #pgThemeRow button{background:rgba(30,48,80,.85);color:#dbeafe;border-color:rgba(160,200,255,.3);box-shadow:none}
+html[data-pg-theme="dark"] #pgThemeRow button[aria-pressed="true"]{background:rgba(27,80,160,.95)}
+html[data-pg-theme="dark"] #pgSettings p{color:#b9cee8}
+/* ---- Minimalist Dark: inverted dot-matrix text aesthetic ---- */
+html[data-pg-theme="minimal"]{background:#000}
+html[data-pg-theme="minimal"] body{background:#000!important;background-image:radial-gradient(circle,#262626 1px,transparent 1.3px)!important;background-size:15px 15px!important;color:#fff!important;font-family:ui-monospace,"SF Mono",Menlo,"Courier New",monospace!important;letter-spacing:.02em}
+html[data-pg-theme="minimal"] body::before,html[data-pg-theme="minimal"] body::after{display:none!important}
+html[data-pg-theme="minimal"] *{font-family:ui-monospace,"SF Mono",Menlo,"Courier New",monospace!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+html[data-pg-theme="minimal"] h1,html[data-pg-theme="minimal"] h2,html[data-pg-theme="minimal"] h3,html[data-pg-theme="minimal"] h4{color:#fff!important;background:none!important;-webkit-text-fill-color:#fff;text-transform:uppercase;letter-spacing:.14em;font-weight:700}
+html[data-pg-theme="minimal"] p,html[data-pg-theme="minimal"] li,html[data-pg-theme="minimal"] label,html[data-pg-theme="minimal"] td,html[data-pg-theme="minimal"] th,html[data-pg-theme="minimal"] .sub,html[data-pg-theme="minimal"] .small,html[data-pg-theme="minimal"] small,html[data-pg-theme="minimal"] .muted,html[data-pg-theme="minimal"] .meta,html[data-pg-theme="minimal"] b,html[data-pg-theme="minimal"] strong,html[data-pg-theme="minimal"] span{color:#f2f2f2!important}
+html[data-pg-theme="minimal"] a{color:#fff;text-decoration:underline dotted}
+html[data-pg-theme="minimal"] .card,html[data-pg-theme="minimal"] main.card,html[data-pg-theme="minimal"] section.card,html[data-pg-theme="minimal"] .box,html[data-pg-theme="minimal"] .modal>*,html[data-pg-theme="minimal"] .banner,html[data-pg-theme="minimal"] .stat,html[data-pg-theme="minimal"] .player,html[data-pg-theme="minimal"] .msg,html[data-pg-theme="minimal"] .hero,html[data-pg-theme="minimal"] .panel{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;color:#fff!important;animation:none!important}
+html[data-pg-theme="minimal"] a.app{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;color:#fff!important;animation:none!important}
+html[data-pg-theme="minimal"] a.app img,html[data-pg-theme="minimal"] #pgNavGrid img{filter:grayscale(1) contrast(1.15);animation:none!important;border-radius:2px}
+html[data-pg-theme="minimal"] button{background:#000!important;color:#fff!important;border:1px solid #fff!important;border-radius:4px!important;box-shadow:none!important;text-transform:uppercase;letter-spacing:.08em}
+html[data-pg-theme="minimal"] button.primary,html[data-pg-theme="minimal"] .primary{background:#fff!important;color:#000!important}
+html[data-pg-theme="minimal"] input,html[data-pg-theme="minimal"] select,html[data-pg-theme="minimal"] textarea{background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:4px!important}
+html[data-pg-theme="minimal"] input::placeholder,html[data-pg-theme="minimal"] textarea::placeholder{color:#999}
+html[data-pg-theme="minimal"] .pill,html[data-pg-theme="minimal"] .seg button{background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:999px!important}
+html[data-pg-theme="minimal"] table{color:#fff}
+html[data-pg-theme="minimal"] tr{border-color:#444!important}
+html[data-pg-theme="minimal"] nav.bottom,html[data-pg-theme="minimal"] .bottomnav,html[data-pg-theme="minimal"] .tabbar{background:#000!important;border-top:1px dotted #fff!important;color:#fff!important}
+html[data-pg-theme="minimal"] #pgNavBtn{background:#000!important;color:#fff!important;border:1px solid #fff!important;border-radius:4px!important;box-shadow:none!important;animation:none!important;text-transform:uppercase}
+html[data-pg-theme="minimal"] #pgNavBack{background:rgba(0,0,0,.85)}
+html[data-pg-theme="minimal"] #pgNav{background:#000!important;background-image:radial-gradient(circle,#262626 1px,transparent 1.3px)!important;background-size:15px 15px!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;animation:none!important}
+html[data-pg-theme="minimal"] #pgNav h2,html[data-pg-theme="minimal"] #pgSettings h3{color:#fff!important;text-transform:uppercase;letter-spacing:.14em}
+html[data-pg-theme="minimal"] #pgNavGrid a{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;color:#fff!important;box-shadow:none!important;animation:none!important;text-decoration:none}
+html[data-pg-theme="minimal"] #pgNavGrid a.pg-cur{outline:2px solid #fff;background:#1a1a1a!important}
+html[data-pg-theme="minimal"] #pgSettings{border-top:1px dotted #fff}
+html[data-pg-theme="minimal"] #pgThemeRow button{background:#000;color:#fff;border:1px dotted #fff;border-radius:4px;box-shadow:none}
+html[data-pg-theme="minimal"] #pgThemeRow button[aria-pressed="true"]{background:#fff;color:#000;outline:none}
+html[data-pg-theme="minimal"] #pgSettings p{color:#ccc}
+html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
+@media(prefers-reduced-motion:reduce){body,.card,a.app,button{transition:none}}
+</style></head><body>
+<header><h1>🖨️ Glass Print</h1><p class="sub">Printers, filament, AMS planner, queue, log &amp; true costs — saved on this device.</p></header>
+
+<section id="tab-home" class="on">
+ <div class="grid" id="stats"></div>
+ <div class="card"><h2 id="printerFormTitle">My printers</h2><div id="printerList"></div>
+ <h3 style="margin-top:16px">Add any printer</h3>
+ <input type="hidden" id="pId">
+ <label>Printer name</label><input id="pName" placeholder="e.g. Prusa MK4, Ender 3, Bambu P1S">
+ <div class="row"><div><label>Build X (mm)</label><input id="pX" type="number" min="1" placeholder="256"></div><div><label>Build Y (mm)</label><input id="pY" type="number" min="1" placeholder="256"></div><div><label>Build Z (mm)</label><input id="pZ" type="number" min="1" placeholder="256"></div></div>
+ <div class="row"><div><label>Heated bed</label><select id="pHeated"><option value="yes">Yes</option><option value="no">No</option></select></div>
+ <div><label>AMS / multi-colour</label><select id="pAms"><option value="">None</option><option>AMS lite</option><option>AMS</option><option>MMU / multi-material</option><option>Dual extruder</option><option>Other multi</option></select></div></div>
+ <label>Notes</label><textarea id="pNotes" placeholder="Materials, quirks, location, arriving date…"></textarea>
+ <p><button id="savePrinter">Save printer</button> <button class="secondary" id="clearPrinter">Clear</button></p>
+ <p class="muted">Presets for Bambu Lab A1 and WEEFUN Tina2C are included — edit or delete them, and add any other printer. Saved on this device and included in JSON backup.</p></div>
+ <div class="card"><h2>Low filament</h2><div id="lowList"></div></div>
+ <div class="card"><h2>Backup</h2><p class="muted">Export everything as JSON, or import a previous backup. Nothing leaves this device unless you share the file.</p>
+ <div class="row"><button id="exportBtn">Export JSON</button><button class="secondary" id="importBtn">Import JSON</button></div>
+ <input type="file" id="importFile" accept="application/json,.json" hidden></div>
+</section>
+
+<section id="tab-filament">
+<div class="card"><h2>🎨 AMS slot planner</h2>
+<p class="muted">Plan what's loaded in each AMS / AMS lite slot. Small 250g spools usually need a printed adapter ring or respooling to sit and feed properly on AMS lite — flagged below.</p>
+<div id="amsSlots"></div><div id="amsSummary"></div>
+<p><button class="secondary" id="amsClear">Clear all slots</button></p></div>
+<div class="card hidden" id="labelCard"><h2>🏷️ Spool label</h2><div id="labelSheet"></div>
+<div class="row"><button id="labelPrint">🖨️ Print label</button><button class="secondary" id="labelClose">Close</button></div>
+<p class="muted">Printing shows only the label — trim it and tape it to the spool.</p></div>
+<div class="card"><h2 id="filFormTitle">Add filament</h2>
+ <input type="hidden" id="fId">
+ <div class="row"><div><label>Brand</label><input id="fBrand" placeholder="SUNLU"></div><div><label>Colour</label><input id="fColour" placeholder="Klein blue"></div></div>
+ <div class="row"><div><label>Type</label><select id="fType"><option>PLA</option><option>PLA+</option><option>PETG</option><option>TPU</option><option>ABS</option><option>ASA</option><option>Other</option></select></div>
+ <div><label>Spool size (g)</label><input id="fSize" type="number" min="1" value="250"></div></div>
+ <div class="row"><div><label>Remaining (g)</label><input id="fRemain" type="number" min="0" value="250"></div><div><label>Price paid (£)</label><input id="fPrice" type="number" min="0" step="0.01" placeholder="5.37"></div></div>
+ <div class="row"><div><label>Temp range</label><input id="fTemp" placeholder="200–230°C"></div><div><label>Location</label><input id="fLoc" placeholder="AMS lite / shelf"></div></div>
+ <p><button id="saveFil">Save spool</button> <button class="secondary" id="clearFil">Clear</button></p>
+ <p class="muted">Seeded with your SUNLU PLA+ 8×250g and AMOLEN PLA 4×250g spools — edit the remaining grams as you print, or delete any you don't have.</p></div>
+ <div id="filList"></div></section>
+
+<section id="tab-log">
+<div class="card"><h2>🧾 Print queue</h2>
+<label>Model to print</label><input id="qModel" placeholder="e.g. AMS adapter ring ×4">
+<div class="row"><div><label>Printer</label><select id="qPrinter"></select></div>
+<div><label>Filament</label><select id="qFil"></select></div></div>
+<div class="row"><div><label>Est. grams</label><input id="qGrams" type="number" min="0" step="0.1" value="20"></div>
+<div><label>Est. hours</label><input id="qHours" type="number" min="0" step="0.1" value="2"></div></div>
+<p><button id="qAdd">Add to queue</button></p>
+<div id="queueList"></div><p class="muted" id="queueSummary"></p></div>
+<div class="card"><h2 id="logFormTitle">Log a print</h2>
+ <input type="hidden" id="lId">
+ <div class="row"><div><label>Date</label><input id="lDate" type="date"></div><div><label>Model</label><input id="lModel" placeholder="Penguin"></div></div>
+ <div class="row"><div><label>Printer</label><select id="lPrinter"></select></div>
+ <div><label>Filament</label><select id="lFil"></select></div></div>
+ <div class="row"><div><label>Grams used</label><input id="lGrams" type="number" min="0" step="0.1" value="20"></div>
+ <div><label>Hours</label><input id="lHours" type="number" min="0" step="0.1" value="2"></div>
+ <div><label>Result</label><select id="lResult"><option value="success">Success</option><option value="fail">Fail</option></select></div></div>
+ <label>Notes</label><textarea id="lNotes" placeholder="Settings, problems, what to change next time…"></textarea>
+ <p><button id="saveLog">Save print</button> <button class="secondary" id="clearLog">Clear</button></p>
+ <p class="muted">Saving a new print asks before deducting grams from the spool, with Undo afterwards.</p></div>
+ <div id="logList"></div></section>
+
+<section id="tab-calc"><div class="card"><h2>True cost calculator</h2>
+ <div class="row"><div><label>Filament (£/kg)</label><input id="cKg" type="number" step="0.01" value="21.49"></div><div><label>Grams</label><input id="cGrams" type="number" step="0.1" value="50"></div></div>
+ <div class="row"><div><label>Printer power (W)</label><input id="cWatts" type="number" value="100"></div><div><label>Hours</label><input id="cHours" type="number" step="0.1" value="4"></div></div>
+ <div class="row"><div><label>Electricity (£/kWh)</label><input id="cKwh" type="number" step="0.01" value="0.25"></div><div><label>Failure rate (%)</label><input id="cFail" type="number" min="0" max="90" value="10"></div></div>
+ <label>Margin (%)</label><input id="cMargin" type="number" min="0" value="100">
+ <div id="calcOut" style="margin-top:14px"></div>
+ <p class="muted">Tip: SUNLU bundle £42.99 ÷ 2kg ≈ £21.49/kg. A1 typical draw is well under its max rating; 80–120W is a fair planning figure.</p></div></section>
+
+<section id="tab-guide">
+<div class="card"><h2>🔧 Maintenance checklist</h2>
+<label>Printer</label><select id="maintPrinter"></select>
+<div id="maintList"></div>
+<div class="row"><button id="maintAll">Mark all done today</button><button class="secondary" id="maintReset">Reset checklist</button></div>
+<p class="muted">Ticking a job stamps today's date. Anything never done, or over 30 days old, is flagged — a quick monthly once-over keeps both printers honest.</p></div>
+<div class="card"><h2>Temperature guide</h2>
+ <table><tr><th>Material</th><th>Nozzle</th><th>Bed</th><th>Notes</th></tr>
+ <tr><td><b>PLA</b></td><td>190–220°C</td><td>0–60°C</td><td>Works on both printers.</td></tr>
+ <tr><td><b>PLA+</b></td><td>200–230°C</td><td>0–65°C</td><td>Tougher; good on Tina2C at ~225°C.</td></tr>
+ <tr><td><b>PETG</b></td><td>220–260°C</td><td>70–90°C</td><td>A1 only (needs heated bed). Dry it.</td></tr>
+ <tr><td><b>TPU</b></td><td>210–240°C</td><td>0–60°C</td><td>A1, slow, external spool — not AMS lite.</td></tr>
+ <tr><td><b>ABS/ASA</b></td><td>240–280°C</td><td>90–110°C</td><td>Fumes + warping; enclosure advised. Skip for now.</td></tr></table>
+ <p class="muted">Always check the spool label first — brands vary. Do a temp tower for a new brand.</p></div>
+ <div class="card"><h2>Quick checks</h2><p>• Clicking extruder = usually a clog, too-cold nozzle, or filament path drag.<br>• First layer too high/low ruins everything — watch it.<br>• Weigh a spool: remaining ≈ total weight − empty spool (~120–160g for 250g spools, varies).</p></div></section>
+
+<div id="toast"><span id="toastText" style="flex:1"></span><button id="toastUndo">Undo</button></div>
+<nav>
+ <button data-tab="home" class="on">🏠<br>Home</button><button data-tab="filament">🧵<br>Filament</button>
+ <button data-tab="log">📋<br>Print log</button><button data-tab="calc">🧮<br>Cost</button><button data-tab="guide">🌡️<br>Guide</button>
+</nav>
+<script>
+"use strict";
+const KEY="glass-print-v2", $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"£"+(Number(n)||0).toFixed(2);
+const SWATCH={black:"#222",white:"#fff",grey:"#9aa5ad",gray:"#9aa5ad",red:"#e5484d","klein blue":"#002fa7",blue:"#2470e0",green:"#2fbf71",yellow:"#ffd60a","sunny orange":"#ff8a00",orange:"#ff8a00"};
+function seed(){
+ const sunlu=["Black","White","Grey","Red","Klein blue","Green","Yellow","Sunny orange"].map(c=>({id:uid()+c,brand:"SUNLU",colour:c,type:"PLA+",size:250,remain:250,price:5.37,temp:"200–230°C",loc:""}));
+ const amolen=["Black","White","Red","Blue"].map(c=>({id:uid()+"a"+c,brand:"AMOLEN",colour:c,type:"PLA",size:250,remain:250,price:"",temp:"190–220°C",loc:""}));
+ return {filaments:[...sunlu,...amolen],logs:[],printers:presetPrinters(),queue:[],maintenance:{},amsSlots:[null,null,null,null]};
+}
+function presetPrinters(){return [
+ {id:"preset-a1",name:"Bambu Lab A1",x:256,y:256,z:256,heated:"yes",ams:"AMS lite",notes:"Arriving Sun 3 Jan 2027. Heated bed, auto flow calibration. AMS lite: small 250g spools often need an adapter/respooler or external holder."},
+ {id:"preset-tina2c",name:"WEEFUN Tina2C",x:100,y:100,z:100,heated:"no",ams:"",notes:"Unheated bed, PLA/PLA+ in practice. PLA+ suits ~225°C. Keep models inside 100mm."}
+]}
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){state=seed()}
+if(!Array.isArray(state.filaments)||!Array.isArray(state.logs))state=seed();
+if(!Array.isArray(state.printers)||!state.printers.length)state.printers=presetPrinters();
+if(!Array.isArray(state.queue))state.queue=[];
+if(!state.maintenance||typeof state.maintenance!=="object")state.maintenance={};
+if(!Array.isArray(state.amsSlots))state.amsSlots=[null,null,null,null];
+state.amsSlots=[0,1,2,3].map(i=>state.amsSlots[i]||null);
+const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+let undoFn=null,toastTimer=null;
+function toast(msg,undo){$("toastText").textContent=msg;$("toast").style.display="flex";$("toastUndo").style.display=undo?"":"none";undoFn=undo||null;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",7000)}
+$("toastUndo").onclick=()=>{if(undoFn)undoFn();$("toast").style.display="none";render()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="tab-"+b.dataset.tab));window.scrollTo(0,0)});
+
+function render(){
+ const totRemain=state.filaments.reduce((a,f)=>a+(+f.remain||0),0);
+ const grams=state.logs.reduce((a,l)=>a+(+l.grams||0),0), hours=state.logs.reduce((a,l)=>a+(+l.hours||0),0);
+ const ok=state.logs.filter(l=>l.result==="success").length;
+ const rate=state.logs.length?Math.round(ok/state.logs.length*100):0;
+ $("stats").innerHTML=[["Spools",state.filaments.length],["Filament left",(totRemain/1000).toFixed(2)+" kg"],["Prints",state.logs.length],["Success rate",state.logs.length?rate+"%":"—"],["Grams used",grams.toFixed(0)+" g"],["Print hours",hours.toFixed(1)+" h"]]
+  .map(([s,v])=>`<div class="card stat" style="margin:0"><b>${v}</b><span>${s}</span></div>`).join("");
+ $("printerList").innerHTML=state.printers.map(pr=>`<div class="card" style="margin:8px 0"><h3>🖨️ ${esc(pr.name)}</h3>
+  <span class="pill">${+pr.x||"?"} × ${+pr.y||"?"} × ${+pr.z||"?"} mm</span><span class="pill ${pr.heated==="yes"?"ok":"warn"}">${pr.heated==="yes"?"Heated bed":"Unheated bed"}</span>${pr.ams?`<span class="pill">${esc(pr.ams)}</span>`:'<span class="pill">Single colour</span>'}
+  ${pr.notes?`<p class="muted">${esc(pr.notes)}</p>`:""}
+  <div class="row"><button class="small secondary" data-edit-printer="${pr.id}">Edit</button><button class="small danger" data-del-printer="${pr.id}">Delete</button></div></div>`).join("")||'<p class="muted">No printers yet — add one below.</p>';
+ const curPrinter=$("lPrinter").value;
+ $("lPrinter").innerHTML=state.printers.map(pr=>`<option>${esc(pr.name)}</option>`).join("")+'<option>Other</option>';
+ if(curPrinter)$("lPrinter").value=curPrinter;
+ document.querySelectorAll("[data-edit-printer]").forEach(b=>b.onclick=()=>editPrinter(b.dataset.editPrinter));
+ document.querySelectorAll("[data-del-printer]").forEach(b=>b.onclick=()=>{const pr=state.printers.find(x=>x.id===b.dataset.delPrinter);if(pr&&confirm(`Delete printer ${pr.name}? Print logs keep its name.`)){state.printers=state.printers.filter(x=>x.id!==pr.id);save();render();toast("Printer deleted")}});
+ const low=state.filaments.filter(f=>(+f.remain||0)<50);
+ $("lowList").innerHTML=low.length?low.map(f=>`<p>⚠️ <b>${esc(f.brand)} ${esc(f.colour)} ${esc(f.type)}</b> — ${+f.remain||0}g left</p>`).join(""):'<p class="muted">Nothing under 50g. 🎉</p>';
+ $("filList").innerHTML=state.filaments.map(f=>{const pct=f.size?Math.max(0,Math.min(100,f.remain/f.size*100)):0;const col=SWATCH[String(f.colour).toLowerCase()]||"#7cc4ff";
+  return `<div class="card"><h3><span class="swatch" style="background:${col}"></span>${esc(f.brand)} ${esc(f.colour)}</h3>
+  <span class="pill">${esc(f.type)}</span><span class="pill ${f.remain<50?"bad":"ok"}">${+f.remain||0}g / ${+f.size||0}g</span>${f.price!==""&&f.price!=null?`<span class="pill">${money(f.price)}</span>`:""}${f.temp?`<span class="pill">${esc(f.temp)}</span>`:""}${f.loc?`<span class="pill">📍 ${esc(f.loc)}</span>`:""}
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="row"><button class="small secondary" data-edit-fil="${f.id}">Edit</button><button class="small secondary" data-label-fil="${f.id}">🏷️ Label</button><button class="small danger" data-del-fil="${f.id}">Delete</button></div></div>`}).join("")||'<div class="card">No spools yet — add one above.</div>';
+ $("lFil").innerHTML='<option value="">No filament / other</option>'+state.filaments.map(f=>`<option value="${f.id}">${esc(f.brand)} ${esc(f.colour)} ${esc(f.type)} (${+f.remain||0}g)</option>`).join("");
+ $("logList").innerHTML=[...state.logs].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(l=>{const f=state.filaments.find(x=>x.id===l.filId);
+  return `<div class="card"><h3>${l.result==="success"?"✅":"❌"} ${esc(l.model||"Print")}</h3>
+  <span class="pill">${esc(l.date)}</span><span class="pill">${esc(l.printer)}</span>${f?`<span class="pill">${esc(f.brand)} ${esc(f.colour)}</span>`:""}<span class="pill">${+l.grams||0}g</span><span class="pill">${+l.hours||0}h</span>
+  ${l.notes?`<p class="muted">${esc(l.notes)}</p>`:""}
+  <div class="row"><button class="small secondary" data-edit-log="${l.id}">Edit</button><button class="small danger" data-del-log="${l.id}">Delete</button></div></div>`}).join("")||'<div class="card">No prints logged yet.</div>';
+ document.querySelectorAll("[data-edit-fil]").forEach(b=>b.onclick=()=>editFil(b.dataset.editFil));
+ document.querySelectorAll("[data-del-fil]").forEach(b=>b.onclick=()=>{const f=state.filaments.find(x=>x.id===b.dataset.delFil);if(confirm(`Delete ${f.brand} ${f.colour}?`)){state.filaments=state.filaments.filter(x=>x.id!==f.id);save();render()}});
+ document.querySelectorAll("[data-edit-log]").forEach(b=>b.onclick=()=>editLog(b.dataset.editLog));
+ document.querySelectorAll("[data-del-log]").forEach(b=>b.onclick=()=>delLog(b.dataset.delLog));
+ const curQPrinter=$("qPrinter").value,curQFil=$("qFil").value,curMaint=$("maintPrinter").value;
+ $("qPrinter").innerHTML=state.printers.map(pr=>`<option>${esc(pr.name)}</option>`).join("")+'<option>Other</option>';
+ if(curQPrinter)$("qPrinter").value=curQPrinter;
+ $("qFil").innerHTML='<option value="">No filament / other</option>'+state.filaments.map(f=>`<option value="${f.id}">${esc(f.brand)} ${esc(f.colour)} ${esc(f.type)} (${+f.remain||0}g)</option>`).join("");
+ if(curQFil)$("qFil").value=curQFil;
+ $("maintPrinter").innerHTML=state.printers.map(pr=>`<option value="${pr.id}">${esc(pr.name)}</option>`).join("");
+ if(curMaint&&state.printers.some(pr=>pr.id===curMaint))$("maintPrinter").value=curMaint;
+ renderAms();renderQueue();renderMaint();
+ calc();
+}
+function clearPrinter(){$("pId").value="";["pName","pX","pY","pZ","pNotes"].forEach(i=>$(i).value="");$("pHeated").value="yes";$("pAms").value="";$("printerFormTitle").textContent="My printers"}
+function editPrinter(id){const pr=state.printers.find(x=>x.id===id);if(!pr)return;$("pId").value=pr.id;$("pName").value=pr.name;$("pX").value=pr.x;$("pY").value=pr.y;$("pZ").value=pr.z;$("pHeated").value=pr.heated||"yes";$("pAms").value=pr.ams||"";$("pNotes").value=pr.notes||"";$("printerFormTitle").textContent="Edit printer";window.scrollTo(0,0)}
+$("clearPrinter").onclick=clearPrinter;
+$("savePrinter").onclick=()=>{const name=$("pName").value.trim();if(!name){alert("Give the printer a name first.");return}
+ const pr={id:$("pId").value||uid(),name,x:+$("pX").value||"",y:+$("pY").value||"",z:+$("pZ").value||"",heated:$("pHeated").value,ams:$("pAms").value,notes:$("pNotes").value.trim()};
+ const i=state.printers.findIndex(x=>x.id===pr.id);if(i>=0)state.printers[i]=pr;else state.printers.push(pr);
+ save();clearPrinter();render();toast("Printer saved ✓")};
+function clearFil(){$("fId").value="";["fBrand","fColour","fPrice","fTemp","fLoc"].forEach(i=>$(i).value="");$("fSize").value=250;$("fRemain").value=250;$("filFormTitle").textContent="Add filament"}
+function editFil(id){const f=state.filaments.find(x=>x.id===id);if(!f)return;$("fId").value=f.id;$("fBrand").value=f.brand;$("fColour").value=f.colour;$("fType").value=f.type;$("fSize").value=f.size;$("fRemain").value=f.remain;$("fPrice").value=f.price;$("fTemp").value=f.temp;$("fLoc").value=f.loc;$("filFormTitle").textContent="Edit spool";window.scrollTo(0,0)}
+$("clearFil").onclick=clearFil;
+$("saveFil").onclick=()=>{const f={id:$("fId").value||uid(),brand:$("fBrand").value.trim()||"Filament",colour:$("fColour").value.trim()||"—",type:$("fType").value,size:+$("fSize").value||250,remain:Math.max(0,+$("fRemain").value||0),price:$("fPrice").value,temp:$("fTemp").value.trim(),loc:$("fLoc").value.trim()};
+ const i=state.filaments.findIndex(x=>x.id===f.id);if(i>=0)state.filaments[i]=f;else state.filaments.push(f);save();clearFil();render();toast("Spool saved ✓")};
+function clearLog(){$("lId").value="";$("lModel").value="";$("lNotes").value="";$("lDate").value=new Date().toISOString().slice(0,10);$("logFormTitle").textContent="Log a print"}
+function editLog(id){const l=state.logs.find(x=>x.id===id);if(!l)return;$("lId").value=l.id;$("lDate").value=l.date;$("lModel").value=l.model;if(![...$("lPrinter").options].some(o=>o.value===l.printer))$("lPrinter").add(new Option(l.printer));$("lPrinter").value=l.printer;$("lFil").value=l.filId||"";$("lGrams").value=l.grams;$("lHours").value=l.hours;$("lResult").value=l.result;$("lNotes").value=l.notes;$("logFormTitle").textContent="Edit print (grams not re-deducted)";window.scrollTo(0,0)}
+function delLog(id){const l=state.logs.find(x=>x.id===id);if(!l||!confirm("Delete this print log?"))return;
+ const f=state.filaments.find(x=>x.id===l.filId);
+ if(f&&l.deducted&&confirm(`Restore ${l.grams}g to ${f.brand} ${f.colour}?`))f.remain=(+f.remain||0)+(+l.grams||0);
+ state.logs=state.logs.filter(x=>x.id!==id);save();render()}
+$("clearLog").onclick=clearLog;
+$("saveLog").onclick=()=>{const isNew=!$("lId").value;
+ const l={id:$("lId").value||uid(),date:$("lDate").value||new Date().toISOString().slice(0,10),model:$("lModel").value.trim()||"Print",printer:$("lPrinter").value,filId:$("lFil").value,grams:Math.max(0,+$("lGrams").value||0),hours:Math.max(0,+$("lHours").value||0),result:$("lResult").value,notes:$("lNotes").value.trim(),deducted:false};
+ const old=state.logs.find(x=>x.id===l.id);if(old)l.deducted=old.deducted;
+ let deductedFrom=null;
+ if(isNew&&l.filId&&l.grams>0){const f=state.filaments.find(x=>x.id===l.filId);
+  if(f&&confirm(`Deduct ${l.grams}g from ${f.brand} ${f.colour} (${f.remain}g left)?`)){f.remain=Math.max(0,(+f.remain||0)-l.grams);l.deducted=true;deductedFrom=f}}
+ const i=state.logs.findIndex(x=>x.id===l.id);if(i>=0)state.logs[i]=l;else state.logs.push(l);
+ save();clearLog();render();
+ if(deductedFrom)toast(`Logged ✓ ${l.grams}g deducted (${deductedFrom.remain}g left)`,()=>{deductedFrom.remain=(+deductedFrom.remain||0)+l.grams;l.deducted=false;save()});
+ else toast("Print logged ✓")};
+function calc(){const kg=+$("cKg").value||0,g=+$("cGrams").value||0,w=+$("cWatts").value||0,h=+$("cHours").value||0,kwh=+$("cKwh").value||0,fail=Math.min(90,+$("cFail").value||0),margin=+$("cMargin").value||0;
+ const fil=kg*g/1000,power=w/1000*h*kwh,base=fil+power,trueCost=base/(1-fail/100),price=trueCost*(1+margin/100);
+ $("calcOut").innerHTML=`<div class="grid"><div class="stat"><b>${money(fil)}</b><span>Filament</span></div><div class="stat"><b>${money(power)}</b><span>Electricity</span></div><div class="stat"><b>${money(trueCost)}</b><span>True cost (incl. failures)</span></div><div class="stat"><b>${money(price)}</b><span>Suggested price</span></div></div>`}
+["cKg","cGrams","cWatts","cHours","cKwh","cFail","cMargin"].forEach(i=>$(i).addEventListener("input",calc));
+/* ===== AMS slot planner ===== */
+function renderAms(){
+ $("amsSlots").innerHTML=[0,1,2,3].map(i=>{
+  const cur=state.amsSlots[i];
+  const opts='<option value="">— empty slot —</option>'+state.filaments.map(f=>
+   `<option value="${f.id}"${f.id===cur?" selected":""}>${esc(f.brand)} ${esc(f.colour)} ${esc(f.type)} · ${+f.size||0}g spool · ${+f.remain||0}g left</option>`).join("");
+  const f=state.filaments.find(x=>x.id===cur);
+  const warn=f&&(+f.size||0)<=250?'<span class="pill warn">⚠️ 250g spool — adapter/respool for AMS lite</span>':
+   f&&(+f.remain||0)<50?'<span class="pill bad">⚠️ under 50g left</span>':"";
+  return `<div class="amsSlot"><b>Slot ${i+1}</b><select data-ams="${i}" aria-label="AMS slot ${i+1}">${opts}</select></div>${warn?`<p style="margin:2px 0 8px 68px">${warn}</p>`:""}`;
+ }).join("");
+ document.querySelectorAll("[data-ams]").forEach(sel=>sel.onchange=()=>{
+  state.amsSlots[+sel.dataset.ams]=sel.value||null;save();renderAms();});
+ const loaded=state.amsSlots.filter(Boolean);
+ const dup=loaded.filter((id,i)=>loaded.indexOf(id)!==i);
+ const grams=loaded.reduce((a,id)=>{const f=state.filaments.find(x=>x.id===id);return a+(f?+f.remain||0:0);},0);
+ const adapters=loaded.filter(id=>{const f=state.filaments.find(x=>x.id===id);return f&&(+f.size||0)<=250;}).length;
+ $("amsSummary").innerHTML=`<p class="muted">${loaded.length}/4 slots loaded · ${grams}g on the AMS`+
+  (adapters?` · ${adapters} adapter${adapters>1?"s":""} needed for 250g spools`:"")+
+  (dup.length?' · <b>⚠️ same spool in two slots</b>':"")+"</p>";
+}
+$("amsClear").onclick=()=>{state.amsSlots=[null,null,null,null];save();renderAms();toast("AMS slots cleared")};
+/* ===== spool labels ===== */
+document.addEventListener("click",e=>{
+ const b=e.target.closest?e.target.closest("[data-label-fil]"):null;if(!b)return;
+ const f=state.filaments.find(x=>x.id===b.dataset.labelFil);if(!f)return;
+ const col=SWATCH[String(f.colour).toLowerCase()]||"#7cc4ff";
+ $("labelSheet").innerHTML=`<div style="font-size:15px;letter-spacing:.12em">GLASS PRINT</div>
+  <div class="big"><span class="swatch" style="background:${col};width:30px;height:30px"></span>${esc(f.brand)} ${esc(f.colour)}</div>
+  <div style="font-size:20px;font-weight:700">${esc(f.type)} · ${+f.remain||0}g / ${+f.size||0}g</div>
+  <div>${f.temp?esc(f.temp)+" · ":""}${f.loc?"📍 "+esc(f.loc)+" · ":""}labelled ${new Date().toLocaleDateString("en-GB")}</div>`;
+ $("labelCard").classList.remove("hidden");
+ $("labelCard").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("labelClose").onclick=()=>$("labelCard").classList.add("hidden");
+$("labelPrint").onclick=()=>{document.body.classList.add("printing-label");
+ const done=()=>document.body.classList.remove("printing-label");
+ window.addEventListener("afterprint",done,{once:true});window.print();setTimeout(done,1500);};
+/* ===== print queue ===== */
+function renderQueue(){
+ $("queueList").innerHTML=state.queue.map((q,i)=>{
+  const f=state.filaments.find(x=>x.id===q.filId);
+  const short=f&&(+f.remain||0)<(+q.grams||0);
+  return `<div class="card" style="margin:8px 0"><h3>${i+1}. ${esc(q.model)}</h3>
+  <span class="pill">${esc(q.printer)}</span>${f?`<span class="pill">${esc(f.brand)} ${esc(f.colour)}</span>`:""}
+  <span class="pill">${+q.grams||0}g</span><span class="pill">${+q.hours||0}h</span>
+  ${short?`<span class="pill bad">⚠️ only ${+f.remain||0}g left on that spool</span>`:""}
+  <div class="row"><button class="small secondary" data-q-up="${q.id}" ${i===0?"disabled":""}>⬆</button>
+  <button class="small secondary" data-q-down="${q.id}" ${i===state.queue.length-1?"disabled":""}>⬇</button>
+  <button class="small" data-q-done="${q.id}">✓ Printed — log it</button>
+  <button class="small danger" data-q-del="${q.id}">Delete</button></div></div>`}).join("")
+  ||'<p class="muted">Queue is empty — add the next print above.</p>';
+ const g=state.queue.reduce((a,q)=>a+(+q.grams||0),0),h=state.queue.reduce((a,q)=>a+(+q.hours||0),0);
+ $("queueSummary").textContent=state.queue.length?`${state.queue.length} print(s) queued · ${g.toFixed(0)}g · ${h.toFixed(1)}h total`:"";
+ const move=(id,dir)=>{const i=state.queue.findIndex(q=>q.id===id),j=i+dir;
+  if(i<0||j<0||j>=state.queue.length)return;
+  [state.queue[i],state.queue[j]]=[state.queue[j],state.queue[i]];save();renderQueue();};
+ document.querySelectorAll("[data-q-up]").forEach(b=>b.onclick=()=>move(b.dataset.qUp,-1));
+ document.querySelectorAll("[data-q-down]").forEach(b=>b.onclick=()=>move(b.dataset.qDown,1));
+ document.querySelectorAll("[data-q-del]").forEach(b=>b.onclick=()=>{
+  state.queue=state.queue.filter(q=>q.id!==b.dataset.qDel);save();renderQueue();});
+ document.querySelectorAll("[data-q-done]").forEach(b=>b.onclick=()=>{
+  const q=state.queue.find(x=>x.id===b.dataset.qDone);if(!q)return;
+  state.queue=state.queue.filter(x=>x.id!==q.id);save();
+  clearLog();$("lModel").value=q.model;
+  if([...$("lPrinter").options].some(o=>o.value===q.printer))$("lPrinter").value=q.printer;
+  $("lFil").value=q.filId||"";$("lGrams").value=q.grams;$("lHours").value=q.hours;
+  renderQueue();toast("Queued print moved into the log form — check & save ✓");
+  $("logFormTitle").scrollIntoView({behavior:"smooth"});});
+}
+$("qAdd").onclick=()=>{const model=$("qModel").value.trim();
+ if(!model){alert("Name the model to queue first.");return;}
+ state.queue.push({id:uid(),model,printer:$("qPrinter").value,filId:$("qFil").value,
+  grams:Math.max(0,+$("qGrams").value||0),hours:Math.max(0,+$("qHours").value||0)});
+ $("qModel").value="";save();renderQueue();toast("Added to print queue ✓")};
+/* ===== maintenance checklist ===== */
+const MAINT=[["plate","Clean build plate (warm soapy water / IPA)"],
+ ["nozzle","Check nozzle for clogs & ooze; cold pull if clicking"],
+ ["extruder","Clean extruder gear & filament path (PTFE tubes)"],
+ ["rods","Wipe & lightly lubricate rods / lead screw"],
+ ["belts","Check belt tension & pulleys"],
+ ["calibrate","Re-run bed levelling / flow calibration"],
+ ["firmware","Check firmware updates"],
+ ["ams","AMS / spool holders: rollers spin freely, adapters seated"]];
+function renderMaint(){
+ const pid=$("maintPrinter").value||(state.printers[0]&&state.printers[0].id);
+ if(!pid){$("maintList").innerHTML='<p class="muted">Add a printer first.</p>';return;}
+ const rec=state.maintenance[pid]||(state.maintenance[pid]={});
+ const today=new Date();today.setHours(0,0,0,0);
+ $("maintList").innerHTML=MAINT.map(([id,label])=>{
+  const done=rec[id],days=done?Math.floor((today-new Date(done+"T00:00:00"))/86400000):null;
+  const flag=!done?'<span class="pill warn">never done</span>':
+   days>30?`<span class="pill bad">⚠️ ${days} days ago</span>`:
+   `<span class="pill ok">✓ ${days===0?"today":days+"d ago"}</span>`;
+  return `<div class="maintRow"><input type="checkbox" data-maint="${id}" ${done?"checked":""} aria-label="${esc(label)}">
+   <span class="grow">${esc(label)}<br><small class="muted">${done?"Last done "+esc(done):"Not recorded yet"}</small></span>${flag}</div>`;
+ }).join("");
+ document.querySelectorAll("[data-maint]").forEach(cb=>cb.onchange=()=>{
+  if(cb.checked)rec[cb.dataset.maint]=new Date().toISOString().slice(0,10);
+  else delete rec[cb.dataset.maint];
+  save();renderMaint();});
+}
+$("maintPrinter").onchange=renderMaint;
+$("maintAll").onclick=()=>{const pid=$("maintPrinter").value;if(!pid)return;
+ const rec=state.maintenance[pid]||(state.maintenance[pid]={});
+ MAINT.forEach(([id])=>rec[id]=new Date().toISOString().slice(0,10));
+ save();renderMaint();toast("Maintenance all stamped today ✓")};
+$("maintReset").onclick=()=>{const pid=$("maintPrinter").value;if(!pid)return;
+ if(confirm("Clear this printer's maintenance dates?")){state.maintenance[pid]={};save();renderMaint();}};
+$("exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"glass-print",version:3,exportedAt:new Date().toISOString(),...state},null,2)],{type:"application/json"}));a.download="glass-print-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=e=>{const file=e.target.files[0];if(!file)return;file.text().then(t=>{const d=JSON.parse(t);if(!Array.isArray(d.filaments)||!Array.isArray(d.logs))throw new Error("bad file");
+ if(confirm(`Import ${d.filaments.length} spools, ${d.logs.length} logs${Array.isArray(d.printers)?` and ${d.printers.length} printers`:""}? This replaces current data.`)){state={filaments:d.filaments,logs:d.logs,printers:Array.isArray(d.printers)&&d.printers.length?d.printers:presetPrinters(),
+ queue:Array.isArray(d.queue)?d.queue:[],maintenance:d.maintenance&&typeof d.maintenance==="object"?d.maintenance:{},
+ amsSlots:Array.isArray(d.amsSlots)?[0,1,2,3].map(i=>d.amsSlots[i]||null):[null,null,null,null]};save();render();toast("Imported ✓")}}).catch(()=>alert("That file isn't a Glass Print backup."));e.target.value=""};
+clearLog();save();render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script><style>
+.hidden{display:none!important}
+.amsSlot{display:flex;gap:10px;align-items:center;margin:8px 0}.amsSlot b{flex:0 0 58px}
+.amsSlot select{flex:1;min-width:0}
+.maintRow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(70,130,190,.18)}
+.maintRow input{width:26px;height:26px;flex:none}.maintRow .grow{flex:1}
+#labelSheet{border:2px dashed #7db8ef;border-radius:16px;padding:16px;text-align:center;background:#fff;color:#123a63}
+#labelSheet .big{font-size:30px;font-weight:800;line-height:1.15}
+@media print{body.printing-label *{visibility:hidden!important}
+ body.printing-label #labelSheet,body.printing-label #labelSheet *{visibility:visible!important}
+ body.printing-label #labelSheet{position:fixed;inset:12mm auto auto 12mm;width:80mm}}
+</style>
+<!-- Project Glass nav v1 -->
+<style>
+#pgNavBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:9998;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#0b4f9e;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.28),inset 0 1px 0 #fff;cursor:pointer;animation:pgBob 3.2s ease-in-out infinite}
+#pgNavBtn:active{transform:scale(.93)}
+@keyframes pgBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+#pgNavWrap{position:fixed;inset:0;z-index:9999;display:none}
+#pgNavWrap.open{display:block}
+#pgNavBack{position:absolute;inset:0;background:rgba(70,130,200,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:pgFade .25s ease}
+#pgNav{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);right:12px;left:12px;max-width:460px;margin-left:auto;max-height:calc(100dvh - 90px);overflow:auto;background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(210,235,255,.78));backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);border:1px solid rgba(255,255,255,.95);border-radius:28px;padding:16px;box-shadow:0 24px 60px rgba(40,100,190,.35),inset 0 1px 0 #fff;animation:pgSpring .45s cubic-bezier(.2,1.4,.3,1)}
+@keyframes pgSpring{from{opacity:0;transform:translateY(-18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pgFade{from{opacity:0}}
+#pgNav h2{margin:2px 4px 12px;color:#0b4f9e;font:800 22px -apple-system,system-ui,sans-serif}
+#pgNavGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pgNavGrid a{display:flex;align-items:center;gap:9px;text-decoration:none;color:#123a63;font:700 15px -apple-system,system-ui,sans-serif;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:11px;box-shadow:inset 0 1px 0 #fff;animation:pgPop .4s cubic-bezier(.2,1.5,.3,1) both}
+#pgNavGrid a:active{transform:scale(.95)}
+#pgNavGrid a.pg-cur{outline:2px solid #1b7cff;background:rgba(190,225,255,.9)}
+#pgNavGrid img{width:36px;height:36px;border-radius:10px;flex:none}
+@keyframes pgPop{from{opacity:0;transform:scale(.85) translateY(8px)}}
+@media(prefers-reduced-motion:reduce){#pgNavBtn,#pgNav,#pgNavGrid a{animation:none}}
+</style>
+<button id="pgNavBtn" aria-label="Open Project Glass navigation" aria-haspopup="true">☰ Apps</button>
+<div id="pgNavWrap" role="dialog" aria-label="Project Glass apps"><div id="pgNavBack"></div><nav id="pgNav"><h2>🫧 Project Glass</h2><div id="pgNavGrid"><a href="../"><img src="../../icon-192.png" alt="" onerror="this.remove()"><span>🏠 Project Glass</span></a><a href="../glass-weather/"><img src="../../../icons/image.png" alt="" onerror="this.remove()"><span>🌦️ Glass Weather</span></a><a href="../glass-darts/"><img src="../../glass-darts/icon-192.png" alt="" onerror="this.remove()"><span>🎯 Glass Darts</span></a><a href="../glass-chess/"><img src="../../glass-chess/icon-192.png" alt="" onerror="this.remove()"><span>♟️ Glass Chess</span></a><a href="../glass-print/" aria-current="page" class="pg-cur"><img src="../../glass-print/icon-192.png" alt="" onerror="this.remove()"><span>🖨️ Glass Print</span></a><a href="../glass-ai/"><img src="../../glass-ai/icon-192.png" alt="" onerror="this.remove()"><span>✨ Glass AI</span></a><a href="../glass-sky/"><img src="../../glass-sky/icon-192.png" alt="" onerror="this.remove()"><span>🌙 Glass Sky</span></a><a href="../glass-coast/"><img src="../../glass-coast/icon-192.png" alt="" onerror="this.remove()"><span>🌊 Glass Coast</span></a><a href="../glass-notes/"><img src="../../glass-notes/icon-192.png" alt="" onerror="this.remove()"><span>📝 Glass Notes</span></a><a href="../glass-music/"><img src="../../glass-music/icon-192.png" alt="" onerror="this.remove()"><span>🎵 Glass Music</span></a><a href="../glass-os/"><img src="../../glass-os/icon-192.png" alt="" onerror="this.remove()"><span>🖥️ Glass OS</span></a></div></nav></div>
+<script>(()=>{const w=document.getElementById('pgNavWrap'),b=document.getElementById('pgNavBtn');const t=o=>{w.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};b.onclick=()=>t(!w.classList.contains('open'));document.getElementById('pgNavBack').onclick=()=>t(false);addEventListener('keydown',e=>{if(e.key==='Escape')t(false)});document.querySelectorAll('#pgNavGrid a').forEach((a,i)=>a.style.animationDelay=(i*35)+'ms')})();</script>
+<script id="pgThemeJs">(function(){
+var KEY='pg-theme',META={light:'#bcdfff',dark:'#0b1220',minimal:'#000000'};
+function cur(){try{var t=localStorage.getItem(KEY);return (t==='dark'||t==='minimal')?t:'light'}catch(e){return document.documentElement.dataset.pgTheme||'light'}}
+function apply(t,save){document.documentElement.dataset.pgTheme=t;document.documentElement.style.colorScheme=(t==='light'?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=META[t];if(save){try{localStorage.setItem(KEY,t)}catch(e){}}document.querySelectorAll('#pgThemeRow button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===t))});}
+var nav=document.getElementById('pgNav');
+if(nav&&!document.getElementById('pgSettings')){
+ var s=document.createElement('section');s.id='pgSettings';s.setAttribute('aria-label','Settings');
+ s.innerHTML='<h3>\u2699\uFE0F Settings</h3><div id="pgThemeRow" role="group" aria-label="Theme">'
+ +'<button type="button" data-theme="light" aria-pressed="false">\u2600\uFE0F<br>Light</button>'
+ +'<button type="button" data-theme="dark" aria-pressed="false">\uD83C\uDF19<br>Dark</button>'
+ +'<button type="button" data-theme="minimal" aria-pressed="false">\u26AB<br>Minimalist Dark</button></div>'
+ +'<p>Theme applies to every Project Glass app and is remembered on this device.</p>';
+ nav.appendChild(s);
+ s.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.theme,true)})});
+}
+apply(cur(),false);
+addEventListener('storage',function(e){if(e.key===KEY)apply(cur(),false)});
+})();</script>
+<!-- Project Glass layout+install v1 -->
+<style>
+html{min-height:100%;background:linear-gradient(180deg,#bcdfff,#f7fbff)}
+html[data-pg-theme="dark"]{background:#0b1220}
+html[data-pg-theme="minimal"]{background:#000}
+body{position:relative;padding-top:calc(70px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))!important;min-height:100dvh}
+#pgNavBtn{position:absolute!important;top:calc(14px + env(safe-area-inset-top,0px))!important;right:calc(14px + env(safe-area-inset-right,0px))!important;animation:none!important}
+#pgInstallBtn{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));z-index:9998;border:1px solid rgba(255,255,255,.9);background:#1b7cff;color:#fff;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.35),inset 0 1px 0 rgba(255,255,255,.6);cursor:pointer;min-height:44px}
+#pgInstallBtn:active{transform:scale(.93)}
+#pgInstallWrap{position:fixed;inset:0;z-index:10000;display:none}
+#pgInstallWrap.open{display:block}
+#pgInstallBack{position:absolute;inset:0;background:rgba(40,90,160,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#pgInstallSheet{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(215,238,255,.92));border:1px solid #fff;border-radius:28px;padding:20px;box-shadow:0 24px 60px rgba(40,100,190,.4);color:#123a63;font-family:-apple-system,system-ui,sans-serif;animation:pgSpring .4s cubic-bezier(.2,1.4,.3,1)}
+#pgInstallSheet h2{margin:0 0 10px;font-size:22px}
+#pgInstallSheet ol{margin:8px 0;padding-left:22px;line-height:1.55}
+#pgInstallSheet button{width:100%;min-height:48px;border:0;border-radius:16px;background:#1b7cff;color:#fff;font:700 16px -apple-system,system-ui,sans-serif;cursor:pointer;margin-top:10px}
+html[data-pg-theme="dark"] #pgInstallBtn{background:#2f8cff}
+html[data-pg-theme="dark"] #pgInstallSheet{background:linear-gradient(160deg,#16263f,#0f1d33);color:#e8f2ff;border-color:rgba(255,255,255,.25)}
+html[data-pg-theme="minimal"] #pgInstallBtn{background:#000;color:#fff;border:1px dotted #fff;border-radius:0;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase}
+html[data-pg-theme="minimal"] #pgInstallSheet{background:#000;color:#fff;border:1px dotted #fff;border-radius:0;font-family:ui-monospace,Menlo,monospace}
+html[data-pg-theme="minimal"] #pgInstallSheet button{background:#fff;color:#000;border-radius:0}
+@media(prefers-reduced-motion:reduce){#pgInstallSheet{animation:none}}
+</style>
+<button id="pgInstallBtn" type="button" aria-haspopup="dialog">⬇ Install</button>
+<div id="pgInstallWrap" role="dialog" aria-modal="true" aria-label="Install this app"><div id="pgInstallBack"></div><section id="pgInstallSheet"><h2>📲 Install this app</h2><div id="pgInstallSteps"></div><button id="pgInstallClose" type="button">Done</button></section></div>
+<script>(function(){
+var btn=document.getElementById('pgInstallBtn'),wrap=document.getElementById('pgInstallWrap'),steps=document.getElementById('pgInstallSteps'),deferred=null;
+function installed(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function refresh(){btn.style.display=installed()?'none':''}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;refresh()});
+addEventListener('appinstalled',function(){deferred=null;wrap.classList.remove('open');refresh()});
+function sheet(){
+ var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ steps.innerHTML=ios?'<ol><li>Tap <b>Share</b> in Safari (square with arrow up).</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b> — the icon carries to your Home Screen.</li></ol><p>Repeat for each Project Glass app you want; each installs separately with its own icon.</p>'
+ :'<ol><li>Open your browser menu.</li><li>Tap <b>Install app</b> or <b>Add to Home Screen</b>.</li><li>Confirm <b>Install / Add</b>.</li></ol><p>Each Project Glass app installs separately with its own icon.</p>';
+ wrap.classList.add('open');
+}
+btn.addEventListener('click',function(){
+ if(deferred){var p=deferred;deferred=null;p.prompt();if(p.userChoice)p.userChoice.then(function(){refresh()});}
+ else sheet();
+});
+document.getElementById('pgInstallClose').onclick=function(){wrap.classList.remove('open')};
+document.getElementById('pgInstallBack').onclick=function(){wrap.classList.remove('open')};
+addEventListener('keydown',function(e){if(e.key==='Escape')wrap.classList.remove('open')});
+refresh();
+})();</script>
+
+<script>
+/* Project Glass V2 tab shell: every v1 feature kept, one compact section at a time */
+(function(){
+function ready(fn){document.readyState!=='loading'?fn():document.addEventListener('DOMContentLoaded',fn)}
+ready(function(){
+ try{
+  var isHub=!location.pathname.match(/glass-[a-z]+\/?$/);
+  var badge=document.createElement('a');badge.className='v2-badge';badge.textContent='✨ V2 · compare V1';
+  badge.href=isHub?'../':'../../'+location.pathname.split('/').filter(Boolean).pop()+'/';
+  document.body.appendChild(badge);
+  var all=[].slice.call(document.querySelectorAll('main.card,section.card,div.card'));
+  var secs=all.filter(function(el){return !all.some(function(o){return o!==el&&o.contains(el)})});
+  if(secs.length<2)return;
+  function label(el,i){var h=el.querySelector('h1,h2,h3');var t=h?h.textContent.trim().replace(/\s+/g,' '):'Section '+(i+1);
+    t=t.replace(/^(🫧|📲|✨|🎯|♞|🖨️|🌙|🌊|📝|🎵|🔍|🧩|🎨|⭐|⚠️|📈|🏖️|🚶|🕐|📅|⚖️|🥾|☀️|🌕|🪐|🔭|⏱️|💾|💬|🧾|🏷️|🕘|🎵)\s*/,'');
+    if(/Project Glass/i.test(t))t='Apps'; if(/Install/i.test(t))t='Install';
+    return t.slice(0,18)}
+  function icon(t){var m=[[/home|project|apps/i,'🏠'],[/weather|sky|sun|moon/i,'🌤️'],[/chat|ai/i,'✨'],[/stat|chart|graph|analysis/i,'📊'],[/practice|puzzle|trainer/i,'🧩'],[/history|log|recent/i,'🕘'],[/install/i,'⬇️'],[/setting|theme/i,'⚙️'],[/note|task/i,'📝'],[/music|playlist|play/i,'🎵'],[/print|filament|spool|queue/i,'🖨️'],[/chess|game|move|pgn/i,'♞'],[/dart|match|checkout/i,'🎯'],[/coast|beach|walk|tide/i,'🌊'],[/data|backup|export/i,'💾'],[/spotlight|search/i,'🔍'],[/widget/i,'🧩'],[/wallpaper/i,'🎨'],[/favourite|favorite/i,'⭐'],[/hour|day|forecast/i,'📅'],[/planet|observation|iss/i,'🔭'],[/sleep|lyrics/i,'🌙'],[/focus|timer/i,'⏱️'],[/small print|about/i,'ℹ️']];
+    for(var i=0;i<m.length;i++)if(m[i][0].test(t))return m[i][1];return '•'}
+  var bar=document.createElement('nav');bar.className='v2-tabs';bar.setAttribute('aria-label','V2 sections');
+  var btns=[];
+  function show(i){secs.forEach(function(el,j){el.classList.toggle('v2-hidden',j!==i)});
+    btns.forEach(function(b,j){b.classList.toggle('on',j===i);if(j===i)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
+    window.scrollTo({top:0,behavior:'instant'});setTimeout(function(){window.dispatchEvent(new Event('resize'))},60);
+    try{localStorage.setItem('pg-v2-tab:'+location.pathname,i)}catch(e){}}
+  secs.forEach(function(el,i){var t=i===0?'Home':label(el,i);var b=document.createElement('button');
+    b.innerHTML='<span>'+icon(t)+'</span>'+t.replace(/</g,'&lt;');b.title=label(el,i);
+    b.onclick=function(){show(i)};bar.appendChild(b);btns.push(b)});
+  document.body.appendChild(bar);
+  var saved=0;try{saved=+localStorage.getItem('pg-v2-tab:'+location.pathname)||0}catch(e){}
+  show(Math.min(saved,secs.length-1));
+ }catch(e){console.warn('V2 shell',e)}
+});
+})();
+</script>
+</body></html>

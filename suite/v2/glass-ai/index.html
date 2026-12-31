@@ -1,0 +1,931 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glass AI · V2</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg"><meta name="theme-color" content="#bcdfff"><!-- PG-THEME v1 --><script>(function(){try{var t=localStorage.getItem('pg-theme');if(t!=='dark'&&t!=='minimal')t='light';document.documentElement.dataset.pgTheme=t;document.documentElement.style.colorScheme=(t==='light'?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=(t==='light'?'#bcdfff':t==='dark'?'#0b1220':'#000000');}catch(e){document.documentElement.dataset.pgTheme='light'}})();</script>
+<link rel="apple-touch-icon" sizes="180x180" href="../../glass-ai/apple-touch-icon.png"><link rel="apple-touch-icon-precomposed" sizes="180x180" href="../../glass-ai/apple-touch-icon.png"><link rel="icon" type="image/png" sizes="192x192" href="../../glass-ai/icon-192.png"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Glass AI">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(165deg,#e8f5ff,#a8d4ff 55%,#eaf7ff);color:#0d2b4d;min-height:100vh;padding:max(16px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom))}
+.card{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.85);border-radius:28px;padding:18px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:720px;margin:12px auto}
+h1{margin:0;font-size:34px;letter-spacing:-.5px}h2{margin:4px 0 10px;font-size:19px}.sub{opacity:.75;margin:4px 0 14px}
+button,input,select,textarea{font:inherit;border-radius:15px;border:1px solid rgba(255,255,255,.95);padding:11px 13px;background:rgba(255,255,255,.85);color:#0d2b4d;min-height:44px}
+button{background:#1b7cff;color:#fff;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.75);color:#0d2b4d}button.on{background:#0b5fc0}button:disabled{opacity:.55}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1 1 110px}
+.pill{display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.75);font-size:13px;margin:2px 2px 2px 0}
+small{opacity:.78;line-height:1.45}.warn{background:rgba(255,244,214,.85);border-radius:16px;padding:11px 13px}
+#chat{display:flex;flex-direction:column;gap:9px;max-height:52vh;overflow-y:auto;padding:4px 2px}
+.msg{border-radius:19px;padding:11px 14px;max-width:88%;white-space:pre-wrap;word-wrap:break-word;line-height:1.45}
+.msg.you{align-self:flex-end;background:#1b7cff;color:#fff}
+.msg.ai{align-self:flex-start;background:rgba(255,255,255,.85);border:1px solid #fff}
+.msg .who{display:block;font-size:11px;opacity:.65;margin-bottom:3px;text-transform:uppercase;letter-spacing:.05em}
+label{font-size:13px;opacity:.85;display:block;margin:9px 0 4px}
+input[type=text],input[type=password],input[type=url],select,textarea{width:100%}
+a{color:#0b5fc0}.hidden{display:none}
+
+/* Project Glass UI v6 — same liquid glass as Glass Weather v12: calm blue/white, fun animations, fills screen */
+html{color-scheme:light;-webkit-text-size-adjust:100%;width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip;background:#bcdfff}
+body{background:linear-gradient(180deg,#bcdfff 0,#cfe8ff 22%,#e3f2ff 52%,#f2f9ff 82%,#f7fbff 100%)!important;background-attachment:fixed!important;color:#173a5e!important;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif!important;font-size:15px;line-height:1.4;letter-spacing:-.01em;width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip;min-height:100dvh;padding:calc(10px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))!important}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(52px) saturate(1.2);opacity:.55;pointer-events:none;z-index:0}
+body::before{width:min(62vw,340px);height:min(62vw,340px);background:radial-gradient(circle at 35% 35%,#eaf6ff,#a9d4ff 70%);top:-18vw;right:-16vw;animation:pg-drift 14s ease-in-out infinite}
+body::after{width:min(54vw,300px);height:min(54vw,300px);background:radial-gradient(circle at 40% 40%,#fff,#cfe8ff 75%);bottom:-20vw;left:-16vw;animation:pg-drift 18s ease-in-out infinite reverse}
+@keyframes pg-drift{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,18px)}}
+.card,header,footer{position:relative;z-index:1}
+.card,main.card,section.card{background:linear-gradient(155deg,rgba(255,255,255,.78),rgba(255,255,255,.46) 55%,rgba(226,242,255,.55))!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 14px 34px rgba(63,126,190,.16),0 2px 8px rgba(63,126,190,.08),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(169,212,255,.35)!important;backdrop-filter:blur(22px) saturate(1.45);-webkit-backdrop-filter:blur(22px) saturate(1.45);border-radius:24px!important;width:100%;max-width:520px;margin:0 auto 10px!important;padding:14px!important;min-width:0;overflow:hidden;animation:pg-spring .55s cubic-bezier(.22,1.4,.36,1) both}
+.card:nth-of-type(2){animation-delay:70ms}.card:nth-of-type(3){animation-delay:140ms}.card:nth-of-type(4){animation-delay:210ms}.card:nth-of-type(5){animation-delay:280ms}.card:nth-of-type(n+6){animation-delay:350ms}
+@keyframes pg-spring{from{opacity:0;transform:translateY(22px) scale(.96)}60%{opacity:1;transform:translateY(-3px) scale(1.008)}to{opacity:1;transform:none}}
+@keyframes pg-pop{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pg-bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-6px) rotate(1.5deg)}}
+@keyframes pg-wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-.7deg)}55%{transform:rotate(.7deg)}80%{transform:rotate(-.35deg)}}
+.wrap,header,footer{width:100%;max-width:520px;margin-left:auto!important;margin-right:auto!important;min-width:0}
+header{padding:6px 4px 10px!important;animation:pg-pop .5s cubic-bezier(.22,1.3,.36,1) both}
+h1{font-size:2rem!important;line-height:1.08;letter-spacing:-.035em!important;color:#12365c;background:linear-gradient(160deg,#1b6cb8,#0f4c86);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+h2{color:#12365c;letter-spacing:-.02em}h3{color:#14558f}
+.sub{color:#52779c!important;opacity:1!important}
+button{border-radius:999px!important;min-height:44px;touch-action:manipulation;transition:transform .16s ease,box-shadow .16s ease,background .16s ease,opacity .16s ease}
+button:active{transform:scale(.965)}
+button:not(.secondary):not(.ghost):not(.danger){background:linear-gradient(160deg,#3d90d6,#2370b8)!important;color:#fff!important;box-shadow:0 8px 20px rgba(35,112,184,.32),inset 0 1px 0 rgba(255,255,255,.45)}
+button.secondary{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(235,246,255,.72))!important;color:#1d5f9e!important;border:1px solid rgba(125,184,239,.5)!important;box-shadow:0 4px 14px rgba(63,126,190,.1),inset 0 1px 0 #fff}
+input,select,textarea{font-size:16px!important;border-radius:14px!important;border:1px solid rgba(125,184,239,.55)!important;background:linear-gradient(180deg,rgba(255,255,255,.96),rgba(240,248,255,.9))!important;box-shadow:inset 0 1px 3px rgba(63,126,190,.08),0 1px 0 rgba(255,255,255,.9);color:#173a5e!important;max-width:100%;min-width:0}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:3px solid #7db8ef;outline-offset:2px}
+a{color:#1d5f9e}
+.grid{gap:10px!important}
+a.app{background:linear-gradient(170deg,rgba(255,255,255,.85),rgba(228,242,255,.6))!important;border:1px solid rgba(255,255,255,.9)!important;box-shadow:0 5px 14px rgba(63,126,190,.09),inset 0 1px 0 #fff;border-radius:20px!important;padding:14px!important;animation:pg-pop .5s cubic-bezier(.22,1.3,.36,1) both;transition:transform .16s ease}
+a.app:nth-child(2){animation-delay:60ms}a.app:nth-child(3){animation-delay:120ms}a.app:nth-child(4){animation-delay:180ms}a.app:nth-child(5){animation-delay:240ms}a.app:nth-child(6){animation-delay:300ms}a.app:nth-child(7){animation-delay:360ms}a.app:nth-child(8){animation-delay:420ms}a.app:nth-child(9){animation-delay:480ms}a.app:nth-child(10){animation-delay:540ms}
+a.app:active{transform:scale(.965)}
+a.app img{animation:pg-bob 4.5s ease-in-out infinite}
+.pill{background:linear-gradient(160deg,rgba(255,255,255,.92),rgba(235,246,255,.72))!important;border:1px solid rgba(125,184,239,.45);color:#1d5f9e}
+img,svg,canvas,video{max-width:100%}
+@media(max-width:560px){.grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+/* ===== Project Glass V2 overhaul ===== */
+:root{--v2bar:58px}
+html{scrollbar-width:none}::-webkit-scrollbar{display:none}
+body{padding-top:calc(52px + env(safe-area-inset-top))!important;padding-bottom:calc(var(--v2bar) + 14px + env(safe-area-inset-bottom))!important;font-size:14px!important;line-height:1.35!important}
+main.card,section.card,.card{padding:10px 12px!important;margin:6px auto!important;border-radius:18px!important;max-width:560px!important}
+h1{font-size:21px!important;margin:0!important;letter-spacing:-.4px}
+h2{font-size:16px!important;margin:2px 0 6px!important}h3{font-size:14px!important;margin:6px 0 4px!important}
+p{margin:4px 0!important}.sub{font-size:12px!important;margin:2px 0 6px!important}
+button,input,select,textarea{padding:7px 10px!important;border-radius:12px!important;min-height:36px;font-size:14px!important}
+button{min-height:36px}.grid{gap:6px!important}.row{gap:6px!important}
+a.app{padding:10px!important;border-radius:16px!important}a.app img{width:42px!important;height:42px!important}
+.big{font-size:34px!important}li{margin:3px 0!important}
+.v2-hidden{display:none!important}
+.v2-badge{position:fixed;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:9998;background:linear-gradient(135deg,#1b7cff,#7b5cff);color:#fff;font-weight:800;font-size:11px;padding:4px 10px;border-radius:999px;box-shadow:0 6px 18px rgba(27,124,255,.4);text-decoration:none}
+.v2-tabs{position:fixed;left:8px;right:8px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:9999;display:flex;gap:4px;overflow-x:auto;padding:6px;border-radius:20px;background:rgba(255,255,255,.72);backdrop-filter:blur(22px) saturate(1.6);-webkit-backdrop-filter:blur(22px) saturate(1.6);border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 34px rgba(30,90,180,.28);scrollbar-width:none}
+.v2-tabs button{flex:1 0 auto;min-width:56px;max-width:96px;border:0!important;background:transparent!important;color:inherit;font-size:10px!important;font-weight:700;padding:5px 4px!important;border-radius:14px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v2-tabs button span{display:block;font-size:17px;line-height:1.1}
+.v2-tabs button.on{background:linear-gradient(135deg,#1b7cff,#38b6ff)!important;color:#fff!important;box-shadow:0 6px 16px rgba(27,124,255,.45)}
+html[data-theme="dark"] .v2-tabs{background:rgba(16,28,52,.78);border-color:rgba(255,255,255,.18)}
+html[data-theme="minimal"] .v2-tabs{background:#000;border:1px dotted #fff;border-radius:0;box-shadow:none}
+html[data-theme="minimal"] .v2-tabs button.on{background:#fff!important;color:#000!important;border-radius:0!important}
+html[data-theme="minimal"] .v2-badge{background:#fff;color:#000;border-radius:0}
+@media (prefers-reduced-motion:no-preference){.card{animation:v2in .35s cubic-bezier(.2,1.4,.4,1) both}@keyframes v2in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}}
+</style><style id="pgThemeCss">
+/* Project Glass themes v1 + UI polish */
+html{-webkit-tap-highlight-color:transparent}
+body,.card,main.card,section.card,a.app,button,input,select,textarea,#pgNav,#pgNavBtn,#pgNavGrid a{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
+:focus-visible{outline:3px solid #1b7cff;outline-offset:2px;border-radius:8px}
+::selection{background:#1b7cff;color:#fff}
+/* Settings in nav drawer */
+#pgSettings{margin-top:14px;padding-top:14px;border-top:1px solid rgba(11,79,158,.18)}
+#pgSettings h3{margin:0 4px 10px;font:800 18px -apple-system,system-ui,sans-serif;color:#0b4f9e}
+#pgThemeRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#pgThemeRow button{appearance:none;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.65);color:#123a63;font:700 13px -apple-system,system-ui,sans-serif;border-radius:16px;padding:11px 6px;cursor:pointer;box-shadow:inset 0 1px 0 #fff;min-height:52px}
+#pgThemeRow button:active{transform:scale(.95)}
+#pgThemeRow button[aria-pressed="true"]{outline:2px solid #1b7cff;background:rgba(190,225,255,.95)}
+#pgSettings p{margin:9px 4px 0;font:500 12px -apple-system,system-ui,sans-serif;opacity:.75;color:#123a63}
+/* ---- Dark ---- */
+html[data-pg-theme="dark"]{background:#0b1220}
+html[data-pg-theme="dark"] body{background:linear-gradient(165deg,#0b1220,#12233f 55%,#0d1830)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] body::before{background:radial-gradient(circle at 35% 35%,#1d3a66,#0e2142 70%)!important}
+html[data-pg-theme="dark"] body::after{background:radial-gradient(circle at 40% 40%,#274a7d,#122a4d 75%)!important}
+html[data-pg-theme="dark"] h1,html[data-pg-theme="dark"] h2,html[data-pg-theme="dark"] h3,html[data-pg-theme="dark"] h4{color:#dbeafe!important;background:none!important;-webkit-text-fill-color:#dbeafe}
+html[data-pg-theme="dark"] p,html[data-pg-theme="dark"] li,html[data-pg-theme="dark"] label,html[data-pg-theme="dark"] td,html[data-pg-theme="dark"] th,html[data-pg-theme="dark"] .sub,html[data-pg-theme="dark"] .small,html[data-pg-theme="dark"] small,html[data-pg-theme="dark"] .muted,html[data-pg-theme="dark"] .meta{color:#b9cee8!important}
+html[data-pg-theme="dark"] b,html[data-pg-theme="dark"] strong{color:#eef6ff}
+html[data-pg-theme="dark"] a{color:#7cc0ff}
+html[data-pg-theme="dark"] .card,html[data-pg-theme="dark"] main.card,html[data-pg-theme="dark"] section.card,html[data-pg-theme="dark"] .box,html[data-pg-theme="dark"] .modal>*,html[data-pg-theme="dark"] .banner,html[data-pg-theme="dark"] .stat,html[data-pg-theme="dark"] .player,html[data-pg-theme="dark"] .msg,html[data-pg-theme="dark"] .hero,html[data-pg-theme="dark"] .panel{background:linear-gradient(155deg,rgba(30,48,80,.82),rgba(16,28,50,.78))!important;border-color:rgba(160,200,255,.22)!important;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] a.app{background:linear-gradient(170deg,rgba(34,54,90,.9),rgba(18,32,58,.85))!important;border-color:rgba(160,200,255,.25)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] a.app small,html[data-pg-theme="dark"] a.app span{color:#b9cee8!important}
+html[data-pg-theme="dark"] button.ghost,html[data-pg-theme="dark"] button.secondary,html[data-pg-theme="dark"] .pill,html[data-pg-theme="dark"] .seg button{background:rgba(30,48,80,.85)!important;color:#dbeafe!important;border-color:rgba(160,200,255,.3)!important}
+html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-theme="dark"] textarea{background:rgba(10,20,38,.9)!important;color:#eef6ff!important;border-color:rgba(160,200,255,.35)!important}
+html[data-pg-theme="dark"] input::placeholder,html[data-pg-theme="dark"] textarea::placeholder{color:#7d97b8}
+html[data-pg-theme="dark"] table{color:#dbeafe}
+html[data-pg-theme="dark"] tr{border-color:rgba(160,200,255,.15)!important}
+html[data-pg-theme="dark"] nav.bottom,html[data-pg-theme="dark"] .bottomnav,html[data-pg-theme="dark"] .tabbar{background:rgba(13,24,45,.92)!important;border-color:rgba(160,200,255,.2)!important;color:#dbeafe!important}
+html[data-pg-theme="dark"] #pgNavBtn{background:rgba(20,36,64,.78)!important;color:#bfe0ff!important;border-color:rgba(160,200,255,.35)!important;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+html[data-pg-theme="dark"] #pgNavBack{background:rgba(2,6,16,.55)}
+html[data-pg-theme="dark"] #pgNav{background:linear-gradient(160deg,rgba(24,40,70,.94),rgba(12,24,46,.94))!important;border-color:rgba(160,200,255,.3)!important;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+html[data-pg-theme="dark"] #pgNav h2,html[data-pg-theme="dark"] #pgSettings h3{color:#bfe0ff!important}
+html[data-pg-theme="dark"] #pgNavGrid a{background:rgba(30,48,80,.85)!important;border-color:rgba(160,200,255,.25)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] #pgNavGrid a.pg-cur{background:rgba(27,80,160,.9)!important}
+html[data-pg-theme="dark"] #pgSettings{border-top-color:rgba(160,200,255,.25)}
+html[data-pg-theme="dark"] #pgThemeRow button{background:rgba(30,48,80,.85);color:#dbeafe;border-color:rgba(160,200,255,.3);box-shadow:none}
+html[data-pg-theme="dark"] #pgThemeRow button[aria-pressed="true"]{background:rgba(27,80,160,.95)}
+html[data-pg-theme="dark"] #pgSettings p{color:#b9cee8}
+/* ---- Minimalist Dark: inverted dot-matrix text aesthetic ---- */
+html[data-pg-theme="minimal"]{background:#000}
+html[data-pg-theme="minimal"] body{background:#000!important;background-image:radial-gradient(circle,#262626 1px,transparent 1.3px)!important;background-size:15px 15px!important;color:#fff!important;font-family:ui-monospace,"SF Mono",Menlo,"Courier New",monospace!important;letter-spacing:.02em}
+html[data-pg-theme="minimal"] body::before,html[data-pg-theme="minimal"] body::after{display:none!important}
+html[data-pg-theme="minimal"] *{font-family:ui-monospace,"SF Mono",Menlo,"Courier New",monospace!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+html[data-pg-theme="minimal"] h1,html[data-pg-theme="minimal"] h2,html[data-pg-theme="minimal"] h3,html[data-pg-theme="minimal"] h4{color:#fff!important;background:none!important;-webkit-text-fill-color:#fff;text-transform:uppercase;letter-spacing:.14em;font-weight:700}
+html[data-pg-theme="minimal"] p,html[data-pg-theme="minimal"] li,html[data-pg-theme="minimal"] label,html[data-pg-theme="minimal"] td,html[data-pg-theme="minimal"] th,html[data-pg-theme="minimal"] .sub,html[data-pg-theme="minimal"] .small,html[data-pg-theme="minimal"] small,html[data-pg-theme="minimal"] .muted,html[data-pg-theme="minimal"] .meta,html[data-pg-theme="minimal"] b,html[data-pg-theme="minimal"] strong,html[data-pg-theme="minimal"] span{color:#f2f2f2!important}
+html[data-pg-theme="minimal"] a{color:#fff;text-decoration:underline dotted}
+html[data-pg-theme="minimal"] .card,html[data-pg-theme="minimal"] main.card,html[data-pg-theme="minimal"] section.card,html[data-pg-theme="minimal"] .box,html[data-pg-theme="minimal"] .modal>*,html[data-pg-theme="minimal"] .banner,html[data-pg-theme="minimal"] .stat,html[data-pg-theme="minimal"] .player,html[data-pg-theme="minimal"] .msg,html[data-pg-theme="minimal"] .hero,html[data-pg-theme="minimal"] .panel{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;color:#fff!important;animation:none!important}
+html[data-pg-theme="minimal"] a.app{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;color:#fff!important;animation:none!important}
+html[data-pg-theme="minimal"] a.app img,html[data-pg-theme="minimal"] #pgNavGrid img{filter:grayscale(1) contrast(1.15);animation:none!important;border-radius:2px}
+html[data-pg-theme="minimal"] button{background:#000!important;color:#fff!important;border:1px solid #fff!important;border-radius:4px!important;box-shadow:none!important;text-transform:uppercase;letter-spacing:.08em}
+html[data-pg-theme="minimal"] button.primary,html[data-pg-theme="minimal"] .primary{background:#fff!important;color:#000!important}
+html[data-pg-theme="minimal"] input,html[data-pg-theme="minimal"] select,html[data-pg-theme="minimal"] textarea{background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:4px!important}
+html[data-pg-theme="minimal"] input::placeholder,html[data-pg-theme="minimal"] textarea::placeholder{color:#999}
+html[data-pg-theme="minimal"] .pill,html[data-pg-theme="minimal"] .seg button{background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:999px!important}
+html[data-pg-theme="minimal"] table{color:#fff}
+html[data-pg-theme="minimal"] tr{border-color:#444!important}
+html[data-pg-theme="minimal"] nav.bottom,html[data-pg-theme="minimal"] .bottomnav,html[data-pg-theme="minimal"] .tabbar{background:#000!important;border-top:1px dotted #fff!important;color:#fff!important}
+html[data-pg-theme="minimal"] #pgNavBtn{background:#000!important;color:#fff!important;border:1px solid #fff!important;border-radius:4px!important;box-shadow:none!important;animation:none!important;text-transform:uppercase}
+html[data-pg-theme="minimal"] #pgNavBack{background:rgba(0,0,0,.85)}
+html[data-pg-theme="minimal"] #pgNav{background:#000!important;background-image:radial-gradient(circle,#262626 1px,transparent 1.3px)!important;background-size:15px 15px!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;animation:none!important}
+html[data-pg-theme="minimal"] #pgNav h2,html[data-pg-theme="minimal"] #pgSettings h3{color:#fff!important;text-transform:uppercase;letter-spacing:.14em}
+html[data-pg-theme="minimal"] #pgNavGrid a{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;color:#fff!important;box-shadow:none!important;animation:none!important;text-decoration:none}
+html[data-pg-theme="minimal"] #pgNavGrid a.pg-cur{outline:2px solid #fff;background:#1a1a1a!important}
+html[data-pg-theme="minimal"] #pgSettings{border-top:1px dotted #fff}
+html[data-pg-theme="minimal"] #pgThemeRow button{background:#000;color:#fff;border:1px dotted #fff;border-radius:4px;box-shadow:none}
+html[data-pg-theme="minimal"] #pgThemeRow button[aria-pressed="true"]{background:#fff;color:#000;outline:none}
+html[data-pg-theme="minimal"] #pgSettings p{color:#ccc}
+html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
+@media(prefers-reduced-motion:reduce){body,.card,a.app,button{transition:none}}
+</style><style id="glassAiV2">
+#chat{max-height:56vh}
+.msg .md p{margin:0 0 8px}.msg .md p:last-child{margin-bottom:0}
+.msg .md h4{margin:10px 0 5px;font-size:16px}
+.msg .md ul{margin:4px 0 8px;padding-left:20px}
+.msg .md pre{background:rgba(10,35,70,.88);color:#e8f4ff;border-radius:13px;padding:11px;overflow-x:auto;font-size:13px;line-height:1.45}
+.msg .md code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;background:rgba(27,124,255,.14);border-radius:6px;padding:1px 5px}
+.msg .md pre code{background:none;padding:0}
+.msg.you .md code{background:rgba(255,255,255,.25)}
+.msg .meta{display:block;font-size:11px;opacity:.65;margin-top:7px}
+.msg .acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.msg .acts button{min-height:34px;padding:5px 11px;font-size:13px}
+.chatlist{display:flex;gap:8px;flex-wrap:wrap}
+.chatlist button{flex:1 1 140px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html[data-pg-theme="dark"] .msg.you{background:#155aab!important}
+html[data-pg-theme="dark"] .msg .md pre{background:#050d1a}
+html[data-pg-theme="minimal"] .msg .md pre{background:#111!important;color:#fff;border:1px dotted #fff}
+html[data-pg-theme="minimal"] .msg .md code{background:#222}
+</style></head><body>
+<main class="card">
+<h1>✨ Glass AI</h1>
+<p class="sub">Muse's own Glass AI chat, powered by free third-party AI APIs — no key needed, nothing to pay. Local tools never leave this device. Online chat sends your text to the provider you pick: that's stated plainly below, no fake “private AI” claims.</p>
+<div class="row" role="tablist">
+<button id="tab-local" class="on" onclick="setMode('local')">🔒 Local tools</button>
+<button id="tab-free" class="ghost" onclick="setMode('free')">🌐 Glass AI chat</button>
+<button id="tab-byok" class="ghost" onclick="setMode('byok')">🔑 Your key</button>
+</div>
+<p id="modeInfo"></p>
+
+<div id="panel-local">
+<label for="tool">Local tool — runs entirely on this device, <b>not</b> a language model</label>
+<select id="tool">
+<option value="summarise">Summarise (extractive — picks key sentences)</option>
+<option value="checklist">Checklist generator</option>
+<option value="calc">Calculator (e.g. 12.5 * (3+4) ^ 2)</option>
+<option value="convert">Unit converter (e.g. 5 km to miles, 72 f to c)</option>
+<option value="polite">Rewrite: polite template</option>
+<option value="concise">Rewrite: concise template</option>
+<option value="bullets">Rewrite: bullet points</option>
+<option value="words">Word count &amp; reading time</option>
+</select>
+<p><small>No data collection in this mode: nothing is sent anywhere, and it works offline. It also can't really “chat” — it's tools, labelled as tools. Local-tool messages are never sent as context to online providers.</small></p>
+</div>
+
+<div id="panel-free" class="hidden">
+<div class="warn"><b>Free online chat — read this bit.</b> Your messages <b>leave this device</b> and are seen by the third-party provider (and possibly the model company behind it). We make <b>no “no data collection” claim</b> for online chat — each provider has its own privacy policy, so don't send anything private, and replies can be wrong. No API key is built into this app and nothing is spent: these are free, rate-limited tiers that can slow down, hit limits, change models, or end at any time.<br><br>
+<b>Pollinations</b> is the verified one (tested working with no key, streaming included, on 31 Dec 2026): roughly <b>one request every 45 seconds</b> per network, with a daily cap. <b>LLM7</b> and <b>OVHcloud AI Endpoints</b> are <b>experimental fallbacks</b>: their endpoints and browser (CORS) access responded in testing, but their free quota/rate limit was already exhausted on the test network, so they may or may not answer for you. <b>Auto</b> tries Pollinations first, then LLM7, then OVH with a short timeout — meaning if the first fails, the same message may be sent to the next provider too.</div>
+<label for="provider">Provider</label>
+<select id="provider">
+<option value="auto">Auto — Pollinations first, then experimental fallbacks</option>
+<option value="pollinations">Pollinations (verified free, no key)</option>
+<option value="llm7">LLM7 (experimental fallback)</option>
+<option value="ovh">OVHcloud AI Endpoints (experimental fallback)</option>
+</select>
+<label for="freeModel">Model</label>
+<select id="freeModel"></select>
+<p><small id="providerNote"></small></p>
+<label style="display:flex;gap:8px;align-items:center"><input id="freeStream" type="checkbox" checked style="width:auto;min-height:0"> Stream replies as they arrive (falls back to a single reply if unsupported)</label>
+</div>
+
+<div id="panel-byok" class="hidden">
+<div class="warn"><b>Bring your own key.</b> Your messages and key are sent only to the endpoint below. If you tick “remember”, the key is stored in this browser's localStorage on this device — anyone with access to this browser profile could read it. Use a key with a spending limit, and tap “Forget key” when done. Some providers block browser calls (CORS); if yours does, this mode can't reach it. Costs, limits and data handling are your provider's.</div>
+<label for="byokPreset">Preset</label>
+<select id="byokPreset">
+<option value="custom">Custom endpoint…</option>
+<option value="deepseek">DeepSeek (official API — needs your own key &amp; balance)</option>
+<option value="openai">OpenAI (needs your own key)</option>
+</select>
+<p><small id="presetNote"></small></p>
+<label for="endpoint">Endpoint (OpenAI-compatible chat completions URL)</label>
+<input id="endpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions">
+<label for="model">Model name (exactly as your provider lists it)</label>
+<input id="model" type="text" placeholder="e.g. gpt-4o-mini" autocomplete="off">
+<div id="presetModelWrap" class="hidden">
+<label for="presetModel">Preset models</label>
+<select id="presetModel"></select>
+</div>
+<label for="apikey">API key</label>
+<input id="apikey" type="password" placeholder="Paste your key — never shared with Glass" autocomplete="off">
+<label style="display:flex;gap:8px;align-items:center"><input id="remember" type="checkbox" style="width:auto;min-height:0"> Remember key on this device (localStorage)</label>
+<label style="display:flex;gap:8px;align-items:center"><input id="stream" type="checkbox" checked style="width:auto;min-height:0"> Stream replies if the provider supports it</label>
+<div class="row"><button class="ghost" onclick="saveByok()">Save settings</button><button class="ghost" onclick="forgetKey()">Forget key</button></div>
+</div>
+</main>
+
+<main class="card">
+<h2>💬 Chats</h2>
+<div id="chatList" class="chatlist" role="listbox" aria-label="Saved chats"></div>
+<div class="row" style="margin-top:9px">
+<button class="ghost" onclick="newChat()">＋ New chat</button>
+<button class="ghost" onclick="renameChat()">✏️ Rename</button>
+<button class="ghost" onclick="deleteChat()">🗑️ Delete chat</button>
+</div>
+<p><small>Chats are saved in this browser on this device only. Online messages in a chat are sent as context to whichever provider you use next — start a new chat for a fresh topic.</small></p>
+</main>
+
+<main class="card">
+<label for="persona">Persona (system prompt for online chat)</label>
+<select id="persona">
+<option value="glass">✨ Glass assistant — friendly, clear, honest</option>
+<option value="coder">💻 Coder — code first, explained briefly</option>
+<option value="tutor">🎓 Tutor — step by step, checks understanding</option>
+<option value="helper">🎯 Glass helper — darts, chess &amp; 3D printing</option>
+<option value="custom">✍️ Custom — write your own below</option>
+</select>
+<div id="customWrap" class="hidden">
+<label for="customPrompt">Your system prompt</label>
+<textarea id="customPrompt" rows="3" placeholder="e.g. You are a pirate who answers in rhyme…"></textarea>
+</div>
+<div id="chat" aria-live="polite" style="margin-top:10px"></div>
+<label for="input">Message / text to process</label>
+<textarea id="input" rows="3" placeholder="Type here… (Ctrl/⌘ + Enter to send)"></textarea>
+<div class="row" style="margin-top:9px">
+<button id="sendBtn" onclick="send()">Send</button>
+<button id="stopBtn" class="ghost hidden" onclick="stopSend()">⏹ Stop</button>
+<button class="ghost" onclick="clearChat()">Clear messages</button>
+</div>
+<p><span class="pill" id="usage"></span> <span class="pill">History saved on this device only</span></p>
+<p id="status" role="status"></p>
+</main>
+
+<main class="card"><p><small><a href="../">← Project Glass hub</a> · <a href="../glass-os/">Glass OS</a><br>
+Install on its own: Safari Share → Add to Home Screen. Local tools work offline; online chat needs internet. No API key is built into this app and Glass AI itself collects nothing — but online providers see what you send them.</small></p></main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+let mode=localStorage.getItem("glassAiMode")||"local";
+let usage={};try{usage=JSON.parse(localStorage.getItem("glassAiUsage")||"{}")}catch(e){}
+let busy=false,aborter=null;
+
+/* ---- Providers: free, no key. Only Pollinations was verified end-to-end
+   (31 Dec 2026, incl. streaming + CORS). LLM7 / OVH endpoints + CORS
+   responded but free quota/rate-limit was exhausted on the test network,
+   so they are labelled experimental and given a short timeout. ---- */
+const PROVIDERS={
+  pollinations:{name:"Pollinations",url:"https://text.pollinations.ai/openai",timeout:90000,experimental:false,
+    models:["openai-fast"],
+    note:"Verified working with no key on 31 Dec 2026 (streaming too). Anonymous tier currently lists one model, openai-fast. Roughly 1 request per 45s per network plus a daily cap — Glass AI enforces the spacing so you don't burn the limit."},
+  llm7:{name:"LLM7",url:"https://api.llm7.io/v1/chat/completions",timeout:20000,experimental:true,
+    models:["default","gpt-oss:20b","gemma4:31b","mistral-Nemo-Instruct-2407"],
+    note:"Experimental: endpoint and browser access responded in testing, but the free quota was already exhausted on the test network (HTTP 429), so this is unverified end-to-end and may fail. Short timeout so Auto doesn't hang."},
+  ovh:{name:"OVHcloud AI Endpoints",url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",timeout:20000,experimental:true,
+    models:["gpt-oss-20b","Meta-Llama-3_3-70B-Instruct","Mistral-Small-3.2-24B-Instruct-2506","Qwen3.5-9B","DeepSeek-V4.1-Flash-1017"],
+    note:"Experimental: model list and browser access responded in testing, but anonymous chat was rate-limited (HTTP 429) on the test network, so this is unverified end-to-end and may fail. Its catalogue lists a DeepSeek model — that is not a verified free DeepSeek. Short timeout so Auto doesn't hang."}
+};
+const AUTO_ORDER=["pollinations","llm7","ovh"];
+const PERSONAS={
+  glass:"You are Glass AI, a friendly assistant inside Project Glass, a small suite of glassy web apps. Be clear, warm and concise. Be honest about uncertainty and about being an AI model run by a third-party provider. Use simple formatting (short paragraphs, bullet lists, code blocks) when it helps.",
+  coder:"You are Glass AI in coder mode. Lead with working code in fenced code blocks, then a brief explanation. State assumptions, prefer simple solutions, and flag anything destructive or insecure. Be honest about uncertainty.",
+  tutor:"You are Glass AI in tutor mode. Teach step by step in plain language, use small examples, and end with one quick check question. Encourage the learner, correct mistakes kindly, and never just dump the final answer without the reasoning.",
+  helper:"You are Glass AI, helper for Project Glass apps: Glass Darts (darts scoring and checkouts), Glass Chess (beginner-friendly chess: simple patterns, visual thinking, encouragement over heavy theory) and Glass Print (3D printing: PLA settings, bed adhesion, extruder clicking/skipping, safe troubleshooting one reversible step at a time). Be practical and specific, and say when something needs checking on the real board, dartboard or printer.",
+  custom:""
+};
+
+/*PURE-BEGIN*/
+/* Safe calculator: tokenizer + recursive descent, no eval. Supports + - * / % ^ ( ) and pi/e. */
+function calcExpr(src){
+  const s=String(src).toLowerCase().replace(/×/g,"*").replace(/÷/g,"/").replace(/,/g,"");
+  let i=0;
+  const peek=()=>s[i], eat=c=>{while(s[i]===" ")i++;if(s[i]===c){i++;return true}return false};
+  function expr(){let v=term();for(;;){if(eat("+"))v+=term();else if(eat("-"))v-=term();else return v}}
+  function term(){let v=factor();for(;;){if(eat("*"))v*=factor();else if(eat("/"))v/=factor();else if(eat("%"))v%=factor();else return v}}
+  function factor(){const base=unary();if(eat("^"))return Math.pow(base,factor());return base}
+  function unary(){if(eat("-"))return -unary();if(eat("+"))return unary();return atom()}
+  function atom(){
+    while(s[i]===" ")i++;
+    if(eat("(")){const v=expr();if(!eat(")"))throw new Error("missing )");return v}
+    if(s.startsWith("pi",i)){i+=2;return Math.PI}
+    if(s[i]==="e"&&!/[\d.]/.test(s[i+1]||"")){i++;return Math.E}
+    const m=/^\d*\.?\d+/.exec(s.slice(i));
+    if(!m)throw new Error("unexpected character: "+(s[i]||"end of input"));
+    i+=m[0].length;return parseFloat(m[0]);
+  }
+  const v=expr();while(s[i]===" ")i++;
+  if(i<s.length)throw new Error("unexpected: "+s.slice(i));
+  if(!isFinite(v))throw new Error("result is not a finite number");
+  return v;
+}
+const UNITS={ /* to base unit */
+  mm:["length",0.001],cm:["length",0.01],m:["length",1],km:["length",1000],
+  inch:["length",0.0254],inches:["length",0.0254],ft:["length",0.3048],feet:["length",0.3048],
+  yard:["length",0.9144],yards:["length",0.9144],mile:["length",1609.344],miles:["length",1609.344],
+  g:["mass",0.001],kg:["mass",1],lb:["mass",0.45359237],lbs:["mass",0.45359237],oz:["mass",0.028349523125],
+  ml:["volume",0.001],l:["volume",1],litre:["volume",1],litres:["volume",1],liter:["volume",1],liters:["volume",1],
+  pint:["volume",0.56826125],pints:["volume",0.56826125],gallon:["volume",4.54609],gallons:["volume",4.54609],
+  mph:["speed",0.44704],kmh:["speed",1/3.6],"km/h":["speed",1/3.6],knots:["speed",0.514444],knot:["speed",0.514444],
+  s:["time",1],sec:["time",1],min:["time",60],mins:["time",60],h:["time",3600],hr:["time",3600],hours:["time",3600],days:["time",86400]
+};
+function convertUnit(src){
+  const m=/^\s*(-?[\d.]+)\s*([a-z/]+)\s+(?:to|in)\s+([a-z/]+)\s*$/i.exec(String(src).trim());
+  if(!m)throw new Error("Try the form: 5 km to miles · 72 f to c · 10 stone to kg is not supported");
+  const v=parseFloat(m[1]),a=m[2].toLowerCase(),b=m[3].toLowerCase();
+  const temp={c:v=>v,f:v=>(v-32)*5/9,k:v=>v-273.15};
+  const fromTemp={c:v=>v,f:v=>v*9/5+32,k:v=>v+273.15};
+  if(temp[a]&&fromTemp[b])return v+" °"+a.toUpperCase()+" = "+(+fromTemp[b](temp[a](v)).toFixed(4))+" °"+b.toUpperCase();
+  if(a==="stone"||b==="stone"){const kg=a==="stone"?v*6.35029318:null;
+    if(kg!==null&&UNITS[b])return v+" stone = "+(+(kg/UNITS[b][1]).toFixed(4))+" "+b;
+    if(UNITS[a]&&b==="stone")return v+" "+a+" = "+(+((v*UNITS[a][1])/6.35029318).toFixed(4))+" stone";}
+  if(!UNITS[a]||!UNITS[b])throw new Error("Unknown unit. Known: "+Object.keys(UNITS).join(", ")+", c, f, k, stone");
+  if(UNITS[a][0]!==UNITS[b][0])throw new Error("Can't convert "+UNITS[a][0]+" to "+UNITS[b][0]+".");
+  return v+" "+a+" = "+(+((v*UNITS[a][1])/UNITS[b][1]).toFixed(6))+" "+b;
+}
+function summarise(text,maxSentences){
+  const sentences=String(text).replace(/\s+/g," ").match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[];
+  const clean=sentences.map(s=>s.trim()).filter(s=>s.split(" ").length>=4);
+  if(clean.length<=2)return clean.join(" ")||"Not enough text to summarise — paste a few sentences.";
+  const freq={};
+  clean.join(" ").toLowerCase().replace(/[^a-z0-9 ]/g,"").split(" ")
+    .forEach(w=>{if(w.length>3)freq[w]=(freq[w]||0)+1});
+  const scored=clean.map((s,idx)=>{
+    const words=s.toLowerCase().replace(/[^a-z0-9 ]/g,"").split(" ");
+    let sc=words.reduce((a,w)=>a+(freq[w]||0),0)/Math.max(1,words.length);
+    if(idx===0)sc*=1.4; /* lead sentence usually carries the point */
+    return {s,idx,sc};
+  });
+  const keep=Math.min(maxSentences||3,clean.length);
+  return scored.slice().sort((a,b)=>b.sc-a.sc).slice(0,keep)
+    .sort((a,b)=>a.idx-b.idx).map(x=>x.s).join(" ");
+}
+function localTool(tool,text){
+  const t=String(text).trim();
+  if(!t)return "Type or paste something first.";
+  switch(tool){
+    case "summarise":return summarise(t,3)+"\n\n(Extractive summary: original sentences, picked by word frequency. Nothing was sent anywhere.)";
+    case "checklist":{
+      const items=t.split(/\n|;|,/).map(x=>x.replace(/^[-•*\d.)\s]+/,"").trim()).filter(Boolean);
+      return items.length?items.map(x=>"☐ "+x[0].toUpperCase()+x.slice(1)).join("\n"):"Couldn't find items — separate them with commas or new lines.";
+    }
+    case "calc":return t+" = "+(+calcExpr(t).toFixed(10));
+    case "convert":return convertUnit(t);
+    case "polite":{
+      let body=t.replace(/^(hi|hello|hey)[,.!]?\s*/i,"");
+      body=body[0].toUpperCase()+body.slice(1);
+      if(!/[.!?]$/.test(body))body+=".";
+      return "Hi there,\n\nI hope you're well. "+body+"\n\nThanks very much for your time.\n\nBest wishes\n\n(Template rewrite — wording is yours, wrapped politely. Not AI-generated.)";
+    }
+    case "concise":{
+      let body=t.replace(/\b(just|really|very|actually|basically|in order to|due to the fact that|at this point in time)\b/gi,
+        m=>({"in order to":"to","due to the fact that":"because","at this point in time":"now"}[m.toLowerCase()]||""))
+        .replace(/\s+/g," ").replace(/\s+([,.!?])/g,"$1").trim();
+      return body[0].toUpperCase()+body.slice(1)+"\n\n(Filler-word trim template — check it still says what you meant.)";
+    }
+    case "bullets":{
+      const parts=t.split(/\n|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
+      return parts.map(x=>"• "+x).join("\n");
+    }
+    case "words":{
+      const words=t.split(/\s+/).filter(Boolean).length, chars=t.length;
+      return words+" words · "+chars+" characters · about "+Math.max(1,Math.round(words/200*10)/10)+" min to read aloud-ish (200 wpm).";
+    }
+  }
+  return "Unknown tool.";
+}
+/*PURE-END*/
+
+/* ---- Safe markdown-ish rendering: escape everything first, then format ---- */
+function renderMd(src){
+  const blocks=[];
+  let t=esc(src).replace(/```(\w*)\n?([\s\S]*?)```/g,(m,lang,code)=>{
+    blocks.push("<pre><code>"+code.replace(/\n$/,"")+"</code></pre>");
+    return "\u0001"+(blocks.length-1)+"\u0002";
+  });
+  t=t.replace(/`([^`\n]+)`/g,"<code>$1</code>")
+     .replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>")
+     .replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>")
+     .replace(/\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+  const lines=t.split("\n");let html="",inList=false;
+  for(const line of lines){
+    const ph=/^\u0001(\d+)\u0002$/.exec(line.trim());
+    if(ph){if(inList){html+="</ul>";inList=false}html+=blocks[+ph[1]];continue}
+    const h=/^(#{1,3})\s+(.*)$/.exec(line);
+    const li=/^\s*[-•]\s+(.*)$/.exec(line);
+    const num=/^\s*\d+[.)]\s+(.*)$/.exec(line);
+    if(li||num){
+      if(!inList){html+="<ul>";inList=true}
+      html+="<li>"+(li?li[1]:num[1])+"</li>";continue;
+    }
+    if(inList){html+="</ul>";inList=false}
+    if(h)html+="<h4>"+h[2]+"</h4>";
+    else if(line.trim())html+="<p>"+line+"</p>";
+  }
+  if(inList)html+="</ul>";
+  return html||"<p></p>";
+}
+const estTokens=s=>Math.max(1,Math.round(String(s).length/4));
+
+/* ---- Multi-chat storage (migrates the old single history) ---- */
+let chats=[],activeId=null;
+try{chats=JSON.parse(localStorage.getItem("glassAiChats")||"[]")}catch(e){}
+if(!Array.isArray(chats)||!chats.length){
+  let old=[];try{old=JSON.parse(localStorage.getItem("glassAiHistory")||"[]")}catch(e){}
+  chats=[{id:"c"+Date.now(),title:old.length?"Earlier chat":"New chat",messages:Array.isArray(old)?old:[]}];
+}
+activeId=localStorage.getItem("glassAiActiveChat");
+if(!chats.some(c=>c.id===activeId))activeId=chats[0].id;
+const activeChat=()=>chats.find(c=>c.id===activeId)||chats[0];
+const history=()=>activeChat().messages;
+
+function saveAll(){
+  chats=chats.slice(0,30);
+  chats.forEach(c=>c.messages=c.messages.slice(-100));
+  try{
+    localStorage.setItem("glassAiChats",JSON.stringify(chats));
+    localStorage.setItem("glassAiActiveChat",activeId);
+    localStorage.setItem("glassAiUsage",JSON.stringify(usage));
+    localStorage.setItem("glassAiMode",mode);
+  }catch(e){$("status").textContent="⚠️ Couldn't save chats — browser storage may be full. Delete an old chat."}
+  $("usage").textContent="On this device: local "+(usage.local||0)+" · free chat "+(usage.free||0)+" · your key "+(usage.byok||0)
+    +" · ~"+(usage.tokens||0).toLocaleString()+" tokens (reported or estimated)";
+}
+function renderChatList(){
+  $("chatList").innerHTML=chats.map(c=>
+    '<button type="button" role="option" aria-selected="'+(c.id===activeId)+'" class="'+(c.id===activeId?"on":"ghost")+'" data-chat="'+esc(c.id)+'">'+esc(c.title||"Untitled")+' <small>('+c.messages.length+')</small></button>'
+  ).join("");
+}
+function render(){
+  const msgs=history();
+  $("chat").innerHTML=msgs.map((m,i)=>{
+    const who=m.role==="user"?"You":(m.label||"Glass AI");
+    const meta=m.meta?'<span class="meta">'+esc(m.meta)+"</span>":"";
+    let acts='<div class="acts"><button type="button" class="ghost" data-act="copy" data-i="'+i+'">Copy</button>';
+    if(m.role==="user")acts+='<button type="button" class="ghost" data-act="edit" data-i="'+i+'">Edit &amp; resend</button>';
+    if(m.role==="assistant"&&m.online)acts+='<button type="button" class="ghost" data-act="regen" data-i="'+i+'">Regenerate</button>';
+    acts+="</div>";
+    return '<div class="msg '+(m.role==="user"?"you":"ai")+'"><span class="who">'+esc(who)+"</span>"
+      +'<div class="md">'+renderMd(m.content)+"</div>"+meta+acts+"</div>";
+  }).join("")||'<p><small>No messages yet. Local tools are the private default — or switch to Glass AI chat and just ask.</small></p>';
+  $("chat").scrollTop=$("chat").scrollHeight;
+  renderChatList();
+}
+function push(role,content,label,online,meta){
+  const c=activeChat();
+  c.messages.push({role,content,label,online:!!online,meta:meta||""});
+  if(role==="user"&&(!c.title||c.title==="New chat"))
+    c.title=content.slice(0,42)+(content.length>42?"…":"");
+  render();saveAll();
+}
+function newChat(){
+  const c={id:"c"+Date.now(),title:"New chat",messages:[]};
+  chats.unshift(c);activeId=c.id;render();saveAll();$("input").focus();
+}
+function renameChat(){
+  const c=activeChat(),t=prompt("Chat name:",c.title||"");
+  if(t&&t.trim()){c.title=t.trim().slice(0,60);render();saveAll()}
+}
+function deleteChat(){
+  const c=activeChat();
+  if(!confirm('Delete "'+(c.title||"Untitled")+'" and its messages from this device?'))return;
+  chats=chats.filter(x=>x.id!==c.id);
+  if(!chats.length)chats=[{id:"c"+Date.now(),title:"New chat",messages:[]}];
+  activeId=chats[0].id;render();saveAll();
+}
+function clearChat(){activeChat().messages=[];render();saveAll()}
+
+/* ---- Mode / provider / persona UI ---- */
+function setMode(m){
+  mode=m;
+  ["local","free","byok"].forEach(x=>{
+    $("tab-"+x).className=x===m?"on":"ghost";
+    $("panel-"+x).classList.toggle("hidden",x!==m);
+  });
+  $("modeInfo").innerHTML={
+    local:'<span class="pill">🔒 On-device only</span> <span class="pill">Works offline</span> <span class="pill">Not a language model</span>',
+    free:'<span class="pill">🌐 Free third-party APIs, no key</span> <span class="pill">Data leaves device</span> <span class="pill">Rate-limited, best-effort</span>',
+    byok:'<span class="pill">🔑 Your provider, your key</span> <span class="pill">Data leaves device</span> <span class="pill">Costs are your provider\'s</span>'
+  }[m];
+  saveAll();
+}
+function syncModels(){
+  const p=$("provider").value;
+  const models=p==="auto"?PROVIDERS.pollinations.models:PROVIDERS[p].models;
+  const saved=localStorage.getItem("glassAiFreeModel");
+  $("freeModel").innerHTML=models.map(m=>'<option value="'+esc(m)+'">'+esc(m)+"</option>").join("");
+  if(models.includes(saved))$("freeModel").value=saved;
+  $("freeModel").disabled=models.length<2;
+  $("providerNote").textContent=p==="auto"
+    ?"Auto tries Pollinations ("+$("freeModel").value+") first, then LLM7, then OVH — fallbacks use their default model and a 20s timeout. If Pollinations is inside its 45s spacing, Auto skips straight to the fallbacks."
+    :PROVIDERS[p].note;
+  localStorage.setItem("glassAiProvider",p);
+}
+function systemPrompt(){
+  const p=$("persona").value;
+  if(p==="custom")return $("customPrompt").value.trim()||PERSONAS.glass;
+  return PERSONAS[p]||PERSONAS.glass;
+}
+function chatMessages(upto){
+  /* Only online messages are sent as context — local-tool text stays local. */
+  const msgs=history().slice(0,upto==null?undefined:upto).filter(m=>m.online&&!m.error);
+  return [{role:"system",content:systemPrompt()}]
+    .concat(msgs.slice(-16).map(m=>({role:m.role,content:m.content})));
+}
+
+/* ---- One OpenAI-compatible call: streaming SSE with non-stream fallback ---- */
+async function callChat(opts){
+  const ctrl=new AbortController();aborter=ctrl;
+  const timer=setTimeout(()=>ctrl.abort(new Error("timeout")),opts.timeout||60000);
+  const onOuterAbort=()=>ctrl.abort(new Error("stopped"));
+  if(opts.signal)opts.signal.addEventListener("abort",onOuterAbort);
+  try{
+    const headers={"Content-Type":"application/json"};
+    if(opts.apiKey)headers["Authorization"]="Bearer "+opts.apiKey;
+    const r=await fetch(opts.url,{method:"POST",headers,signal:ctrl.signal,
+      body:JSON.stringify({model:opts.model,messages:opts.messages,stream:!!opts.stream})});
+    const ctype=r.headers.get("content-type")||"";
+    if(!r.ok){
+      const t=await r.text().catch(()=>"");
+      let msg=t.slice(0,240);
+      try{const j=JSON.parse(t);msg=(j.error&&(j.error.message||j.error))||j.message||msg}catch(e){}
+      const retry=r.headers.get("retry-after");
+      throw new Error("HTTP "+r.status+(retry?" (retry after ~"+retry+"s)":"")+": "+msg);
+    }
+    if(opts.stream&&r.body&&ctype.includes("text/event-stream")){
+      const reader=r.body.getReader(),dec=new TextDecoder();
+      let buf="",full="",usageInfo=null;
+      for(;;){
+        const chunk=await reader.read();if(chunk.done)break;
+        buf+=dec.decode(chunk.value,{stream:true});
+        const lines=buf.split("\n");buf=lines.pop();
+        for(const line of lines){
+          const s=line.trim();
+          if(!s.startsWith("data:"))continue;
+          const payload=s.slice(5).trim();
+          if(payload==="[DONE]")continue;
+          try{
+            const j=JSON.parse(payload);
+            if(j.usage)usageInfo=j.usage;
+            const d=j.choices&&j.choices[0]&&j.choices[0].delta;
+            const piece=d&&(d.content||d.reasoning_content);
+            if(piece){full+=piece;if(opts.onChunk)opts.onChunk(full)}
+          }catch(e){}
+        }
+      }
+      if(!full)throw new Error("streamed no text");
+      return {content:full,usage:usageInfo};
+    }
+    const text=await r.text();
+    let data;try{data=JSON.parse(text)}catch(e){return {content:text,usage:null}}
+    const c=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
+    if(!c)throw new Error("replied without a message: "+text.slice(0,200));
+    return {content:c,usage:data.usage||null};
+  }catch(e){
+    if(e.name==="AbortError"||/timeout|stopped/.test(e.message||""))
+      throw new Error(ctrl.signal.reason&&ctrl.signal.reason.message==="stopped"?"stopped":"timed out after "+Math.round((opts.timeout||60000)/1000)+"s");
+    if(e instanceof TypeError)throw new Error("network/CORS failure ("+e.message+")");
+    throw e;
+  }finally{
+    clearTimeout(timer);
+    if(opts.signal)opts.signal.removeEventListener("abort",onOuterAbort);
+    if(aborter===ctrl)aborter=null;
+  }
+}
+function tokenMeta(result,messages){
+  if(result.usage&&(result.usage.total_tokens||result.usage.completion_tokens)){
+    const u=result.usage;
+    return {text:(u.prompt_tokens||"?")+" in · "+(u.completion_tokens||"?")+" out · "+(u.total_tokens||"?")+" tokens (provider-reported)",
+            total:u.total_tokens||((u.prompt_tokens||0)+(u.completion_tokens||0))};
+  }
+  const est=estTokens(messages.map(m=>m.content).join(" "))+estTokens(result.content);
+  return {text:"~"+est+" tokens (estimated, provider didn't report usage)",total:est};
+}
+
+async function sendFree(onChunk,status){
+  const chosen=$("provider").value;
+  const order=chosen==="auto"?AUTO_ORDER:[chosen];
+  const messages=chatMessages();
+  const errors=[];
+  for(const key of order){
+    const p=PROVIDERS[key];
+    const model=key===chosen||chosen==="auto"&&key==="pollinations"?$("freeModel").value:p.models[0];
+    if(key==="pollinations"){
+      const last=+localStorage.getItem("glassAiFreeLast")||0,wait=45000-(Date.now()-last);
+      if(wait>0){
+        const msg="Pollinations asks for ~45s between requests — "+Math.ceil(wait/1000)+"s to go";
+        if(chosen!=="auto")throw new Error(msg+". Use Local tools meanwhile, or switch to Auto to try a fallback.");
+        errors.push("Pollinations skipped ("+msg+")");continue;
+      }
+      localStorage.setItem("glassAiFreeLast",String(Date.now()));
+    }
+    status("Asking "+p.name+" ("+model+")"+(p.experimental?" — experimental, may fail":"")+"…");
+    try{
+      const result=await callChat({url:p.url,model,messages,stream:$("freeStream").checked,
+        timeout:p.timeout,onChunk});
+      return {result,label:"Glass AI · "+p.name+(p.experimental?" (experimental)":"")+" · "+model,messages};
+    }catch(e){
+      if(e.message==="stopped")throw e;
+      errors.push(p.name+": "+e.message);
+      if(chosen!=="auto")throw new Error(p.name+" failed — "+e.message+". Try Auto for fallbacks, Local tools, or your own key.");
+      status(p.name+" failed ("+e.message+"). Trying next provider…");
+      if(onChunk)onChunk("");
+    }
+  }
+  throw new Error("All free providers failed. "+errors.join(" · ")+". Free tiers are best-effort — wait a bit, use Local tools, or add your own key.");
+}
+async function sendByok(onChunk){
+  const endpoint=$("endpoint").value.trim(),model=$("model").value.trim(),key=$("apikey").value.trim();
+  if(!endpoint||!model||!key)throw new Error("Fill in endpoint, model and API key first (in the Your key panel).");
+  let url;try{url=new URL(endpoint)}catch(e){throw new Error("That endpoint isn't a valid URL.")}
+  if(url.protocol!=="https:")throw new Error("Endpoint must be https:// so your key isn't sent in plain text.");
+  const messages=chatMessages();
+  const result=await callChat({url:endpoint,model,messages,apiKey:key,
+    stream:$("stream").checked,timeout:120000,onChunk});
+  return {result,label:"Your key · "+model,messages};
+}
+
+async function runOnline(){
+  /* Assumes the user message is already in history. Streams into a live bubble. */
+  let liveIdx=-1;
+  const onChunk=partial=>{
+    const msgs=history();
+    if(!partial){if(liveIdx>=0){msgs.splice(liveIdx,1);liveIdx=-1;render()}return}
+    if(liveIdx<0){msgs.push({role:"assistant",content:partial,label:"Glass AI · streaming…",online:true});liveIdx=msgs.length-1}
+    else msgs[liveIdx].content=partial;
+    render();
+  };
+  const status=t=>{$("status").textContent=t};
+  try{
+    const out=mode==="free"?await sendFree(onChunk,status):await sendByok(onChunk);
+    const meta=tokenMeta(out.result,out.messages);
+    usage.tokens=(usage.tokens||0)+meta.total;
+    const msgs=history();
+    if(liveIdx>=0){msgs[liveIdx].content=out.result.content;msgs[liveIdx].label=out.label;msgs[liveIdx].meta=meta.text}
+    else msgs.push({role:"assistant",content:out.result.content,label:out.label,online:true,meta:meta.text});
+    render();saveAll();status("");
+  }catch(e){
+    const msgs=history();
+    if(liveIdx>=0)msgs.splice(liveIdx,1);
+    if(e.message==="stopped"){render();saveAll();status("Stopped.")}
+    else{msgs.push({role:"assistant",content:"⚠️ "+e.message,label:"Glass AI",online:false,error:true});render();saveAll();status("")}
+  }
+}
+async function send(){
+  const text=$("input").value.trim();
+  if(!text||busy)return;
+  busy=true;$("sendBtn").disabled=true;$("stopBtn").classList.remove("hidden");$("status").textContent="";
+  $("input").value="";
+  usage[mode]=(usage[mode]||0)+1;
+  push("user",text,"You",mode!=="local");
+  try{
+    if(mode==="local"){
+      push("assistant",localTool($("tool").value,text),"Local tool · on-device",false);
+    }else{
+      await runOnline();
+    }
+  }catch(e){
+    push("assistant","⚠️ "+e.message,"Glass AI",false);
+  }
+  busy=false;$("sendBtn").disabled=false;$("stopBtn").classList.add("hidden");
+}
+function stopSend(){if(aborter)aborter.abort(new Error("stopped"))}
+
+/* Message actions + chat list (event delegation) */
+$("chat").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-act]");if(!b||busy)return;
+  const i=+b.dataset.i,m=history()[i];if(!m)return;
+  if(b.dataset.act==="copy"){
+    try{await navigator.clipboard.writeText(m.content);$("status").textContent="Copied."}
+    catch(err){$("status").textContent="Copy failed — long-press the text to copy manually."}
+  }else if(b.dataset.act==="edit"){
+    activeChat().messages=history().slice(0,i);
+    $("input").value=m.content;render();saveAll();$("input").focus();
+    $("status").textContent="Editing — tweak it and press Send. Later messages were removed from this chat.";
+  }else if(b.dataset.act==="regen"){
+    /* Drop this reply (and anything after it), re-ask with the same context. */
+    activeChat().messages=history().slice(0,i);
+    if(mode==="local")setMode("free");
+    render();saveAll();
+    busy=true;$("sendBtn").disabled=true;$("stopBtn").classList.remove("hidden");
+    usage[mode]=(usage[mode]||0)+1;saveAll();
+    await runOnline();
+    busy=false;$("sendBtn").disabled=false;$("stopBtn").classList.add("hidden");
+  }
+});
+$("chatList").addEventListener("click",e=>{
+  const b=e.target.closest("button[data-chat]");if(!b||busy)return;
+  activeId=b.dataset.chat;render();saveAll();
+});
+
+/* ---- BYOK presets (incl. DeepSeek: own key/balance, no embedded key) ---- */
+const PRESETS={
+  custom:{note:"Any OpenAI-compatible chat completions endpoint that allows browser (CORS) calls."},
+  deepseek:{endpoint:"https://api.deepseek.com/chat/completions",
+    models:["deepseek-chat","deepseek-reasoner"],
+    note:"DeepSeek's official API has no free no-key tier — you need your own DeepSeek API key and account balance, and usage is billed by DeepSeek. Your messages and key go directly to DeepSeek, a China-based provider, under its privacy policy. Browser calls are allowed by its CORS policy (checked 31 Dec 2026). No key is embedded in Glass AI. deepseek-reasoner thinks longer and costs more per reply than deepseek-chat."},
+  openai:{endpoint:"https://api.openai.com/v1/chat/completions",
+    models:["gpt-4o-mini","gpt-4o"],
+    note:"OpenAI's official API — needs your own key and billing. Your messages and key go directly to OpenAI under its privacy policy."}
+};
+function syncPreset(apply){
+  const key=$("byokPreset").value,p=PRESETS[key]||PRESETS.custom;
+  $("presetNote").textContent=p.note;
+  localStorage.setItem("glassAiPreset",key);
+  const wrap=$("presetModelWrap");
+  if(p.models){
+    wrap.classList.remove("hidden");
+    $("presetModel").innerHTML=p.models.map(m=>'<option value="'+esc(m)+'">'+esc(m)+"</option>").join("");
+    if(p.models.includes($("model").value.trim()))$("presetModel").value=$("model").value.trim();
+    if(apply){$("endpoint").value=p.endpoint;$("model").value=$("presetModel").value}
+  }else wrap.classList.add("hidden");
+}
+function saveByok(){
+  localStorage.setItem("glassAiEndpoint",$("endpoint").value.trim());
+  localStorage.setItem("glassAiModel",$("model").value.trim());
+  if($("remember").checked&&$("apikey").value.trim()){
+    localStorage.setItem("glassAiKey",$("apikey").value.trim());
+    $("status").textContent="Settings saved. Key is in this browser's localStorage on this device.";
+  }else{
+    localStorage.removeItem("glassAiKey");
+    $("status").textContent="Settings saved without the key (it stays only in the box until you leave).";
+  }
+}
+function forgetKey(){
+  localStorage.removeItem("glassAiKey");$("apikey").value="";$("remember").checked=false;
+  $("status").textContent="Key forgotten from this device.";
+}
+
+/* ---- Init ---- */
+$("endpoint").value=localStorage.getItem("glassAiEndpoint")||"https://api.openai.com/v1/chat/completions";
+$("model").value=localStorage.getItem("glassAiModel")||"";
+const savedKey=localStorage.getItem("glassAiKey");
+if(savedKey){$("apikey").value=savedKey;$("remember").checked=true}
+$("byokPreset").value=localStorage.getItem("glassAiPreset")||"custom";
+if(!PRESETS[$("byokPreset").value])$("byokPreset").value="custom";
+syncPreset(false);
+$("byokPreset").addEventListener("change",()=>syncPreset(true));
+$("presetModel").addEventListener("change",()=>{$("model").value=$("presetModel").value});
+$("provider").value=localStorage.getItem("glassAiProvider")||"auto";
+if(!["auto","pollinations","llm7","ovh"].includes($("provider").value))$("provider").value="auto";
+syncModels();
+$("provider").addEventListener("change",syncModels);
+$("freeModel").addEventListener("change",()=>{
+  localStorage.setItem("glassAiFreeModel",$("freeModel").value);syncModels();
+});
+$("freeStream").checked=localStorage.getItem("glassAiFreeStream")!=="0";
+$("freeStream").addEventListener("change",()=>localStorage.setItem("glassAiFreeStream",$("freeStream").checked?"1":"0"));
+$("persona").value=localStorage.getItem("glassAiPersona")||"glass";
+if(!PERSONAS.hasOwnProperty($("persona").value))$("persona").value="glass";
+$("customPrompt").value=localStorage.getItem("glassAiCustomPrompt")||"";
+const syncPersona=()=>{
+  $("customWrap").classList.toggle("hidden",$("persona").value!=="custom");
+  localStorage.setItem("glassAiPersona",$("persona").value);
+};
+$("persona").addEventListener("change",syncPersona);syncPersona();
+$("customPrompt").addEventListener("input",()=>localStorage.setItem("glassAiCustomPrompt",$("customPrompt").value));
+$("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))send()});
+setMode(["local","free","byok"].includes(mode)?mode:"local");
+render();saveAll();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+
+</script><!-- Project Glass nav v1 -->
+<style>
+#pgNavBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:9998;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#0b4f9e;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.28),inset 0 1px 0 #fff;cursor:pointer;animation:pgBob 3.2s ease-in-out infinite}
+#pgNavBtn:active{transform:scale(.93)}
+@keyframes pgBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+#pgNavWrap{position:fixed;inset:0;z-index:9999;display:none}
+#pgNavWrap.open{display:block}
+#pgNavBack{position:absolute;inset:0;background:rgba(70,130,200,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:pgFade .25s ease}
+#pgNav{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);right:12px;left:12px;max-width:460px;margin-left:auto;max-height:calc(100dvh - 90px);overflow:auto;background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(210,235,255,.78));backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);border:1px solid rgba(255,255,255,.95);border-radius:28px;padding:16px;box-shadow:0 24px 60px rgba(40,100,190,.35),inset 0 1px 0 #fff;animation:pgSpring .45s cubic-bezier(.2,1.4,.3,1)}
+@keyframes pgSpring{from{opacity:0;transform:translateY(-18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pgFade{from{opacity:0}}
+#pgNav h2{margin:2px 4px 12px;color:#0b4f9e;font:800 22px -apple-system,system-ui,sans-serif}
+#pgNavGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pgNavGrid a{display:flex;align-items:center;gap:9px;text-decoration:none;color:#123a63;font:700 15px -apple-system,system-ui,sans-serif;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:11px;box-shadow:inset 0 1px 0 #fff;animation:pgPop .4s cubic-bezier(.2,1.5,.3,1) both}
+#pgNavGrid a:active{transform:scale(.95)}
+#pgNavGrid a.pg-cur{outline:2px solid #1b7cff;background:rgba(190,225,255,.9)}
+#pgNavGrid img{width:36px;height:36px;border-radius:10px;flex:none}
+@keyframes pgPop{from{opacity:0;transform:scale(.85) translateY(8px)}}
+@media(prefers-reduced-motion:reduce){#pgNavBtn,#pgNav,#pgNavGrid a{animation:none}}
+</style>
+<button id="pgNavBtn" aria-label="Open Project Glass navigation" aria-haspopup="true">☰ Apps</button>
+<div id="pgNavWrap" role="dialog" aria-label="Project Glass apps"><div id="pgNavBack"></div><nav id="pgNav"><h2>🫧 Project Glass</h2><div id="pgNavGrid"><a href="../"><img src="../../icon-192.png" alt="" onerror="this.remove()"><span>🏠 Project Glass</span></a><a href="../glass-weather/"><img src="../../../icons/image.png" alt="" onerror="this.remove()"><span>🌦️ Glass Weather</span></a><a href="../glass-darts/"><img src="../../glass-darts/icon-192.png" alt="" onerror="this.remove()"><span>🎯 Glass Darts</span></a><a href="../glass-chess/"><img src="../../glass-chess/icon-192.png" alt="" onerror="this.remove()"><span>♟️ Glass Chess</span></a><a href="../glass-print/"><img src="../../glass-print/icon-192.png" alt="" onerror="this.remove()"><span>🖨️ Glass Print</span></a><a href="../glass-ai/" aria-current="page" class="pg-cur"><img src="../../glass-ai/icon-192.png" alt="" onerror="this.remove()"><span>✨ Glass AI</span></a><a href="../glass-sky/"><img src="../../glass-sky/icon-192.png" alt="" onerror="this.remove()"><span>🌙 Glass Sky</span></a><a href="../glass-coast/"><img src="../../glass-coast/icon-192.png" alt="" onerror="this.remove()"><span>🌊 Glass Coast</span></a><a href="../glass-notes/"><img src="../../glass-notes/icon-192.png" alt="" onerror="this.remove()"><span>📝 Glass Notes</span></a><a href="../glass-music/"><img src="../../glass-music/icon-192.png" alt="" onerror="this.remove()"><span>🎵 Glass Music</span></a><a href="../glass-os/"><img src="../../glass-os/icon-192.png" alt="" onerror="this.remove()"><span>🖥️ Glass OS</span></a></div></nav></div>
+<script>(()=>{const w=document.getElementById('pgNavWrap'),b=document.getElementById('pgNavBtn');const t=o=>{w.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};b.onclick=()=>t(!w.classList.contains('open'));document.getElementById('pgNavBack').onclick=()=>t(false);addEventListener('keydown',e=>{if(e.key==='Escape')t(false)});document.querySelectorAll('#pgNavGrid a').forEach((a,i)=>a.style.animationDelay=(i*35)+'ms')})();</script>
+<script id="pgThemeJs">(function(){
+var KEY='pg-theme',META={light:'#bcdfff',dark:'#0b1220',minimal:'#000000'};
+function cur(){try{var t=localStorage.getItem(KEY);return (t==='dark'||t==='minimal')?t:'light'}catch(e){return document.documentElement.dataset.pgTheme||'light'}}
+function apply(t,save){document.documentElement.dataset.pgTheme=t;document.documentElement.style.colorScheme=(t==='light'?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=META[t];if(save){try{localStorage.setItem(KEY,t)}catch(e){}}document.querySelectorAll('#pgThemeRow button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===t))});}
+var nav=document.getElementById('pgNav');
+if(nav&&!document.getElementById('pgSettings')){
+ var s=document.createElement('section');s.id='pgSettings';s.setAttribute('aria-label','Settings');
+ s.innerHTML='<h3>\u2699\uFE0F Settings</h3><div id="pgThemeRow" role="group" aria-label="Theme">'
+ +'<button type="button" data-theme="light" aria-pressed="false">\u2600\uFE0F<br>Light</button>'
+ +'<button type="button" data-theme="dark" aria-pressed="false">\uD83C\uDF19<br>Dark</button>'
+ +'<button type="button" data-theme="minimal" aria-pressed="false">\u26AB<br>Minimalist Dark</button></div>'
+ +'<p>Theme applies to every Project Glass app and is remembered on this device.</p>';
+ nav.appendChild(s);
+ s.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.theme,true)})});
+}
+apply(cur(),false);
+addEventListener('storage',function(e){if(e.key===KEY)apply(cur(),false)});
+})();</script>
+<!-- Project Glass layout+install v1 -->
+<style>
+html{min-height:100%;background:linear-gradient(180deg,#bcdfff,#f7fbff)}
+html[data-pg-theme="dark"]{background:#0b1220}
+html[data-pg-theme="minimal"]{background:#000}
+body{position:relative;padding-top:calc(70px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(34px + env(safe-area-inset-bottom,0px))!important;min-height:100dvh}
+#pgNavBtn{position:absolute!important;top:calc(14px + env(safe-area-inset-top,0px))!important;right:calc(14px + env(safe-area-inset-right,0px))!important;animation:none!important}
+#pgInstallBtn{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));left:calc(14px + env(safe-area-inset-left,0px));z-index:9998;border:1px solid rgba(255,255,255,.9);background:#1b7cff;color:#fff;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.35),inset 0 1px 0 rgba(255,255,255,.6);cursor:pointer;min-height:44px}
+#pgInstallBtn:active{transform:scale(.93)}
+#pgInstallWrap{position:fixed;inset:0;z-index:10000;display:none}
+#pgInstallWrap.open{display:block}
+#pgInstallBack{position:absolute;inset:0;background:rgba(40,90,160,.35);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#pgInstallSheet{position:absolute;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:460px;margin:auto;background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(215,238,255,.92));border:1px solid #fff;border-radius:28px;padding:20px;box-shadow:0 24px 60px rgba(40,100,190,.4);color:#123a63;font-family:-apple-system,system-ui,sans-serif;animation:pgSpring .4s cubic-bezier(.2,1.4,.3,1)}
+#pgInstallSheet h2{margin:0 0 10px;font-size:22px}
+#pgInstallSheet ol{margin:8px 0;padding-left:22px;line-height:1.55}
+#pgInstallSheet button{width:100%;min-height:48px;border:0;border-radius:16px;background:#1b7cff;color:#fff;font:700 16px -apple-system,system-ui,sans-serif;cursor:pointer;margin-top:10px}
+html[data-pg-theme="dark"] #pgInstallBtn{background:#2f8cff}
+html[data-pg-theme="dark"] #pgInstallSheet{background:linear-gradient(160deg,#16263f,#0f1d33);color:#e8f2ff;border-color:rgba(255,255,255,.25)}
+html[data-pg-theme="minimal"] #pgInstallBtn{background:#000;color:#fff;border:1px dotted #fff;border-radius:0;font-family:ui-monospace,Menlo,monospace;text-transform:uppercase}
+html[data-pg-theme="minimal"] #pgInstallSheet{background:#000;color:#fff;border:1px dotted #fff;border-radius:0;font-family:ui-monospace,Menlo,monospace}
+html[data-pg-theme="minimal"] #pgInstallSheet button{background:#fff;color:#000;border-radius:0}
+@media(prefers-reduced-motion:reduce){#pgInstallSheet{animation:none}}
+</style>
+<button id="pgInstallBtn" type="button" aria-haspopup="dialog">⬇ Install</button>
+<div id="pgInstallWrap" role="dialog" aria-modal="true" aria-label="Install this app"><div id="pgInstallBack"></div><section id="pgInstallSheet"><h2>📲 Install this app</h2><div id="pgInstallSteps"></div><button id="pgInstallClose" type="button">Done</button></section></div>
+<script>(function(){
+var btn=document.getElementById('pgInstallBtn'),wrap=document.getElementById('pgInstallWrap'),steps=document.getElementById('pgInstallSteps'),deferred=null;
+function installed(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+function refresh(){btn.style.display=installed()?'none':''}
+addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;refresh()});
+addEventListener('appinstalled',function(){deferred=null;wrap.classList.remove('open');refresh()});
+function sheet(){
+ var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+ steps.innerHTML=ios?'<ol><li>Tap <b>Share</b> in Safari (square with arrow up).</li><li>Scroll and tap <b>Add to Home Screen</b>.</li><li>Tap <b>Add</b> — the icon carries to your Home Screen.</li></ol><p>Repeat for each Project Glass app you want; each installs separately with its own icon.</p>'
+ :'<ol><li>Open your browser menu.</li><li>Tap <b>Install app</b> or <b>Add to Home Screen</b>.</li><li>Confirm <b>Install / Add</b>.</li></ol><p>Each Project Glass app installs separately with its own icon.</p>';
+ wrap.classList.add('open');
+}
+btn.addEventListener('click',function(){
+ if(deferred){var p=deferred;deferred=null;p.prompt();if(p.userChoice)p.userChoice.then(function(){refresh()});}
+ else sheet();
+});
+document.getElementById('pgInstallClose').onclick=function(){wrap.classList.remove('open')};
+document.getElementById('pgInstallBack').onclick=function(){wrap.classList.remove('open')};
+addEventListener('keydown',function(e){if(e.key==='Escape')wrap.classList.remove('open')});
+refresh();
+})();</script>
+
+<script>
+/* Project Glass V2 tab shell: every v1 feature kept, one compact section at a time */
+(function(){
+function ready(fn){document.readyState!=='loading'?fn():document.addEventListener('DOMContentLoaded',fn)}
+ready(function(){
+ try{
+  var isHub=!location.pathname.match(/glass-[a-z]+\/?$/);
+  var badge=document.createElement('a');badge.className='v2-badge';badge.textContent='✨ V2 · compare V1';
+  badge.href=isHub?'../':'../../'+location.pathname.split('/').filter(Boolean).pop()+'/';
+  document.body.appendChild(badge);
+  var all=[].slice.call(document.querySelectorAll('main.card,section.card,div.card'));
+  var secs=all.filter(function(el){return !all.some(function(o){return o!==el&&o.contains(el)})});
+  if(secs.length<2)return;
+  function label(el,i){var h=el.querySelector('h1,h2,h3');var t=h?h.textContent.trim().replace(/\s+/g,' '):'Section '+(i+1);
+    t=t.replace(/^(🫧|📲|✨|🎯|♞|🖨️|🌙|🌊|📝|🎵|🔍|🧩|🎨|⭐|⚠️|📈|🏖️|🚶|🕐|📅|⚖️|🥾|☀️|🌕|🪐|🔭|⏱️|💾|💬|🧾|🏷️|🕘|🎵)\s*/,'');
+    if(/Project Glass/i.test(t))t='Apps'; if(/Install/i.test(t))t='Install';
+    return t.slice(0,18)}
+  function icon(t){var m=[[/home|project|apps/i,'🏠'],[/weather|sky|sun|moon/i,'🌤️'],[/chat|ai/i,'✨'],[/stat|chart|graph|analysis/i,'📊'],[/practice|puzzle|trainer/i,'🧩'],[/history|log|recent/i,'🕘'],[/install/i,'⬇️'],[/setting|theme/i,'⚙️'],[/note|task/i,'📝'],[/music|playlist|play/i,'🎵'],[/print|filament|spool|queue/i,'🖨️'],[/chess|game|move|pgn/i,'♞'],[/dart|match|checkout/i,'🎯'],[/coast|beach|walk|tide/i,'🌊'],[/data|backup|export/i,'💾'],[/spotlight|search/i,'🔍'],[/widget/i,'🧩'],[/wallpaper/i,'🎨'],[/favourite|favorite/i,'⭐'],[/hour|day|forecast/i,'📅'],[/planet|observation|iss/i,'🔭'],[/sleep|lyrics/i,'🌙'],[/focus|timer/i,'⏱️'],[/small print|about/i,'ℹ️']];
+    for(var i=0;i<m.length;i++)if(m[i][0].test(t))return m[i][1];return '•'}
+  var bar=document.createElement('nav');bar.className='v2-tabs';bar.setAttribute('aria-label','V2 sections');
+  var btns=[];
+  function show(i){secs.forEach(function(el,j){el.classList.toggle('v2-hidden',j!==i)});
+    btns.forEach(function(b,j){b.classList.toggle('on',j===i);if(j===i)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
+    window.scrollTo({top:0,behavior:'instant'});setTimeout(function(){window.dispatchEvent(new Event('resize'))},60);
+    try{localStorage.setItem('pg-v2-tab:'+location.pathname,i)}catch(e){}}
+  secs.forEach(function(el,i){var t=i===0?'Home':label(el,i);var b=document.createElement('button');
+    b.innerHTML='<span>'+icon(t)+'</span>'+t.replace(/</g,'&lt;');b.title=label(el,i);
+    b.onclick=function(){show(i)};bar.appendChild(b);btns.push(b)});
+  document.body.appendChild(bar);
+  var saved=0;try{saved=+localStorage.getItem('pg-v2-tab:'+location.pathname)||0}catch(e){}
+  show(Math.min(saved,secs.length-1));
+ }catch(e){console.warn('V2 shell',e)}
+});
+})();
+</script>
+</body></html>
