@@ -6,7 +6,7 @@
  "display": "standalone",
  "background_color": "#dff1ff",
  "theme_color": "#a8d4ff",
- "description": "Glass OS - a separate installable Glass app by Fifty Pence Foundry.",
+ "description": "Glass OS - Project Glass launcher, a separate installable Glass app by Fifty Pence Foundry.",
  "icons": [
   {
    "src": "icon.svg",

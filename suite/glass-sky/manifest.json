@@ -6,7 +6,7 @@
  "display": "standalone",
  "background_color": "#dff1ff",
  "theme_color": "#a8d4ff",
- "description": "Glass Sky - a separate installable Glass app by Fifty Pence Foundry.",
+ "description": "Glass Sky - part of Project Glass, a separate installable Glass app by Fifty Pence Foundry.",
  "icons": [
   {
    "src": "icon.svg",

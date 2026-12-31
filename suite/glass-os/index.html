@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Glass OS</title>
+<title>Glass OS · Project Glass</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg"><meta name="theme-color" content="#a8d4ff">
 <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Glass OS">
@@ -33,10 +33,10 @@ textarea{width:100%}
 </style></head><body class="wp-sky">
 <main class="card">
 <p class="clock" id="clock">--:--</p>
-<p class="sub" id="dateline">Glass OS</p>
-<p><span class="pill">Launcher for the separate Glass apps</span> <span class="pill">Not a real operating system</span></p>
+<p class="sub" id="dateline">Glass OS · Project Glass</p>
+<p><span class="pill">Project Glass launcher for the separate Glass apps</span> <span class="pill">Not a real operating system</span></p>
 <div class="grid" id="grid"></div>
-<p><small>Tap an app to preview it in a window here, or open it full-screen and install it on its own (Safari Share → Add to Home Screen). Each Glass app installs separately — installing Glass OS doesn't install the others. Glass Weather is already live on the web; the rest open from this suite.</small></p>
+<p><small>Tap an app to preview it in a window here, or open it full-screen and install it on its own (Safari Share → Add to Home Screen). Each Glass app installs separately — installing Glass OS doesn't install the others. Glass Weather is already live on the web; the rest open from Project Glass.</small></p>
 </main>
 
 <main class="card hidden" id="winCard">
@@ -63,7 +63,7 @@ textarea{width:100%}
 <button class="ghost" onclick="setWp('dawn')">Dawn</button>
 <button class="ghost" onclick="setWp('mint')">Mint</button>
 </div>
-<p><small>Choice is remembered on this device. <a href="../">← Glass Suite hub</a></small></p></main>
+<p><small>Choice is remembered on this device. <a href="../">← Project Glass hub</a></small></p></main>
 
 <script>
 "use strict";
@@ -78,7 +78,7 @@ const APPS=[
  {name:"Glass Print",desc:"Filament & print log",href:"../glass-print/",icon:"../glass-print/icon-192.png"},
  {name:"Glass Notes",desc:"Notes & tasks",href:"../glass-notes/",icon:"../glass-notes/icon-192.png"},
  {name:"Glass Music",desc:"Player & playlists",href:"../glass-music/",icon:"../glass-music/icon-192.png"},
- {name:"Suite Hub",desc:"All apps + install help",href:"../",icon:"../icon-192.png"}
+ {name:"Project Glass",desc:"Hub — all apps + install help",href:"../",icon:"../icon-192.png"}
 ];
 $("grid").innerHTML=APPS.map((a,i)=>
  `<button class="app" onclick="openWin(${i})"><img src="${a.icon}" alt="" onerror="this.style.display='none'"><b>${a.name}</b><small>${a.desc}</small></button>`).join("");
@@ -97,7 +97,7 @@ function closeWin(){
 function tick(){
   const n=new Date();
   $("clock").textContent=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
-  $("dateline").textContent=n.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · Glass OS";
+  $("dateline").textContent=n.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · Glass OS · Project Glass";
 }
 tick();setInterval(tick,15000);
 const note=$("note");

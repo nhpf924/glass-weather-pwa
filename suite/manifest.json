@@ -1,12 +1,12 @@
 {
- "name": "Glass Suite",
- "short_name": "Glass",
+ "name": "Project Glass",
+ "short_name": "Project Glass",
  "start_url": ".",
  "scope": ".",
  "display": "standalone",
  "background_color": "#dff1ff",
  "theme_color": "#a8d4ff",
- "description": "Glass Suite - a separate installable Glass app by Fifty Pence Foundry.",
+ "description": "Project Glass - hub for the separate installable Glass apps by Fifty Pence Foundry.",
  "icons": [
   {
    "src": "icon.svg",

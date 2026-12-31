@@ -1,5 +1,5 @@
-# Glass Suite v2 — real apps, local build
-Published v2 to GitHub Pages suite/ with board approval 31 Dec 2026. Each app is a separate installable PWA (own manifest, PNG icons incl. apple-touch-icon, versioned service worker offline cache). Weather is the existing live Glass Weather.
+# Project Glass — real apps (formerly Glass Suite v2)
+Renamed to Project Glass on 31 Dec 2026 (board approved); individual Glass app names unchanged. Published to GitHub Pages suite/ with board approval 31 Dec 2026. Each app is a separate installable PWA (own manifest, PNG icons incl. apple-touch-icon, versioned service worker offline cache). Weather is the existing live Glass Weather.
 
 - Glass Darts: 301/501/701, 1-4 players, legs/sets, visit or dart-by-dart entry, bust/double-out rules, checkout routes 170-2, persisted stats, practice modes.
 - Glass Chess: full legal moves (castling/en passant/promotion/draws), minimax alpha-beta bot depth 1-3, SAN, eval bar, 7 puzzles, saved game/stats. Perft verified 20/400/8902 and Kiwipete 48/2039/97862.
@@ -9,6 +9,6 @@ Published v2 to GitHub Pages suite/ with board approval 31 Dec 2026. Each app is
 - Glass Sky: on-device Sun/Moon/twilight maths + Open-Meteo Best Sky Window, cached forecast. Approximate; no planets.
 - Glass Coast: live Open-Meteo marine+forecast (Eastbourne/Brighton/GPS/manual), sea score, beach window. NO UKHO tide times - modelled sea level only, labelled.
 - Glass AI: local offline tools (not a language model) + Pollinations free online (verified 31 Dec 2026, rate-limited ~1/45s, 30/day/IP best-effort, data leaves device) + bring-your-own-key OpenAI-compatible (key local only). No embedded key, nothing spent.
-- Glass OS/hub: launcher linking separate apps + live Weather, install instructions, honest limits.
+- Project Glass hub + Glass OS: launcher linking separate apps + live Weather, install instructions, honest limits.
 
 Limitations: not yet tested on Noah's iPhone; SW/install need HTTPS (published) or localhost; iOS may evict PWA storage; Pollinations free tier may change/end and is NOT high-usage; BYOK may hit CORS; Coast tides need UKHO; astronomy approximate (moonrise/set ~+/-30min).
