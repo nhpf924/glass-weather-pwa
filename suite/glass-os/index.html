@@ -1,12 +1,115 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Glass OS</title><link rel=manifest href=manifest.json><meta name=theme-color content="#a8d4ff"><style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(160deg,#dff1ff,#a8d4ff 55%,#eaf7ff);color:#123;min-height:100vh;padding:18px}
-.card{background:rgba(255,255,255,.55);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);border-radius:28px;padding:20px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:760px;margin:14px auto}
-h1{margin:0 0 6px;font-size:34px;letter-spacing:-.5px}.sub{opacity:.75;margin:0 0 16px}
-button,input,select,textarea{font:inherit;border-radius:16px;border:1px solid rgba(255,255,255,.9);padding:12px 14px;background:rgba(255,255,255,.75)}
-button{background:#1b7cff;color:white;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.7);color:#123}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-a.app{display:block;text-decoration:none;color:#123;background:rgba(255,255,255,.6);border-radius:24px;padding:18px;border:1px solid #fff}
-.big{font-size:48px;font-weight:800}.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff8}
-li{margin:8px 0}small{opacity:.7}
-</style></head><body><main class=card><h1>Glass OS</h1><p class=sub>Desktop suite linking the Glass apps</p><div class=grid><a class=app href="../glass-darts/"><b>Glass Darts</b><br><small>501 scorer + checkout helper</small></a><a class=app href="../glass-chess/"><b>Glass Chess</b><br><small>Offline bots, puzzles & review (simple engine)</small></a><a class=app href="../glass-print/"><b>Glass Print</b><br><small>Filament tracker, print log & cost calculator</small></a><a class=app href="../glass-ai/"><b>Glass AI</b><br><small>Online chat UI — frontend demo, no backend connected</small></a><a class=app href="../glass-sky/"><b>Glass Sky</b><br><small>Moon, stars & Best Sky Window</small></a><a class=app href="../glass-coast/"><b>Glass Coast</b><br><small>Tides, harbour & beach walks — demo data labelled</small></a><a class=app href="../glass-notes/"><b>Glass Notes & Tasks</b><br><small>Minimalist planner, saved on device</small></a><a class=app href="../glass-music/"><b>Glass Music</b><br><small>Player skin & local playlists (demo tones)</small></a><a class=app href="https://nhpf924.github.io/glass-weather-pwa/"><b>Glass Weather</b><br><small>Already live</small></a></div><p><small><a href="../">← Glass Suite hub</a> · Works offline after first load where cached · Data stays on this device unless stated</small></p></main><script>
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glass OS</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg"><meta name="theme-color" content="#a8d4ff">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Glass OS">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;color:#0d2b4d;min-height:100vh;
+padding:max(16px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom));transition:background .4s}
+body.wp-sky{background:linear-gradient(165deg,#e8f5ff,#a8d4ff 55%,#eaf7ff)}
+body.wp-deep{background:linear-gradient(165deg,#7db9f2,#2f7fd6 60%,#bfe3ff)}
+body.wp-dawn{background:linear-gradient(165deg,#ffe9d6,#ffc4d6 55%,#cfe8ff)}
+body.wp-mint{background:linear-gradient(165deg,#e2fff2,#a8e6cf 55%,#dff1ff)}
+.card{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.85);border-radius:28px;padding:18px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:760px;margin:12px auto}
+h1{margin:0;font-size:34px;letter-spacing:-.5px}h2{margin:4px 0 10px;font-size:19px}.sub{opacity:.75;margin:4px 0 14px}
+button,textarea{font:inherit;border-radius:15px;border:1px solid rgba(255,255,255,.95);padding:11px 13px;background:rgba(255,255,255,.85);color:#0d2b4d;min-height:44px}
+button{background:#1b7cff;color:#fff;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.75);color:#0d2b4d}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1 1 110px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+.app{display:block;text-align:center;text-decoration:none;color:#0d2b4d;background:rgba(255,255,255,.55);border:1px solid #fff;border-radius:24px;padding:14px 8px;cursor:pointer;font:inherit;width:100%}
+.app img{width:56px;height:56px;border-radius:15px;display:block;margin:0 auto 7px;box-shadow:0 6px 16px rgba(60,120,200,.3)}
+.app b{display:block;font-size:14px}.app small{font-size:11px;opacity:.7}
+.clock{font-size:52px;font-weight:800;letter-spacing:-1px;line-height:1}
+.pill{display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.75);font-size:13px;margin:2px 2px 2px 0}
+small{opacity:.78;line-height:1.45}a{color:#0b5fc0}
+.window{border-radius:24px;overflow:hidden;border:1px solid #fff;background:rgba(255,255,255,.7)}
+.windowbar{display:flex;align-items:center;gap:8px;padding:9px 12px;background:rgba(255,255,255,.75)}
+.dot{width:13px;height:13px;border-radius:50%;border:0;padding:0;min-height:0}
+iframe{width:100%;height:58vh;border:0;display:block;background:#eaf5ff}
+textarea{width:100%}
+.hidden{display:none}
+</style></head><body class="wp-sky">
+<main class="card">
+<p class="clock" id="clock">--:--</p>
+<p class="sub" id="dateline">Glass OS</p>
+<p><span class="pill">Launcher for the separate Glass apps</span> <span class="pill">Not a real operating system</span></p>
+<div class="grid" id="grid"></div>
+<p><small>Tap an app to preview it in a window here, or open it full-screen and install it on its own (Safari Share → Add to Home Screen). Each Glass app installs separately — installing Glass OS doesn't install the others. Glass Weather is already live on the web; the rest open from this suite.</small></p>
+</main>
+
+<main class="card hidden" id="winCard">
+<div class="window">
+<div class="windowbar">
+<button class="dot" style="background:#ff5f57" onclick="closeWin()" aria-label="Close window"></button>
+<button class="dot" style="background:#febc2e" onclick="closeWin()" aria-label="Minimise window"></button>
+<b id="winTitle" style="flex:1">App</b>
+<a id="winOpen" href="#" target="_blank" rel="noopener">Open full app ↗</a>
+</div>
+<iframe id="winFrame" title="Glass app preview"></iframe>
+</div>
+<p><small>Preview window — for installing, notifications and full offline use, open the app itself. Some apps may refuse to run inside a frame; “Open full app” always works.</small></p>
+</main>
+
+<main class="card"><h2>📝 Quick note</h2>
+<textarea id="note" rows="3" placeholder="Jot something — saved on this device only"></textarea>
+<p><small id="noteStatus">Saved automatically to this device (localStorage). Not synced anywhere.</small></p></main>
+
+<main class="card"><h2>🎨 Wallpaper</h2>
+<div class="row">
+<button class="ghost" onclick="setWp('sky')">Sky</button>
+<button class="ghost" onclick="setWp('deep')">Deep</button>
+<button class="ghost" onclick="setWp('dawn')">Dawn</button>
+<button class="ghost" onclick="setWp('mint')">Mint</button>
+</div>
+<p><small>Choice is remembered on this device. <a href="../">← Glass Suite hub</a></small></p></main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const APPS=[
+ {name:"Glass Weather",desc:"Live on the web",href:"https://nhpf924.github.io/glass-weather-pwa/",icon:"../icon-192.png"},
+ {name:"Glass Sky",desc:"Sun, Moon & Best Sky Window",href:"../glass-sky/",icon:"../glass-sky/icon-192.png"},
+ {name:"Glass Coast",desc:"Live sea & beach conditions",href:"../glass-coast/",icon:"../glass-coast/icon-192.png"},
+ {name:"Glass AI",desc:"Local tools · free online · your key",href:"../glass-ai/",icon:"../glass-ai/icon-192.png"},
+ {name:"Glass Darts",desc:"501 scorer & checkouts",href:"../glass-darts/",icon:"../glass-darts/icon-192.png"},
+ {name:"Glass Chess",desc:"Play & puzzles",href:"../glass-chess/",icon:"../glass-chess/icon-192.png"},
+ {name:"Glass Print",desc:"Filament & print log",href:"../glass-print/",icon:"../glass-print/icon-192.png"},
+ {name:"Glass Notes",desc:"Notes & tasks",href:"../glass-notes/",icon:"../glass-notes/icon-192.png"},
+ {name:"Glass Music",desc:"Player & playlists",href:"../glass-music/",icon:"../glass-music/icon-192.png"},
+ {name:"Suite Hub",desc:"All apps + install help",href:"../",icon:"../icon-192.png"}
+];
+$("grid").innerHTML=APPS.map((a,i)=>
+ `<button class="app" onclick="openWin(${i})"><img src="${a.icon}" alt="" onerror="this.style.display='none'"><b>${a.name}</b><small>${a.desc}</small></button>`).join("");
+function openWin(i){
+  const a=APPS[i];
+  $("winTitle").textContent=a.name;
+  $("winOpen").href=a.href;
+  $("winFrame").src=a.href;
+  $("winCard").classList.remove("hidden");
+  $("winCard").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function closeWin(){
+  $("winCard").classList.add("hidden");
+  $("winFrame").src="about:blank";
+}
+function tick(){
+  const n=new Date();
+  $("clock").textContent=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  $("dateline").textContent=n.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"})+" · Glass OS";
+}
+tick();setInterval(tick,15000);
+const note=$("note");
+note.value=localStorage.getItem("glassOsNote")||"";
+note.addEventListener("input",()=>{
+  localStorage.setItem("glassOsNote",note.value);
+  $("noteStatus").textContent="Saved "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · on this device only, not synced.";
+});
+function setWp(name){
+  document.body.className="wp-"+name;
+  localStorage.setItem("glassOsWallpaper",name);
+}
+setWp(localStorage.getItem("glassOsWallpaper")||"sky");
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>

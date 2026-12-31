@@ -1,12 +1,55 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Glass Suite</title><link rel=manifest href=manifest.json><meta name=theme-color content="#a8d4ff"><style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(160deg,#dff1ff,#a8d4ff 55%,#eaf7ff);color:#123;min-height:100vh;padding:18px}
-.card{background:rgba(255,255,255,.55);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);border-radius:28px;padding:20px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:760px;margin:14px auto}
-h1{margin:0 0 6px;font-size:34px;letter-spacing:-.5px}.sub{opacity:.75;margin:0 0 16px}
-button,input,select,textarea{font:inherit;border-radius:16px;border:1px solid rgba(255,255,255,.9);padding:12px 14px;background:rgba(255,255,255,.75)}
-button{background:#1b7cff;color:white;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.7);color:#123}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-a.app{display:block;text-decoration:none;color:#123;background:rgba(255,255,255,.6);border-radius:24px;padding:18px;border:1px solid #fff}
-.big{font-size:48px;font-weight:800}.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff8}
-li{margin:8px 0}small{opacity:.7}
-</style></head><body><main class=card><h1>Glass Suite</h1><p class=sub>Liquid-glass apps by Fifty Pence Foundry — live on GitHub Pages</p><div class=grid><a class=app href="glass-darts/"><b>Glass Darts</b><br><small>501 scorer + checkout helper</small></a><a class=app href="glass-chess/"><b>Glass Chess</b><br><small>Offline bots, puzzles & review (simple engine)</small></a><a class=app href="glass-print/"><b>Glass Print</b><br><small>Filament tracker, print log & cost calculator</small></a><a class=app href="glass-ai/"><b>Glass AI</b><br><small>Online chat UI — frontend demo, no backend connected</small></a><a class=app href="glass-sky/"><b>Glass Sky</b><br><small>Moon, stars & Best Sky Window</small></a><a class=app href="glass-coast/"><b>Glass Coast</b><br><small>Tides, harbour & beach walks — demo data labelled</small></a><a class=app href="glass-notes/"><b>Glass Notes & Tasks</b><br><small>Minimalist planner, saved on device</small></a><a class=app href="glass-music/"><b>Glass Music</b><br><small>Player skin & local playlists (demo tones)</small></a><a class=app href="glass-os/"><b>Glass OS</b><br><small>Desktop suite linking the Glass apps</small></a><a class=app href="https://nhpf924.github.io/glass-weather-pwa/"><b>Glass Weather</b><br><small>Already done / live</small></a></div><p><small><a href="./">← Glass Suite hub</a> · Works offline after first load where cached · Data stays on this device unless stated</small></p></main><script>
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glass Suite</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg"><meta name="theme-color" content="#a8d4ff">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Glass Suite">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(165deg,#e8f5ff,#a8d4ff 55%,#eaf7ff);color:#0d2b4d;min-height:100vh;padding:max(16px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom))}
+.card{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.85);border-radius:28px;padding:18px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:760px;margin:12px auto}
+h1{margin:0;font-size:36px;letter-spacing:-.5px}h2{margin:4px 0 10px;font-size:19px}.sub{opacity:.75;margin:4px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+a.app{display:block;text-decoration:none;color:#0d2b4d;background:rgba(255,255,255,.6);border:1px solid #fff;border-radius:24px;padding:16px}
+a.app img{width:52px;height:52px;border-radius:14px;display:block;margin-bottom:8px;box-shadow:0 6px 16px rgba(60,120,200,.3)}
+a.app b{display:block;font-size:16px}a.app small{opacity:.72;line-height:1.4;display:block;margin-top:2px}
+.pill{display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.75);font-size:13px;margin:2px 2px 2px 0}
+small{opacity:.78;line-height:1.5}li{margin:7px 0;line-height:1.45}a{color:#0b5fc0}
+</style></head><body>
+<main class="card">
+<h1>🫧 Glass Suite</h1>
+<p class="sub">Separate liquid-glass apps by Fifty Pence Foundry. Each one installs on its own — this hub just links them.</p>
+<div class="grid">
+<a class="app" href="https://nhpf924.github.io/glass-weather-pwa/"><img src="icon-192.png" alt=""><b>Glass Weather</b><small>Already live on the web</small></a>
+<a class="app" href="glass-sky/"><img src="glass-sky/icon-192.png" alt="" onerror="this.remove()"><b>Glass Sky</b><small>Real Sun/Moon maths on-device + Best Sky Window from Open-Meteo</small></a>
+<a class="app" href="glass-coast/"><img src="glass-coast/icon-192.png" alt="" onerror="this.remove()"><b>Glass Coast</b><small>Live waves, sea temp, wind &amp; UV (Open-Meteo). No fake tide times</small></a>
+<a class="app" href="glass-ai/"><img src="glass-ai/icon-192.png" alt="" onerror="this.remove()"><b>Glass AI</b><small>Private local tools, free online chat, or your own API key</small></a>
+<a class="app" href="glass-os/"><img src="glass-os/icon-192.png" alt="" onerror="this.remove()"><b>Glass OS</b><small>Desktop-style launcher, clock, notes &amp; wallpapers</small></a>
+<a class="app" href="glass-darts/"><img src="glass-darts/icon-192.png" alt="" onerror="this.remove()"><b>Glass Darts</b><small>501 scorer &amp; checkout helper</small></a>
+<a class="app" href="glass-chess/"><img src="glass-chess/icon-192.png" alt="" onerror="this.remove()"><b>Glass Chess</b><small>Play, puzzles &amp; review</small></a>
+<a class="app" href="glass-print/"><img src="glass-print/icon-192.png" alt="" onerror="this.remove()"><b>Glass Print</b><small>Filament tracker, print log &amp; costs</small></a>
+<a class="app" href="glass-notes/"><img src="glass-notes/icon-192.png" alt="" onerror="this.remove()"><b>Glass Notes</b><small>Notes &amp; tasks, saved on device</small></a>
+<a class="app" href="glass-music/"><img src="glass-music/icon-192.png" alt="" onerror="this.remove()"><b>Glass Music</b><small>Player &amp; local playlists</small></a>
+</div>
+</main>
+
+<main class="card"><h2>📲 Install an app (iPhone)</h2>
+<ol>
+<li>Tap the app above to open it.</li>
+<li>In Safari, tap <b>Share</b>.</li>
+<li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
+</ol>
+<p><small>Repeat per app — installing this hub does <b>not</b> install the others, and that's deliberate: each Glass app is its own installable PWA with its own icon and offline cache. After the first load, apps open offline; live data (forecasts, sea conditions, online AI) needs internet or falls back to the last cached copy where the app says so.</small></p></main>
+
+<main class="card"><h2>Honest small print</h2>
+<ul>
+<li><b>Glass Sky</b> astronomy is calculated on your device with approximate algorithms (sunrise/sunset within a few minutes; moonrise/moonset roughly ±30 min). Best Sky Window uses Open-Meteo's free forecast.</li>
+<li><b>Glass Coast</b> sea/weather data is Open-Meteo model output. It has <b>no UKHO tide times</b> and says so in the app — check an official tide table.</li>
+<li><b>Glass AI</b> local tools never leave your device and aren't a language model. Free online chat is Pollinations (third-party, rate-limited, data leaves device). Your-key mode sends text only to your chosen provider.</li>
+<li><b>Glass OS</b> is a launcher that looks like a desktop, not a real operating system.</li>
+<li>Nothing here is published or sold from this local build; Glass Weather is the one already live.</li>
+</ul>
+<p><small>Fifty Pence Foundry · Glass Suite v2 (Sky, Coast, AI, OS + hub)</small></p></main>
+<script>
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>

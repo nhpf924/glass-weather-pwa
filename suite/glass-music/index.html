@@ -1,14 +1,206 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Glass Music</title><link rel=manifest href=manifest.json><meta name=theme-color content="#a8d4ff"><style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(160deg,#dff1ff,#a8d4ff 55%,#eaf7ff);color:#123;min-height:100vh;padding:18px}
-.card{background:rgba(255,255,255,.55);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);border-radius:28px;padding:20px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:760px;margin:14px auto}
-h1{margin:0 0 6px;font-size:34px;letter-spacing:-.5px}.sub{opacity:.75;margin:0 0 16px}
-button,input,select,textarea{font:inherit;border-radius:16px;border:1px solid rgba(255,255,255,.9);padding:12px 14px;background:rgba(255,255,255,.75)}
-button{background:#1b7cff;color:white;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.7);color:#123}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-a.app{display:block;text-decoration:none;color:#123;background:rgba(255,255,255,.6);border-radius:24px;padding:18px;border:1px solid #fff}
-.big{font-size:48px;font-weight:800}.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff8}
-li{margin:8px 0}small{opacity:.7}
-</style></head><body><main class=card><h1>Glass Music</h1><p class=sub>Player skin & local playlists (demo tones)</p><div class=big>🎵</div><p id=now>Demo tone playlist — add your own files later; no copyrighted music included.</p>
-<div class=row><button onclick=play()>▶ Play demo</button><button class=ghost onclick=stop()>■ Stop</button></div><ul><li>Glass Dawn (tone)</li><li>Harbour Lights (tone)</li><li>180 Energy (tone)</li></ul><p><small><a href="../">← Glass Suite hub</a> · Works offline after first load where cached · Data stays on this device unless stated</small></p></main><script>let ctx,osc;function play(){stop();ctx=new AudioContext();osc=ctx.createOscillator();osc.frequency.value=440;let g=ctx.createGain();g.gain.value=.08;osc.connect(g).connect(ctx.destination);osc.start();now.textContent='Playing demo tone…'}
-function stop(){if(osc)osc.stop();osc=null}
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glass Music</title><meta name="theme-color" content="#0b6fd6">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Glass Music">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#07345e;background:linear-gradient(160deg,#dff3ff,#f7fcff 45%,#cfeaff);min-height:100dvh;padding:env(safe-area-inset-top) 14px calc(30px + env(safe-area-inset-bottom))}
+header{padding:22px 4px 8px}h1{margin:0;font-size:34px;letter-spacing:-.5px}h2{margin:4px 0 12px;font-size:20px}h3{margin:0 0 6px}.sub{color:#39719e;margin:4px 0}
+.card{background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:16px;margin:12px 0;box-shadow:0 12px 32px rgba(0,90,160,.14)}
+button,input{font:inherit}button{min-height:52px;border:0;border-radius:16px;padding:12px 18px;background:#0b7ee8;color:#fff;font-weight:700;cursor:pointer}button.secondary{background:rgba(255,255,255,.85);color:#075b9e;border:1px solid #b9ddf7}button.danger{background:#e5484d}button.small{min-height:44px;padding:8px 13px;font-size:14px}button.on{background:#07345e}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row button{flex:0 1 auto}
+.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#e1f2ff;color:#075b9e;font-size:12px;font-weight:700;margin:2px}
+.muted{color:#39719e;font-size:14px}.controls{display:flex;gap:8px;justify-content:center;align-items:center;margin:14px 0}
+.controls button{width:60px;height:60px;border-radius:50%;font-size:22px;padding:0}#playBtn{width:76px;height:76px;font-size:30px;background:linear-gradient(145deg,#0b7ee8,#39c2ff)}
+input[type=range]{width:100%;accent-color:#0b7ee8;height:36px}
+#viz{width:100%;height:110px;display:block;border-radius:18px;background:linear-gradient(160deg,rgba(11,126,232,.16),rgba(255,255,255,.35))}
+#drop{border:2px dashed #7cc4ff;border-radius:20px;padding:22px;text-align:center;background:rgba(255,255,255,.45)}#drop.over{background:#dff2ff;border-color:#0b7ee8}
+.track{display:flex;gap:10px;align-items:center}.trackMain{flex:1;min-width:0}.trackMain b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.playing{outline:2px solid #0b7ee8}.times{display:flex;justify-content:space-between;color:#39719e;font-size:13px}
+@media(min-width:700px){body{max-width:760px;margin:auto}}
+</style></head><body>
+<header><h1>🎵 Glass Music</h1><p class="sub">Your music files, played from this device. No streaming, no account, no included tracks.</p></header>
+
+<div class="card">
+ <canvas id="viz" width="700" height="220" aria-label="Audio visualiser"></canvas>
+ <h2 id="nowTitle" style="margin-top:14px">Nothing playing</h2>
+ <p class="muted" id="nowSub">Pick audio files below to build your playlist.</p>
+ <input type="range" id="seek" min="0" max="100" value="0" step="0.1" aria-label="Seek">
+ <div class="times"><span id="cur">0:00</span><span id="dur">0:00</span></div>
+ <div class="controls">
+  <button id="prevBtn" class="secondary" aria-label="Previous">⏮</button>
+  <button id="playBtn" aria-label="Play or pause">▶</button>
+  <button id="nextBtn" class="secondary" aria-label="Next">⏭</button>
+ </div>
+ <div class="row">
+  <button id="shuffleBtn" class="secondary">🔀 Shuffle</button>
+  <button id="repeatBtn" class="secondary">🔁 Repeat: off</button>
+ </div>
+ <label class="muted" for="vol">Volume (on iPhone, use the side buttons — iOS ignores web volume)</label>
+ <input type="range" id="vol" min="0" max="1" step="0.01" value="1" aria-label="Volume">
+</div>
+
+<div class="card"><div id="drop">
+ <p style="font-size:38px;margin:0">🎧</p>
+ <h2>Add your music</h2>
+ <p class="muted">MP3, M4A, WAV, OGG and anything else your browser can play.<br>Tap to pick files, or drag &amp; drop them here on desktop.</p>
+ <button id="pickBtn">Pick audio files</button>
+ <input type="file" id="fileInput" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac,.flac" multiple hidden>
+</div>
+<p class="muted">Files are stored on this device in the browser's IndexedDB, so your playlist survives reloads. Nothing is uploaded. Browsers can still clear site data under storage pressure, so keep your originals — Glass Music is a player, not your only copy.</p>
+<div class="row"><button class="secondary" id="exportBtn">Export playlist list</button><button class="danger" id="clearBtn">Remove all tracks</button></div>
+</div>
+
+<div id="playlist"></div>
+<audio id="audio" preload="metadata"></audio>
+<script>
+"use strict";
+const $=id=>document.getElementById(id),audio=$("audio");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const fmt=s=>{if(!isFinite(s)||s<0)s=0;return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0")};
+const pretty=name=>name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim()||name;
+/* Settings in localStorage; audio files themselves in IndexedDB */
+let settings={volume:1,shuffle:false,repeat:"off"};
+try{settings={...settings,...JSON.parse(localStorage.getItem("glass-music-settings-v2")||"{}")}}catch(e){}
+const saveSettings=()=>localStorage.setItem("glass-music-settings-v2",JSON.stringify(settings));
+let tracks=[],current=-1,seeking=false;
+
+/* ---- IndexedDB ---- */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("glass-music",2);
+ r.onupgradeneeded=()=>{if(!r.result.objectStoreNames.contains("tracks"))r.result.createObjectStore("tracks",{keyPath:"id"})};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbOp(mode,fn){const db=await idb();return new Promise((res,rej)=>{const tx=db.transaction("tracks",mode);const req=fn(tx.objectStore("tracks"));
+ req.onsuccess=()=>res(req.result);req.onerror=()=>rej(req.error);tx.oncomplete=()=>db.close()})}
+const idbAll=()=>idbOp("readonly",s=>s.getAll());
+const idbPut=t=>idbOp("readwrite",s=>s.put(t));
+const idbDel=id=>idbOp("readwrite",s=>s.delete(id));
+const idbClear=()=>idbOp("readwrite",s=>s.clear());
+
+async function loadTracks(){
+ try{const rows=await idbAll();
+  tracks=rows.sort((a,b)=>a.added-b.added).map(r=>({id:r.id,name:r.name,size:r.size,type:r.type,added:r.added,url:URL.createObjectURL(r.blob)}));
+ }catch(e){tracks=[];$("nowSub").textContent="IndexedDB unavailable in this browser — files will play for this session only."}
+ render();
+}
+async function addFiles(fileList){
+ const files=[...fileList].filter(f=>f.type.startsWith("audio/")||/\.(mp3|m4a|wav|ogg|aac|flac)$/i.test(f.name));
+ if(!files.length)return alert("No audio files found in that selection.");
+ let added=0;
+ for(const f of files){
+  if(tracks.some(t=>t.name===f.name&&t.size===f.size))continue;
+  const rec={id:uid(),name:f.name,size:f.size,type:f.type,added:Date.now()+added,blob:f};
+  try{await idbPut(rec)}catch(e){/* session-only fallback below */}
+  tracks.push({id:rec.id,name:rec.name,size:rec.size,type:rec.type,added:rec.added,url:URL.createObjectURL(f)});
+  added++;
+ }
+ render();
+ if(added&&current<0)playTrack(tracks.length-added,false);
+ if(!added)alert("Those tracks are already in your playlist.");
+}
+function render(){
+ $("playlist").innerHTML=tracks.length?tracks.map((t,i)=>`<div class="card ${i===current?"playing":""}"><div class="track">
+  <button class="small ${i===current?"":"secondary"}" data-play="${i}">${i===current&&!audio.paused?"⏸":"▶"}</button>
+  <div class="trackMain"><b>${esc(pretty(t.name))}</b><span class="pill">${esc((t.name.split(".").pop()||"audio").toUpperCase())}</span><span class="pill">${(t.size/1048576).toFixed(1)} MB</span>${i===current?'<span class="pill">Now playing</span>':""}</div>
+  <button class="small danger" data-del="${i}">✕</button></div></div>`).join("")
+  :'<div class="card"><h2>Your playlist is empty 🎵</h2><p class="muted">Pick your own music files above — songs you own or downloaded. Glass Music includes no copyrighted tracks and no demo tones; it just plays your files, beautifully.</p></div>';
+ document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{const i=+b.dataset.play;if(i===current)togglePlay();else playTrack(i,true)});
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>removeTrack(+b.dataset.del));
+ $("shuffleBtn").classList.toggle("on",settings.shuffle);
+ $("repeatBtn").textContent="🔁 Repeat: "+settings.repeat;
+ $("repeatBtn").classList.toggle("on",settings.repeat!=="off");
+}
+async function removeTrack(i){
+ const t=tracks[i];if(!t||!confirm("Remove “"+pretty(t.name)+"” from Glass Music?"))return;
+ if(i===current){audio.pause();audio.removeAttribute("src");audio.load();current=-1;$("nowTitle").textContent="Nothing playing"}
+ URL.revokeObjectURL(t.url);tracks.splice(i,1);if(i<current)current--;
+ try{await idbDel(t.id)}catch(e){}
+ render();
+}
+function setMediaSession(t){
+ if(!("mediaSession" in navigator))return;
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:pretty(t.name),artist:"Glass Music",album:"Your files",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"},{src:"icon-192.png",sizes:"192x192",type:"image/png"}]});
+  navigator.mediaSession.setActionHandler("play",()=>audio.play());
+  navigator.mediaSession.setActionHandler("pause",()=>audio.pause());
+  navigator.mediaSession.setActionHandler("previoustrack",()=>step(-1));
+  navigator.mediaSession.setActionHandler("nexttrack",()=>step(1));
+  navigator.mediaSession.setActionHandler("seekto",d=>{if(d.seekTime!=null)audio.currentTime=d.seekTime});
+ }catch(e){}
+}
+function playTrack(i,autoplay=true){
+ if(i<0||i>=tracks.length)return;
+ current=i;audio.src=tracks[i].url;
+ $("nowTitle").textContent=pretty(tracks[i].name);
+ $("nowSub").textContent=tracks[i].name+" · track "+(i+1)+" of "+tracks.length;
+ setMediaSession(tracks[i]);render();
+ if(autoplay)audio.play().catch(()=>{$("nowSub").textContent="Tap ▶ to play (browser blocked autoplay)."});
+}
+function togglePlay(){
+ if(current<0){if(tracks.length)playTrack(0,true);else $("fileInput").click();return}
+ if(audio.paused){initViz();audio.play().catch(()=>{})}else audio.pause();
+}
+function step(dir){
+ if(!tracks.length)return;
+ if(settings.shuffle&&tracks.length>1){let n;do{n=Math.floor(Math.random()*tracks.length)}while(n===current);playTrack(n,true);return}
+ let n=current+dir;
+ if(n>=tracks.length){if(settings.repeat==="all")n=0;else return}
+ if(n<0)n=settings.repeat==="all"?tracks.length-1:0;
+ playTrack(n,true);
+}
+$("playBtn").onclick=togglePlay;
+$("nextBtn").onclick=()=>step(1);
+$("prevBtn").onclick=()=>{if(audio.currentTime>3){audio.currentTime=0}else step(-1)};
+$("shuffleBtn").onclick=()=>{settings.shuffle=!settings.shuffle;saveSettings();render()};
+$("repeatBtn").onclick=()=>{settings.repeat=settings.repeat==="off"?"all":settings.repeat==="all"?"one":"off";saveSettings();render()};
+$("vol").value=settings.volume;audio.volume=settings.volume;
+$("vol").addEventListener("input",e=>{audio.volume=+e.target.value;settings.volume=audio.volume;saveSettings()});
+audio.addEventListener("play",()=>{$("playBtn").textContent="⏸";initViz();render()});
+audio.addEventListener("pause",()=>{$("playBtn").textContent="▶";render()});
+audio.addEventListener("loadedmetadata",()=>{$("dur").textContent=fmt(audio.duration);$("seek").max=audio.duration||100});
+audio.addEventListener("timeupdate",()=>{if(!seeking)$("seek").value=audio.currentTime;$("cur").textContent=fmt(audio.currentTime)});
+audio.addEventListener("ended",()=>{if(settings.repeat==="one"){audio.currentTime=0;audio.play()}else step(1)});
+audio.addEventListener("error",()=>{if(current>=0)$("nowSub").textContent="⚠️ This browser couldn't play that file format."});
+$("seek").addEventListener("input",e=>{seeking=true;$("cur").textContent=fmt(+e.target.value)});
+$("seek").addEventListener("change",e=>{audio.currentTime=+e.target.value;seeking=false});
+$("pickBtn").onclick=()=>$("fileInput").click();
+$("fileInput").onchange=e=>{addFiles(e.target.files);e.target.value=""};
+const drop=$("drop");
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+$("clearBtn").onclick=async()=>{if(!tracks.length||!confirm("Remove all tracks from Glass Music on this device? Your original files elsewhere are untouched."))return;
+ audio.pause();audio.removeAttribute("src");tracks.forEach(t=>URL.revokeObjectURL(t.url));tracks=[];current=-1;
+ try{await idbClear()}catch(e){}
+ $("nowTitle").textContent="Nothing playing";render()};
+$("exportBtn").onclick=()=>{const list=tracks.map(t=>({name:t.name,size:t.size,type:t.type}));
+ localStorage.setItem("glass-music-playlist-meta-v2",JSON.stringify(list));
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"glass-music",version:2,note:"Track list only — audio files stay on your device and must be re-picked to restore on another device.",tracks:list},null,2)],{type:"application/json"}));
+ a.download="glass-music-playlist.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+
+/* ---- WebAudio visualiser ---- */
+let actx=null,analyser=null;
+function initViz(){
+ if(actx){if(actx.state==="suspended")actx.resume();return}
+ try{actx=new (window.AudioContext||window.webkitAudioContext)();
+  const src=actx.createMediaElementSource(audio);
+  analyser=actx.createAnalyser();analyser.fftSize=128;
+  src.connect(analyser);analyser.connect(actx.destination);
+ }catch(e){analyser=null}
+}
+const cv=$("viz"),ctx=cv.getContext("2d");
+function draw(){
+ requestAnimationFrame(draw);
+ const W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
+ const bars=36,bw=W/bars;let data=null;
+ if(analyser){data=new Uint8Array(analyser.frequencyBinCount);analyser.getByteFrequencyData(data)}
+ for(let i=0;i<bars;i++){
+  const v=data?data[Math.floor(i/bars*data.length*0.8)]/255:0.08+0.05*Math.sin(Date.now()/600+i);
+  const h=Math.max(6,v*(H-16));
+  const g=ctx.createLinearGradient(0,H,0,H-h);g.addColorStop(0,"#0b7ee8");g.addColorStop(1,"#39c2ff");
+  ctx.fillStyle=g;ctx.beginPath();ctx.roundRect(i*bw+3,H-h,bw-6,h,6);ctx.fill();
+ }
+}
+draw();render();loadTracks();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>

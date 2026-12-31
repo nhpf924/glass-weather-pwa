@@ -1,16 +1,260 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Glass Sky</title><link rel=manifest href=manifest.json><meta name=theme-color content="#a8d4ff"><style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(160deg,#dff1ff,#a8d4ff 55%,#eaf7ff);color:#123;min-height:100vh;padding:18px}
-.card{background:rgba(255,255,255,.55);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);border-radius:28px;padding:20px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:760px;margin:14px auto}
-h1{margin:0 0 6px;font-size:34px;letter-spacing:-.5px}.sub{opacity:.75;margin:0 0 16px}
-button,input,select,textarea{font:inherit;border-radius:16px;border:1px solid rgba(255,255,255,.9);padding:12px 14px;background:rgba(255,255,255,.75)}
-button{background:#1b7cff;color:white;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.7);color:#123}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-a.app{display:block;text-decoration:none;color:#123;background:rgba(255,255,255,.6);border-radius:24px;padding:18px;border:1px solid #fff}
-.big{font-size:48px;font-weight:800}.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff8}
-li{margin:8px 0}small{opacity:.7}
-</style></head><body><main class=card><h1>Glass Sky</h1><p class=sub>Moon, stars & Best Sky Window</p><div class=big id=moon>🌙</div><p id=phase></p><canvas id=stars width=700 height=260 style="width:100%;border-radius:20px;background:#0b2a55"></canvas>
-<h3>Best Sky Window</h3><p id=best></p><button onclick=calc()>Recalculate tonight</button><p><small><a href="../">← Glass Suite hub</a> · Works offline after first load where cached · Data stays on this device unless stated</small></p></main><script>function calc(){let now=new Date(),syn=29.53058867,known=new Date('2024-01-11T11:57Z'),age=((now-known)/864e5)%syn,ill=Math.round((1-Math.cos(2*Math.PI*age/syn))/2*100);
-phase.textContent=`Moon age ${age.toFixed(1)} days · ${ill}% illuminated`;moon.textContent=ill<5?'🌑':ill<45?'🌒':ill<55?'🌓':ill<95?'🌔':'🌕';
-best.textContent='Best window tonight: after sunset, away from streetlights. Moonlight '+(ill>70?'bright — planets & Moon best.':'low — stars best.');
-let c=stars.getContext('2d');c.clearRect(0,0,700,260);for(let i=0;i<220;i++){c.fillStyle=`rgba(255,255,255,${Math.random()})`;c.beginPath();c.arc(Math.random()*700,Math.random()*260,Math.random()*1.8,0,7);c.fill()}}calc();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glass Sky</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg"><meta name="theme-color" content="#a8d4ff">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Glass Sky">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(165deg,#e8f5ff,#a8d4ff 55%,#eaf7ff);color:#0d2b4d;min-height:100vh;padding:max(16px,env(safe-area-inset-top)) 14px max(20px,env(safe-area-inset-bottom))}
+.card{background:rgba(255,255,255,.55);-webkit-backdrop-filter:blur(20px) saturate(1.5);backdrop-filter:blur(20px) saturate(1.5);border:1px solid rgba(255,255,255,.85);border-radius:28px;padding:18px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:720px;margin:12px auto}
+h1{margin:0;font-size:34px;letter-spacing:-.5px}h2{margin:4px 0 10px;font-size:19px}.sub{opacity:.75;margin:4px 0 14px}
+button,input,select{font:inherit;border-radius:15px;border:1px solid rgba(255,255,255,.95);padding:11px 13px;background:rgba(255,255,255,.8);color:#0d2b4d;min-height:44px}
+button{background:#1b7cff;color:#fff;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.75);color:#0d2b4d}button:disabled{opacity:.55}
+.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1 1 120px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:rgba(255,255,255,.6);border:1px solid #fff;border-radius:20px;padding:13px}.stat b{display:block;font-size:22px;margin-top:2px}.stat span{font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.05em}
+.pill{display:inline-block;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.75);font-size:13px;margin:2px 2px 2px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:7px 5px;border-bottom:1px solid rgba(255,255,255,.7);text-align:left}
+small{opacity:.75;line-height:1.45}.warn{background:rgba(255,244,214,.8);border-radius:16px;padding:11px 13px}
+canvas{width:100%;height:auto;border-radius:20px;display:block}
+a{color:#0b5fc0}label{font-size:13px;opacity:.8;display:block;margin-bottom:4px}
+</style></head><body>
+<main class="card">
+<h1>🌙 Glass Sky</h1>
+<p class="sub">Real on-device Sun &amp; Moon calculations, plus a Best Sky Window scored from the live Open-Meteo forecast. Separate installable app — Safari Share → Add to Home Screen.</p>
+<canvas id="stars" width="680" height="300" aria-label="Star field illustration dimmed by tonight's moonlight"></canvas>
+<p><span class="pill" id="locLabel">Farnham (approx. town centre)</span> <span class="pill" id="updated">Astronomy calculated on this device</span></p>
+<div class="row">
+<button class="ghost" onclick="preset('Farnham (approx. town centre)',51.214,-0.798)">Farnham</button>
+<button class="ghost" onclick="preset('Eastbourne',50.768,0.290)">Eastbourne</button>
+<button class="ghost" onclick="useGPS()">📍 My location</button>
+</div>
+<div class="row" style="margin-top:9px">
+<div><label for="lat">Latitude</label><input id="lat" inputmode="decimal" value="51.214"></div>
+<div><label for="lon">Longitude</label><input id="lon" inputmode="decimal" value="-0.798"></div>
+<div><label for="date">Date</label><input id="date" type="date"></div>
+</div>
+<div class="row" style="margin-top:9px">
+<button onclick="applyManual()">Use these coordinates</button>
+<button class="ghost" onclick="loadForecast(true)">↻ Refresh forecast</button>
+</div>
+<p id="status" role="status"></p>
+</main>
+
+<main class="card"><h2>☀️ Sun — now &amp; today</h2><div class="grid" id="sunGrid"></div>
+<p><small>Calculated on-device with a low-precision solar algorithm (NOAA-style approximations). Expect sunrise/sunset within a few minutes; horizon, hills and buildings change what you actually see. Times are in this device's timezone.</small></p></main>
+
+<main class="card"><h2>🌕 Moon</h2><div class="grid" id="moonGrid"></div>
+<p><small>Phase and illumination from the Moon's age/elongation; position from a truncated lunar model. Moonrise/moonset are <b>approximate</b> (allow roughly ±30 minutes) — good for planning, not navigation. Planet positions are deliberately not shown rather than guessed.</small></p></main>
+
+<main class="card"><h2>✨ Best Sky Window — tonight</h2>
+<div id="best"><p>Loading forecast…</p></div>
+<div id="hours"></div>
+<p><small>Score = darkness (Sun below −6°) minus cloud cover, rain chance and wind, with a small penalty for bright moonlight when the Moon is up. Forecast: Open-Meteo (free, no key) — your coordinates are sent to Open-Meteo only when the forecast loads. The last forecast is cached on this device and shown with its timestamp if you're offline.</small></p></main>
+
+<main class="card"><p><small><a href="../">← Glass Suite hub</a> · <a href="../glass-os/">Glass OS</a><br>
+Install this app on its own: open it in Safari, tap Share, then “Add to Home Screen”. Astronomy works offline; the forecast needs internet or uses the cached copy.</small></p></main>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+let LAT=51.214,LON=-0.798,LOC="Farnham (approx. town centre)";
+try{const s=JSON.parse(localStorage.getItem("glassSkyLoc")||"null");if(s){LAT=s.lat;LON=s.lon;LOC=s.name}}catch(e){}
+
+/*ASTRO-BEGIN*/
+const D=Math.PI/180, SYNODIC=29.530588853;
+const norm360=x=>((x%360)+360)%360;
+function julian(date){return date.getTime()/86400000+2440587.5}
+function altAz(raHours,decDeg,date,lat,lon){
+  const gmst=norm360((18.697374558+24.06570982441908*(julian(date)-2451545))*15);
+  const ha=(norm360(gmst+lon-raHours*15+180)-180)*D, dec=decDeg*D, phi=lat*D;
+  const alt=Math.asin(Math.sin(dec)*Math.sin(phi)+Math.cos(dec)*Math.cos(phi)*Math.cos(ha));
+  const az=Math.atan2(Math.sin(ha),Math.cos(ha)*Math.sin(phi)-Math.tan(dec)*Math.cos(phi))/D+180;
+  return {alt:alt/D,az:norm360(az)};
+}
+function sunPos(date,lat,lon){
+  const n=julian(date)-2451545;
+  const L=norm360(280.460+0.9856474*n), g=norm360(357.528+0.9856003*n)*D;
+  const lambda=(L+1.915*Math.sin(g)+0.020*Math.sin(2*g))*D, eps=23.439*D;
+  const ra=norm360(Math.atan2(Math.cos(eps)*Math.sin(lambda),Math.cos(lambda))/D)/15;
+  const dec=Math.asin(Math.sin(eps)*Math.sin(lambda))/D;
+  return Object.assign({ra,dec,eclLon:norm360(lambda/D)},altAz(ra,dec,date,lat,lon));
+}
+function moonPos(date,lat,lon){
+  const n=julian(date)-2451545;
+  const L=norm360(218.316+13.176396*n), M=norm360(134.963+13.064993*n)*D, F=norm360(93.272+13.229350*n)*D;
+  const eclLon=L+6.289*Math.sin(M), eclLat=5.128*Math.sin(F), distKm=385001-20905*Math.cos(M);
+  const lam=eclLon*D, bet=eclLat*D, eps=23.439*D;
+  const ra=norm360(Math.atan2(Math.sin(lam)*Math.cos(eps)-Math.tan(bet)*Math.sin(eps),Math.cos(lam))/D)/15;
+  const dec=Math.asin(Math.sin(bet)*Math.cos(eps)+Math.cos(bet)*Math.sin(eps)*Math.sin(lam))/D;
+  return Object.assign({ra,dec,eclLon:norm360(eclLon),distKm},altAz(ra,dec,date,lat,lon));
+}
+function moonPhase(date){
+  const knownNew=Date.UTC(2000,0,6,18,14);
+  const age=((date.getTime()-knownNew)/86400000)%SYNODIC;
+  const a=age<0?age+SYNODIC:age;
+  const elong=norm360(moonPos(date,0,0).eclLon-sunPos(date,0,0).eclLon);
+  const illum=(1-Math.cos(elong*D))/2;
+  const names=["New Moon","Waxing Crescent","First Quarter","Waxing Gibbous","Full Moon","Waning Gibbous","Last Quarter","Waning Crescent"];
+  const name=names[Math.floor(((a/SYNODIC)*8+0.5))%8];
+  return {age:a,illum,name,elong,
+    daysToFull:((SYNODIC/2-a)%SYNODIC+SYNODIC)%SYNODIC,
+    daysToNew:((SYNODIC-a)%SYNODIC+SYNODIC)%SYNODIC};
+}
+/* Find when body's altitude crosses altDeg during the device-local day of `day`. */
+function crossings(day,lat,lon,body,altDeg){
+  const start=new Date(day.getFullYear(),day.getMonth(),day.getDate());
+  const pos=body==="sun"?sunPos:moonPos; let prevT=start,prevA=pos(start,lat,lon).alt-altDeg;
+  const out=[];
+  for(let m=5;m<=1440;m+=5){
+    const t=new Date(start.getTime()+m*60000), a=pos(t,lat,lon).alt-altDeg;
+    if((prevA<0&&a>=0)||(prevA>=0&&a<0)){
+      let lo=prevT.getTime(),hi=t.getTime();
+      for(let i=0;i<24;i++){const mid=(lo+hi)/2,ma=pos(new Date(mid),lat,lon).alt-altDeg;
+        if((prevA<0)===(ma<0))lo=mid;else hi=mid}
+      out.push({time:new Date((lo+hi)/2),rising:a>prevA});
+    }
+    prevT=t;prevA=a;
+  }
+  return out;
+}
+function solarNoon(day,lat,lon){
+  const start=new Date(day.getFullYear(),day.getMonth(),day.getDate());
+  let best=start,bestAlt=-999;
+  for(let m=0;m<=1440;m+=2){const t=new Date(start.getTime()+m*60000),a=sunPos(t,lat,lon).alt;
+    if(a>bestAlt){bestAlt=a;best=t}}
+  return {time:best,alt:bestAlt};
+}
+function compass(az){return ["N","NNE","NE","ENE","E","ESE","SE","SSE","S","SSW","SW","WSW","W","WNW","NW","NNW"][Math.round(az/22.5)%16]}
+/*ASTRO-END*/
+
+const fmtT=d=>d?d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"—";
+const stat=(label,value)=>`<div class="stat"><span>${label}</span><b>${value}</b></div>`;
+function pick(list,rising){const x=list.find(c=>c.rising===rising);return x?x.time:null}
+
+function renderAstro(){
+  const day=$("date").value?new Date($("date").value+"T12:00:00"):new Date();
+  const now=new Date(), sun=sunPos(now,LAT,LON), noon=solarNoon(day,LAT,LON);
+  const sunC=crossings(day,LAT,LON,"sun",-0.833), civil=crossings(day,LAT,LON,"sun",-6),
+        naut=crossings(day,LAT,LON,"sun",-12), astro=crossings(day,LAT,LON,"sun",-18);
+  const rise=pick(sunC,true), set=pick(sunC,false);
+  const dayLen=(rise&&set)?((set-rise)/3600000):null;
+  $("sunGrid").innerHTML=
+    stat("Sun altitude now",sun.alt.toFixed(1)+"°")+
+    stat("Sun azimuth now",Math.round(sun.az)+"° "+compass(sun.az))+
+    stat("Sunrise",fmtT(rise))+stat("Sunset",fmtT(set))+
+    stat("Solar noon",fmtT(noon.time)+" ("+noon.alt.toFixed(0)+"° high)")+
+    stat("Day length",dayLen?Math.floor(dayLen)+"h "+Math.round((dayLen%1)*60)+"m":"—")+
+    stat("Civil twilight",fmtT(pick(civil,true))+" – "+fmtT(pick(civil,false)))+
+    stat("Nautical twilight",fmtT(pick(naut,true))+" – "+fmtT(pick(naut,false)))+
+    stat("Astronomical dark",fmtT(pick(astro,false))+" – "+fmtT(pick(astro,true)))+
+    stat("Golden hour ends ~",fmtT(pick(crossings(day,LAT,LON,"sun",6),false)));
+  const ph=moonPhase(now), mp=moonPos(now,LAT,LON), mc=crossings(day,LAT,LON,"moon",0.125);
+  $("moonGrid").innerHTML=
+    stat("Phase",ph.name)+
+    stat("Illuminated",Math.round(ph.illum*100)+"%")+
+    stat("Moon age",ph.age.toFixed(1)+" days")+
+    stat("Altitude now",mp.alt.toFixed(1)+"°"+(mp.alt<0?" (below horizon)":""))+
+    stat("Azimuth now",Math.round(mp.az)+"° "+compass(mp.az))+
+    stat("Distance ≈",Math.round(mp.distKm).toLocaleString()+" km")+
+    stat("Moonrise ≈",fmtT(pick(mc,true)))+stat("Moonset ≈",fmtT(pick(mc,false)))+
+    stat("Next full moon ≈",ph.daysToFull<1?"today/tomorrow":"in "+ph.daysToFull.toFixed(1)+" days")+
+    stat("Next new moon ≈",ph.daysToNew<1?"today/tomorrow":"in "+ph.daysToNew.toFixed(1)+" days");
+  drawStars(ph);
+}
+function drawStars(ph){
+  const c=$("stars"),x=c.getContext("2d"),W=c.width,H=c.height;
+  const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,"#071d42");g.addColorStop(1,"#14509e");
+  x.fillStyle=g;x.fillRect(0,0,W,H);
+  let seed=42;const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+  const dim=1-ph.illum*0.75; /* bright moon washes out faint stars */
+  for(let i=0;i<260;i++){const a=(0.25+rnd()*0.75)*dim;x.fillStyle=`rgba(255,255,255,${a.toFixed(2)})`;
+    x.beginPath();x.arc(rnd()*W,rnd()*H,0.6+rnd()*1.5,0,7);x.fill()}
+  /* Moon disc with phase shadow: waxing lit on the right (Northern hemisphere) */
+  const mx=W-92,my=76,r=42,waxing=ph.age<SYNODIC/2,k=Math.cos(2*Math.PI*ph.age/SYNODIC);
+  x.fillStyle="#f4f8ff";x.beginPath();x.arc(mx,my,r,0,7);x.fill();
+  x.fillStyle="rgba(10,35,80,.92)";x.beginPath();
+  x.ellipse(mx,my,Math.max(1,Math.abs(k)*r),r,0,0,7);
+  if((waxing&&k>0)||(!waxing&&k<0)){x.rect(mx-r,my-r,r,2*r)}else{x.rect(mx,my-r,r,2*r)}
+  x.fill("evenodd");
+  x.fillStyle="rgba(255,255,255,.85)";x.font="15px -apple-system,system-ui";
+  x.fillText(ph.name+" · "+Math.round(ph.illum*100)+"% lit",16,H-16);
+}
+
+function scoreHour(t,cloud,rainP,wind){
+  const sunAlt=sunPos(t,LAT,LON).alt, moon=moonPos(t,LAT,LON), ph=moonPhase(t);
+  if(sunAlt>-6)return null; /* not dark enough */
+  let s=100-(cloud??50)*0.62-(rainP??0)*0.28-Math.max(0,(wind??0)-18)*0.7;
+  if(sunAlt>-12)s-=14; if(sunAlt>-18)s-=8; /* twilight still bright */
+  if(moon.alt>0)s-=ph.illum*14;
+  return Math.max(0,Math.min(100,Math.round(s)));
+}
+function renderForecast(data,fetchedAt,fromCache){
+  const h=data.hourly, off=(data.utc_offset_seconds||0)*1000, rows=[];
+  for(let i=0;i<h.time.length;i++){
+    const t=new Date(Date.parse(h.time[i]+"Z")-off);
+    if(t<new Date(Date.now()-3600000)||t>new Date(Date.now()+20*3600000))continue;
+    const sc=scoreHour(t,h.cloud_cover?.[i],h.precipitation_probability?.[i],h.wind_speed_10m?.[i]);
+    if(sc!==null)rows.push({t,sc,cloud:h.cloud_cover?.[i],rain:h.precipitation_probability?.[i],
+      wind:h.wind_speed_10m?.[i],temp:h.temperature_2m?.[i]});
+  }
+  if(!rows.length){$("best").innerHTML="<p>No properly dark hours in the next 20 hours at this location (summer twilight or polar day). Try again nearer nightfall.</p>";$("hours").innerHTML="";return}
+  let bestI=0,bestAvg=-1;
+  for(let i=0;i<rows.length;i++){
+    const win=rows.slice(i,i+3);if(win.length<2)continue;
+    const avg=win.reduce((a,r)=>a+r.sc,0)/win.length;
+    if(avg>bestAvg){bestAvg=avg;bestI=i}
+  }
+  const win=rows.slice(bestI,bestI+3), end=new Date(win[win.length-1].t.getTime()+3600000);
+  const verdict=bestAvg>=75?"Excellent — get outside":bestAvg>=55?"Good chance of clear spells":bestAvg>=35?"Patchy — worth a look":"Poor — cloud/rain likely wins";
+  $("best").innerHTML=`<p style="font-size:20px"><b>${fmtT(win[0].t)} – ${fmtT(end)}</b> · score <b>${Math.round(bestAvg)}/100</b></p>
+  <p>${verdict}. Moon ${Math.round(moonPhase(new Date()).illum*100)}% lit tonight.</p>
+  <p><small>Forecast ${fromCache?"from cache, fetched ":"fetched "}${new Date(fetchedAt).toLocaleString()} · Open-Meteo · ${LOC}</small></p>`;
+  $("hours").innerHTML="<table><tr><th>Hour</th><th>Score</th><th>Cloud</th><th>Rain %</th><th>Wind</th><th>Temp</th></tr>"+
+    rows.map(r=>`<tr${win.includes(r)?' style="font-weight:700"':""}><td>${fmtT(r.t)}</td><td>${r.sc}</td><td>${r.cloud??"—"}%</td><td>${r.rain??"—"}%</td><td>${r.wind!=null?Math.round(r.wind)+" km/h":"—"}</td><td>${r.temp!=null?Math.round(r.temp)+"°C":"—"}</td></tr>`).join("")+"</table>";
+}
+async function loadForecast(manual){
+  const url="https://api.open-meteo.com/v1/forecast?latitude="+LAT+"&longitude="+LON+
+    "&hourly=temperature_2m,cloud_cover,precipitation_probability,precipitation,wind_speed_10m&forecast_days=3&timezone=auto";
+  try{
+    const r=await fetch(url); if(!r.ok)throw new Error("HTTP "+r.status);
+    const data=await r.json(), fetchedAt=Date.now();
+    localStorage.setItem("glassSkyCache",JSON.stringify({fetchedAt,lat:LAT,lon:LON,loc:LOC,data}));
+    renderForecast(data,fetchedAt,false);
+    $("status").textContent="";
+  }catch(e){
+    try{
+      const c=JSON.parse(localStorage.getItem("glassSkyCache")||"null");
+      if(c&&c.data){renderForecast(c.data,c.fetchedAt,true);
+        $("status").innerHTML='<span class="warn">Offline or forecast failed ('+e.message+') — showing the cached forecast from '+new Date(c.fetchedAt).toLocaleString()+' for '+(c.loc||"saved location")+'.</span>';return}
+    }catch(_){}
+    $("best").innerHTML="<p>Couldn't load the forecast ("+e.message+") and there's no cached copy yet. Astronomy above still works offline.</p>";
+  }
+}
+function setLoc(name,lat,lon){
+  LAT=lat;LON=lon;LOC=name;
+  $("lat").value=lat;$("lon").value=lon;$("locLabel").textContent=name+" · "+lat.toFixed(3)+", "+lon.toFixed(3);
+  localStorage.setItem("glassSkyLoc",JSON.stringify({name,lat,lon}));
+  renderAstro();loadForecast();
+}
+function preset(name,lat,lon){setLoc(name,lat,lon)}
+function applyManual(){
+  const lat=parseFloat($("lat").value),lon=parseFloat($("lon").value);
+  if(!(lat>=-90&&lat<=90&&lon>=-180&&lon<=180)){$("status").textContent="Latitude must be −90…90 and longitude −180…180.";return}
+  setLoc("Manual coordinates",lat,lon);
+}
+function useGPS(){
+  if(!navigator.geolocation){$("status").textContent="Geolocation isn't available in this browser.";return}
+  $("status").textContent="Asking for your location…";
+  navigator.geolocation.getCurrentPosition(
+    p=>setLoc("My location",+p.coords.latitude.toFixed(4),+p.coords.longitude.toFixed(4)),
+    e=>{$("status").textContent="Location not granted ("+e.message+"). Presets and manual coordinates still work."},
+    {timeout:10000});
+}
+$("date").value=new Date().toISOString().slice(0,10);
+$("date").addEventListener("change",renderAstro);
+$("lat").value=LAT;$("lon").value=LON;$("locLabel").textContent=LOC+" · "+LAT.toFixed(3)+", "+LON.toFixed(3);
+renderAstro();loadForecast();
+setInterval(renderAstro,60000);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+</script></body></html>

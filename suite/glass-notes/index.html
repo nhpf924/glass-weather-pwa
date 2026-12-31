@@ -1,13 +1,129 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Glass Notes & Tasks</title><link rel=manifest href=manifest.json><meta name=theme-color content="#a8d4ff"><style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(160deg,#dff1ff,#a8d4ff 55%,#eaf7ff);color:#123;min-height:100vh;padding:18px}
-.card{background:rgba(255,255,255,.55);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);border-radius:28px;padding:20px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:760px;margin:14px auto}
-h1{margin:0 0 6px;font-size:34px;letter-spacing:-.5px}.sub{opacity:.75;margin:0 0 16px}
-button,input,select,textarea{font:inherit;border-radius:16px;border:1px solid rgba(255,255,255,.9);padding:12px 14px;background:rgba(255,255,255,.75)}
-button{background:#1b7cff;color:white;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.7);color:#123}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-a.app{display:block;text-decoration:none;color:#123;background:rgba(255,255,255,.6);border-radius:24px;padding:18px;border:1px solid #fff}
-.big{font-size:48px;font-weight:800}.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff8}
-li{margin:8px 0}small{opacity:.7}
-</style></head><body><main class=card><h1>Glass Notes & Tasks</h1><p class=sub>Minimalist planner, saved on device</p><div class=row><input id=t placeholder="New task / note"><button onclick=add()>Add</button></div><ul id=list></ul><p><small><a href="../">← Glass Suite hub</a> · Works offline after first load where cached · Data stays on this device unless stated</small></p></main><script>let items=JSON.parse(localStorage.gn||'[]');function save(){localStorage.gn=JSON.stringify(items);list.innerHTML=items.map((x,i)=>`<li><label><input type=checkbox ${x.done?'checked':''} onchange="items[${i}].done=this.checked;save()"> ${x.text}</label> <button class=ghost onclick="items.splice(${i},1);save()">✕</button></li>`).join('')}
-function add(){if(t.value)items.push({text:t.value,done:false});t.value='';save()}save();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glass Notes</title><meta name="theme-color" content="#0b6fd6">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Glass Notes">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#07345e;background:linear-gradient(160deg,#dff3ff,#f7fcff 45%,#cfeaff);min-height:100dvh;padding:env(safe-area-inset-top) 14px calc(92px + env(safe-area-inset-bottom))}
+@media(prefers-color-scheme:dark){body{background:linear-gradient(160deg,#06263f,#0a3a5f 55%,#06263f);color:#eaf6ff}.card{background:rgba(10,45,75,.72)!important;border-color:rgba(255,255,255,.22)!important;color:#eaf6ff}input,select,textarea{background:rgba(6,35,60,.9)!important;color:#eaf6ff!important;border-color:#2a6ea3!important}.muted,label{color:#a9d4f2!important}nav{background:rgba(8,40,68,.85)!important}button.secondary{background:rgba(255,255,255,.12)!important;color:#cfeaff!important}}
+header{padding:22px 4px 8px}h1{margin:0;font-size:34px;letter-spacing:-.5px}h2{margin:4px 0 12px;font-size:20px}h3{margin:0 0 6px}.sub{color:#39719e;margin:4px 0}
+.card{background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:16px;margin:12px 0;box-shadow:0 12px 32px rgba(0,90,160,.14)}
+button,input,select,textarea{font:inherit}button{min-height:52px;border:0;border-radius:16px;padding:12px 18px;background:#0b7ee8;color:#fff;font-weight:700;cursor:pointer}button.secondary{background:rgba(255,255,255,.85);color:#075b9e;border:1px solid #b9ddf7}button.danger{background:#e5484d}button.small{min-height:44px;padding:8px 13px;font-size:14px}
+input,select,textarea{width:100%;min-height:52px;border:1px solid #b9ddf7;border-radius:14px;padding:12px;background:rgba(255,255,255,.9);color:#07345e}textarea{min-height:130px;line-height:1.5}label{font-size:13px;font-weight:700;color:#39719e;display:block;margin:10px 0 5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row button{flex:0 1 auto}
+.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#e1f2ff;color:#075b9e;font-size:12px;font-weight:700;margin:2px}.bad{background:#ffe3e3;color:#9b1c1c}.warn{background:#fff1d6;color:#8a5a00}.ok{background:#dff7e8;color:#146c3c}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:4px;background:rgba(255,255,255,.8);backdrop-filter:blur(20px);border:1px solid #fff;border-radius:24px;padding:7px;box-shadow:0 14px 36px rgba(0,80,140,.22);z-index:5}
+nav button{flex:1;background:transparent;color:#39719e;padding:9px 2px;font-size:13px;border-radius:17px}nav button.on{background:#0b7ee8;color:#fff}
+section{display:none}section.on{display:block}.muted{color:#39719e;font-size:14px}.body{white-space:pre-wrap;line-height:1.5}
+.check{width:34px;height:34px;min-height:34px;border-radius:50%;flex:0 0 34px;padding:0;background:rgba(255,255,255,.85);color:#0b7ee8;border:2px solid #7cc4ff;font-size:18px}.check.done{background:#22b573;color:#fff;border-color:#22b573}
+.doneText{text-decoration:line-through;opacity:.55}.task{display:flex;gap:11px;align-items:flex-start}.taskMain{flex:1;min-width:0}
+.filters{display:flex;gap:6px;overflow-x:auto;padding:4px 0}.filters button{flex:1;white-space:nowrap}.filters button.on{background:#07345e}
+@media(min-width:700px){body{max-width:760px;margin:auto}}
+</style></head><body>
+<header><h1>📝 Glass Notes</h1><p class="sub">Notes &amp; tasks planner. No account, no cloud — everything is stored on this device only.</p></header>
+
+<section id="tab-notes" class="on">
+ <div class="card"><h2 id="noteFormTitle">New note</h2><input type="hidden" id="nId">
+  <label>Title</label><input id="nTitle" placeholder="Idea, list, plan…">
+  <label>Note</label><textarea id="nBody" placeholder="Write it down before you forget…"></textarea>
+  <div class="row"><div><label>Tags (comma separated)</label><input id="nTags" placeholder="print, ideas"></div>
+  <div><label>Pinned</label><select id="nPin"><option value="">No</option><option value="1">📌 Pin to top</option></select></div></div>
+  <p class="muted" id="wordCount">0 words</p>
+  <div class="row"><button id="saveNote">Save note</button><button class="secondary" id="clearNote">Clear</button></div></div>
+ <div class="card"><label>Search notes &amp; tags</label><input id="search" type="search" placeholder="🔎 Search…"></div>
+ <div id="noteList"></div>
+</section>
+
+<section id="tab-tasks">
+ <div class="card"><h2 id="taskFormTitle">New task</h2><input type="hidden" id="tId">
+  <label>Task</label><input id="tTitle" placeholder="What needs doing?">
+  <div class="row"><div><label>Due date</label><input id="tDue" type="date"></div>
+  <div><label>Priority</label><select id="tPri"><option value="low">Low</option><option value="med" selected>Medium</option><option value="high">High 🔥</option></select></div></div>
+  <p></p><div class="row"><button id="saveTask">Save task</button><button class="secondary" id="clearTask">Clear</button></div>
+  <p class="muted">No due date = Inbox. Due today = Today. Later = Upcoming.</p></div>
+ <div class="filters" id="filters">
+  <button data-f="inbox" class="secondary">📥 Inbox</button><button data-f="today" class="secondary">☀️ Today</button>
+  <button data-f="upcoming" class="secondary">🗓️ Upcoming</button><button data-f="all" class="secondary on">All</button>
+ </div>
+ <div id="taskList"></div>
+</section>
+
+<section id="tab-data"><div class="card"><h2>Your data</h2>
+ <p>Stored in this browser/app on this device (localStorage). No account, no cloud sync, nobody else can see it — but clearing browser data or deleting the app can delete it, so export a backup now and then.</p>
+ <div id="dataStats" class="muted"></div><p></p>
+ <div class="row"><button id="exportBtn">Export JSON</button><button class="secondary" id="importBtn">Import JSON</button></div>
+ <input type="file" id="importFile" accept="application/json,.json" hidden>
+ <p></p><button class="danger" id="wipeBtn">Delete everything</button></div></section>
+
+<nav><button data-tab="notes" class="on">📝<br>Notes</button><button data-tab="tasks">✅<br>Tasks</button><button data-tab="data">💾<br>Data</button></nav>
+<script>
+"use strict";
+const KEY="glass-notes-v2",$=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+const words=s=>(String(s||"").trim().match(/\S+/g)||[]).length;
+let state;try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!state||!Array.isArray(state.notes)||!Array.isArray(state.tasks))state={notes:[],tasks:[]};
+const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+let filter="all";
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="tab-"+b.dataset.tab));window.scrollTo(0,0)});
+document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b));renderTasks()});
+$("nBody").addEventListener("input",()=>$("wordCount").textContent=words($("nBody").value)+" words");
+$("search").addEventListener("input",renderNotes);
+
+function renderNotes(){
+ const q=$("search").value.trim().toLowerCase();
+ const list=state.notes.filter(n=>!q||(n.title+" "+n.body+" "+(n.tags||[]).join(" ")).toLowerCase().includes(q))
+  .sort((a,b)=>(b.pin-a.pin)||(b.updated-a.updated));
+ $("noteList").innerHTML=list.map(n=>`<div class="card"><h3>${n.pin?"📌 ":""}${esc(n.title||"Untitled")}</h3>
+  ${(n.tags||[]).map(t=>`<span class="pill">#${esc(t)}</span>`).join("")}<span class="pill">${words(n.body)} words</span>
+  <span class="pill">${new Date(n.updated).toLocaleDateString("en-GB")}</span>
+  <p class="body">${esc(n.body)}</p>
+  <div class="row"><button class="small secondary" data-pin="${n.id}">${n.pin?"Unpin":"📌 Pin"}</button>
+  <button class="small secondary" data-edit-note="${n.id}">Edit</button><button class="small danger" data-del-note="${n.id}">Delete</button></div></div>`).join("")
+  ||'<div class="card">No notes yet. Write your first one above. ✍️</div>';
+ document.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>{const n=state.notes.find(x=>x.id===b.dataset.pin);n.pin=!n.pin;save();renderNotes()});
+ document.querySelectorAll("[data-edit-note]").forEach(b=>b.onclick=()=>{const n=state.notes.find(x=>x.id===b.dataset.editNote);$("nId").value=n.id;$("nTitle").value=n.title;$("nBody").value=n.body;$("nTags").value=(n.tags||[]).join(", ");$("nPin").value=n.pin?"1":"";$("noteFormTitle").textContent="Edit note";$("wordCount").textContent=words(n.body)+" words";window.scrollTo(0,0)});
+ document.querySelectorAll("[data-del-note]").forEach(b=>b.onclick=()=>{if(confirm("Delete this note?")){state.notes=state.notes.filter(x=>x.id!==b.dataset.delNote);save();render()}});
+}
+function taskBucket(t){if(!t.due)return"inbox";if(t.due<=todayStr())return"today";return"upcoming"}
+function renderTasks(){
+ const pri={high:0,med:1,low:2},today=todayStr();
+ const list=state.tasks.filter(t=>filter==="all"||taskBucket(t)===filter)
+  .sort((a,b)=>(a.done-b.done)||(pri[a.pri]-pri[b.pri])||String(a.due||"9999").localeCompare(String(b.due||"9999")));
+ $("taskList").innerHTML=list.map(t=>{const overdue=!t.done&&t.due&&t.due<today,dueToday=!t.done&&t.due===today;
+  return `<div class="card"><div class="task"><button class="check ${t.done?"done":""}" data-toggle="${t.id}" aria-label="Mark done">${t.done?"✓":""}</button>
+  <div class="taskMain"><h3 class="${t.done?"doneText":""}">${esc(t.title)}</h3>
+  <span class="pill ${t.pri==="high"?"bad":t.pri==="med"?"warn":"ok"}">${t.pri==="high"?"🔥 High":t.pri==="med"?"Medium":"Low"}</span>
+  ${t.due?`<span class="pill ${overdue?"bad":dueToday?"warn":""}">${overdue?"⚠️ Overdue · ":dueToday?"☀️ Today · ":""}${esc(t.due)}</span>`:'<span class="pill">📥 Inbox</span>'}
+  ${t.done?'<span class="pill ok">Done</span>':""}</div></div>
+  <p></p><div class="row"><button class="small secondary" data-edit-task="${t.id}">Edit</button><button class="small danger" data-del-task="${t.id}">Delete</button></div></div>`}).join("")
+  ||'<div class="card">Nothing here. 🎉</div>';
+ document.querySelectorAll("[data-toggle]").forEach(b=>b.onclick=()=>{const t=state.tasks.find(x=>x.id===b.dataset.toggle);t.done=!t.done;save();render()});
+ document.querySelectorAll("[data-edit-task]").forEach(b=>b.onclick=()=>{const t=state.tasks.find(x=>x.id===b.dataset.editTask);$("tId").value=t.id;$("tTitle").value=t.title;$("tDue").value=t.due||"";$("tPri").value=t.pri;$("taskFormTitle").textContent="Edit task";window.scrollTo(0,0)});
+ document.querySelectorAll("[data-del-task]").forEach(b=>b.onclick=()=>{if(confirm("Delete this task?")){state.tasks=state.tasks.filter(x=>x.id!==b.dataset.delTask);save();render()}});
+}
+function render(){renderNotes();renderTasks();
+ const open=state.tasks.filter(t=>!t.done).length,over=state.tasks.filter(t=>!t.done&&t.due&&t.due<todayStr()).length;
+ $("dataStats").textContent=`${state.notes.length} notes · ${state.tasks.length} tasks (${open} open${over?", "+over+" overdue":""})`;}
+function clearNote(){$("nId").value="";$("nTitle").value="";$("nBody").value="";$("nTags").value="";$("nPin").value="";$("noteFormTitle").textContent="New note";$("wordCount").textContent="0 words"}
+$("clearNote").onclick=clearNote;
+$("saveNote").onclick=()=>{if(!$("nTitle").value.trim()&&!$("nBody").value.trim())return alert("Write something first.");
+ const n={id:$("nId").value||uid(),title:$("nTitle").value.trim(),body:$("nBody").value,tags:$("nTags").value.split(",").map(s=>s.trim().replace(/^#/,"")).filter(Boolean),pin:!!$("nPin").value,updated:Date.now()};
+ const i=state.notes.findIndex(x=>x.id===n.id);if(i>=0)state.notes[i]=n;else state.notes.push(n);save();clearNote();render()};
+function clearTask(){$("tId").value="";$("tTitle").value="";$("tDue").value="";$("tPri").value="med";$("taskFormTitle").textContent="New task"}
+$("clearTask").onclick=clearTask;
+$("saveTask").onclick=()=>{if(!$("tTitle").value.trim())return alert("Give the task a name.");
+ const old=state.tasks.find(x=>x.id===$("tId").value);
+ const t={id:$("tId").value||uid(),title:$("tTitle").value.trim(),due:$("tDue").value,pri:$("tPri").value,done:old?old.done:false};
+ const i=state.tasks.findIndex(x=>x.id===t.id);if(i>=0)state.tasks[i]=t;else state.tasks.push(t);save();clearTask();render()};
+$("exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"glass-notes",version:2,exportedAt:new Date().toISOString(),...state},null,2)],{type:"application/json"}));a.download="glass-notes-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!Array.isArray(d.notes)||!Array.isArray(d.tasks))throw 0;
+ if(confirm(`Import ${d.notes.length} notes and ${d.tasks.length} tasks? This replaces current data.`)){state={notes:d.notes,tasks:d.tasks};save();render()}}).catch(()=>alert("That file isn't a Glass Notes backup."));e.target.value=""};
+$("wipeBtn").onclick=()=>{if(confirm("Delete ALL notes and tasks on this device?")&&confirm("Really sure? Export a backup first if in doubt.")){state={notes:[],tasks:[]};save();render()}};
+render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>

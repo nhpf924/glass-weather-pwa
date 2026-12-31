@@ -1,17 +1,264 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Glass Darts</title><link rel=manifest href=manifest.json><meta name=theme-color content="#a8d4ff"><style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(160deg,#dff1ff,#a8d4ff 55%,#eaf7ff);color:#123;min-height:100vh;padding:18px}
-.card{background:rgba(255,255,255,.55);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);border-radius:28px;padding:20px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:760px;margin:14px auto}
-h1{margin:0 0 6px;font-size:34px;letter-spacing:-.5px}.sub{opacity:.75;margin:0 0 16px}
-button,input,select,textarea{font:inherit;border-radius:16px;border:1px solid rgba(255,255,255,.9);padding:12px 14px;background:rgba(255,255,255,.75)}
-button{background:#1b7cff;color:white;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.7);color:#123}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-a.app{display:block;text-decoration:none;color:#123;background:rgba(255,255,255,.6);border-radius:24px;padding:18px;border:1px solid #fff}
-.big{font-size:48px;font-weight:800}.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff8}
-li{margin:8px 0}small{opacity:.7}
-</style></head><body><main class=card><h1>Glass Darts</h1><p class=sub>501 scorer + checkout helper</p><div class=row><div><small>You</small><div class=big id=a>501</div></div><div><small>Opponent</small><div class=big id=b>501</div></div></div>
-<p id=turn>Your throw</p><div class=row><input id=score type=number min=0 max=180 placeholder="Score e.g. 85"><button onclick=throwD()>Throw</button></div>
-<p>Checkout: <b id=out>—</b></p><button class=ghost onclick=reset()>Reset leg</button><ul id=log></ul><p><small><a href="../">← Glass Suite hub</a> · Works offline after first load where cached · Data stays on this device unless stated</small></p></main><script>let s=[501,501],t=0;const co={170:'T20 T20 Bull',167:'T20 T19 Bull',164:'T20 T18 Bull',161:'T20 T17 Bull',160:'T20 T20 D20',100:'T20 D20',80:'T20 D10',60:'20 D20',40:'D20',32:'D16',16:'D8'};
-function upd(){a.textContent=s[0];b.textContent=s[1];turn.textContent=t?'Opponent throw':'Your throw';out.textContent=co[s[t]]||(s[t]<=170?'Set up a double':'—')}
-function throwD(){let v=+score.value||0;if(v<0||v>180)return alert('0–180');let n=s[t]-v;if(n<0||n==1){log.innerHTML='<li>Bust</li>'+log.innerHTML}else{s[t]=n;log.innerHTML=`<li>${t?'Opp':'You'} scored ${v} → ${n}</li>`+log.innerHTML;if(n==0)alert(t?'Opponent wins':'You win! 🎯')}t=1-t;score.value='';upd()}
-function reset(){s=[501,501];t=0;log.innerHTML='';upd()}upd();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glass Darts</title><link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<meta name="theme-color" content="#7db9f2"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Glass Darts">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#0d2b4c;min-height:100vh;padding:max(14px,env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(600px 400px at 15% 0%,#fff 0,transparent 60%),linear-gradient(160deg,#e8f5ff,#a9d3f7 55%,#eaf7ff)}
+.wrap{max-width:640px;margin:0 auto}h1{margin:4px 0 2px;font-size:34px;letter-spacing:-.5px}.sub{color:#3d648c;margin:0 0 14px}
+.card{background:rgba(255,255,255,.58);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.85);border-radius:26px;padding:16px;margin:0 0 14px;box-shadow:0 16px 40px rgba(31,90,160,.18)}
+h2{font-size:17px;margin:0 0 10px}label{font-size:13px;color:#3d648c;display:block;margin:8px 0 4px}
+input,select{width:100%;padding:13px;border-radius:14px;border:1px solid rgba(70,130,190,.35);background:rgba(255,255,255,.8);font-size:17px;color:#0d2b4c}
+.row{display:flex;gap:10px}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+button{border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.72);color:#0d2b4c;border-radius:16px;padding:14px 10px;font-size:16px;font-weight:600;min-height:52px;cursor:pointer;box-shadow:0 4px 14px rgba(31,90,160,.12)}
+button:active{transform:scale(.98)}button.primary{background:linear-gradient(180deg,#4a9be8,#2473c9);color:#fff;border-color:#2473c9}
+button.on{background:#2473c9;color:#fff}button:disabled{opacity:.4}
+.player{border-radius:20px;padding:14px;background:rgba(255,255,255,.55);border:2px solid transparent}
+.player.turn{border-color:#2473c9;background:rgba(255,255,255,.9);box-shadow:0 8px 24px rgba(36,115,201,.25)}
+.rem{font-size:46px;font-weight:800;line-height:1}.pname{font-weight:700;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meta{font-size:13px;color:#3d648c;margin-top:6px;line-height:1.5}
+.pad{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.pad button{padding:13px 2px;font-size:17px}
+.seg{display:flex;background:rgba(255,255,255,.6);border-radius:16px;padding:4px;gap:4px}.seg button{flex:1;box-shadow:none;border:0;background:transparent}
+.seg button.on{background:#2473c9;color:#fff}
+.banner{font-size:18px;font-weight:700;text-align:center;padding:6px}.checkout{text-align:center;font-size:20px;font-weight:700;color:#1760ad;min-height:28px;padding:8px 0}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:7px 4px;text-align:right;border-bottom:1px solid rgba(70,130,190,.18)}th:first-child,td:first-child{text-align:left}
+.log{max-height:240px;overflow:auto;font-size:14px;line-height:1.7}.small{font-size:13px;color:#3d648c;line-height:1.5}
+.hidden{display:none!important}.visitdarts{text-align:center;font-size:19px;font-weight:700;min-height:26px;padding:8px 0}
+</style></head><body><div class="wrap">
+<h1>🎯 Glass Darts</h1><p class="sub">501 · legs &amp; sets · real checkout routes · stats saved on this device</p>
+<section class="card"><h2>New match</h2>
+<div class="row"><div><label>Game</label><select id="cfgStart"><option>301</option><option selected>501</option><option>701</option></select></div>
+<div><label>Players</label><select id="cfgPlayers"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div></div>
+<div id="nameFields"></div>
+<div class="row"><div><label>Legs to win a set</label><select id="cfgLegs"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></div>
+<div><label>Sets to win match</label><select id="cfgSets"><option selected>1</option><option>2</option><option>3</option></select></div></div>
+<div class="row"><div><label>Finish</label><select id="cfgOut"><option value="double" selected>Double out</option><option value="straight">Straight out</option></select></div>
+<div><label>Sound (off by default)</label><select id="cfgSound"><option value="0" selected>Off</option><option value="1">On</option></select></div></div>
+<p><button class="primary" id="startBtn" style="width:100%">Start match</button></p>
+<p class="small">A match in progress is restored automatically below. Starting a new match replaces it.</p></section>
+<section class="card"><div class="banner" id="banner">No match yet — set one up above.</div>
+<div class="grid" id="players"></div><div class="checkout" id="checkoutHint"></div>
+<div class="seg"><button id="modeVisit" class="on">Visit score</button><button id="modeDart">Dart by dart</button></div>
+<div id="visitPanel"><label>Visit total (0–180) for <span class="turnName"></span></label>
+<div class="row"><input id="visitScore" type="number" inputmode="numeric" min="0" max="180" placeholder="e.g. 85">
+<button class="primary" id="addVisit" style="flex:0 0 38%">Add visit</button></div>
+<div class="pad" style="margin-top:10px" id="quickPad"></div></div>
+<div id="dartPanel" class="hidden"><div class="visitdarts" id="visitDarts">—</div>
+<div class="seg" id="multSeg"><button data-m="1" class="on">Single</button><button data-m="2">Double</button><button data-m="3">Treble</button></div>
+<div class="pad" id="dartPad" style="margin-top:10px"></div>
+<div class="row" style="margin-top:10px"><button id="missBtn">Miss (0)</button><button id="undoDart">Undo dart</button></div>
+<p class="small">Tap multiplier, then segment. 25 = outer bull, Bull = 50 (counts as a double). Visit commits after 3 darts, a finish, or a bust.</p></div>
+<div class="row" style="margin-top:12px"><button id="undoVisit">↩ Undo last visit</button><button id="resetMatch">Reset match</button></div></section>
+<section class="card"><h2>Stats (this match, saved)</h2><div id="statsTable"><p class="small">No stats yet.</p></div>
+<p class="small">Checkout % = legs finished ÷ visits started on a finishable score (≤170, not a bogey). First-9 = average over each player's first 3 visits of every leg.</p></section>
+<section class="card"><h2>Checkout chart (170 → 2)</h2>
+<div class="row"><input id="coLookup" type="number" inputmode="numeric" min="2" max="170" placeholder="Remaining, e.g. 121"><button id="coBtn" style="flex:0 0 38%">Look up</button></div>
+<div class="checkout" id="coResult"></div>
+<details><summary style="font-weight:600;padding:8px 0">Full chart</summary><div class="log" id="coChart"></div></details></section>
+<section class="card"><h2>Practice</h2>
+<div class="seg"><button id="pracClock" class="on">Around the clock</button><button id="pracCo">Checkout 41–170</button></div>
+<div id="clockPanel"><div class="banner" id="clockTarget">Target: 1</div><p class="small" id="clockMeta" style="text-align:center"></p>
+<div class="row"><button class="primary" id="clockHit">Hit ✓</button><button id="clockMiss">Miss</button><button id="clockReset">Restart</button></div>
+<p class="small">Hit 1→20 in order, then the bull. Any single/double/treble of the number counts.</p></div>
+<div id="coPracPanel" class="hidden"><div class="banner" id="coPracTarget">—</div><div class="checkout" id="coPracHint"></div>
+<label>Your 3-dart visit total</label><div class="row"><input id="coPracScore" type="number" inputmode="numeric" min="0" max="180">
+<button class="primary" id="coPracGo" style="flex:0 0 38%">Throw</button></div>
+<p class="small" id="coPracMeta" style="text-align:center"></p>
+<button id="coPracNew" style="width:100%">New random checkout</button>
+<p class="small">Exact total = finished (be honest about the double!). Over, or leaving 1, is a bust and the target resets. Otherwise keep throwing at what's left.</p></div></section>
+<section class="card"><h2>Leg history</h2><div class="log" id="history"><span class="small">Nothing yet.</span></div></section>
+<p class="small" style="text-align:center">Glass Darts v2 · works offline once loaded · add to Home Screen to install</p></div>
+<script>
+"use strict";
+/* ===== checkout engine (pure, testable) ===== */
+function dartLabel(d){if(d.score===50)return"Bull";if(d.score===25)return"25";return(d.mult===3?"T":d.mult===2?"D":"")+d.seg;}
+function allDarts(){var a=[],s;for(s=20;s>=1;s--)a.push({seg:s,mult:3,score:s*3});a.push({seg:25,mult:2,score:50});
+ for(s=20;s>=1;s--)a.push({seg:s,mult:2,score:s*2});a.push({seg:25,mult:1,score:25});
+ for(s=20;s>=1;s--)a.push({seg:s,mult:1,score:s});return a;}
+var FINISHERS=[];for(var f=20;f>=1;f--)FINISHERS.push({seg:f,mult:2,score:f*2});FINISHERS.push({seg:25,mult:2,score:50});
+function setupDarts(){var a=[],s;for(s=20;s>=1;s--)a.push({seg:s,mult:3,score:s*3});
+ a.push({seg:25,mult:2,score:50});for(s=20;s>=1;s--)a.push({seg:s,mult:2,score:s*2});a.push({seg:25,mult:1,score:25});
+ for(s=20;s>=1;s--)a.push({seg:s,mult:1,score:s});return a;}
+var DOUBLE_PREF={20:100,16:96,18:90,12:86,10:84,8:82,14:78,6:74,4:70,15:66,17:60,19:55,13:50,11:46,9:42,7:38,5:30,3:20,2:10,1:0,25:88};
+function setupPref(d){return d.score/3+(d.mult===3?5:d.mult===2?-4:0);}
+function checkoutRoute(rem,dartsLeft,doubleOut){
+ if(rem<2||rem>170)return null;dartsLeft=dartsLeft||3;
+ var finishers=doubleOut===false?allDarts():FINISHERS,finByScore={},i;
+ finishers.forEach(function(d){if(!(d.score in finByScore))finByScore[d.score]=d;});
+ var best=null,bestScore=-1e9;
+ function consider(route){var sc=-1000*route.length,i2;
+  for(i2=0;i2<route.length-1;i2++)sc+=setupPref(route[i2]);
+  var last=route[route.length-1];
+  sc+=last.mult===2?(DOUBLE_PREF[last.seg]||0):last.score/3;
+  if(sc>bestScore){bestScore=sc;best=route;}}
+ if(finByScore[rem])consider([finByScore[rem]]);
+ if(dartsLeft>=2){var setups=setupDarts(),a,b;
+  for(a=0;a<setups.length;a++){var left=rem-setups[a].score;
+   if(left>=2&&finByScore[left])consider([setups[a],finByScore[left]]);}
+  if(dartsLeft>=3)for(a=0;a<setups.length;a++)for(b=0;b<setups.length;b++){
+   var l2=rem-setups[a].score-setups[b].score;
+   if(l2>=2&&finByScore[l2])consider([setups[a],setups[b],finByScore[l2]]);}}
+ return best;}
+function routeText(rem,dartsLeft,doubleOut){var r=checkoutRoute(rem,dartsLeft,doubleOut);return r?r.map(dartLabel).join(" · "):null;}
+if(typeof globalThis!=="undefined")globalThis.GlassDarts={checkoutRoute:checkoutRoute,routeText:routeText,dartLabel:dartLabel};
+
+/* ===== app (browser only) ===== */
+if(typeof document!=="undefined"){
+var $=function(id){return document.getElementById(id);};
+var LS="glassDartsV2",PLS="glassDartsPracticeV2";
+var state=null,mode="visit",mult=1,curDarts=[];
+function blankStats(){return{legsWon:0,setsWon:0,visits:0,darts:0,points:0,first9Points:0,first9Darts:0,n180:0,tonPlus:0,highCheckout:0,coAttempts:0,coHits:0};}
+function save(){try{localStorage.setItem(LS,JSON.stringify(state));}catch(e){}}
+function load(){try{state=JSON.parse(localStorage.getItem(LS));}catch(e){state=null;}}
+function beep(f){if(!state||!state.sound)return;try{var ctx=beep.ctx||(beep.ctx=new(window.AudioContext||window.webkitAudioContext)());
+ var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f||660;g.gain.value=.08;o.connect(g);g.connect(ctx.destination);
+ o.start();g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);o.stop(ctx.currentTime+.2);}catch(e){}}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function nameFields(){var n=+$("cfgPlayers").value,h="";for(var i=0;i<n;i++)
+ h+='<label>Player '+(i+1)+' name</label><input id="name'+i+'" maxlength="18" value="'+(i===0?"Noah":"Player "+(i+1))+'">';
+ $("nameFields").innerHTML=h;}
+function startMatch(){var n=+$("cfgPlayers").value,names=[];
+ for(var i=0;i<n;i++)names.push(($("name"+i).value||"").trim()||("Player "+(i+1)));
+ state={start:+$("cfgStart").value,legsToWin:+$("cfgLegs").value,setsToWin:+$("cfgSets").value,
+  doubleOut:$("cfgOut").value==="double",sound:$("cfgSound").value==="1",
+  players:names.map(function(nm){return{name:nm,remaining:+$("cfgStart").value,legs:0,sets:0,stats:blankStats()};}),
+  turn:0,legStarter:0,setStarter:0,legNum:1,setNum:1,legVisits:names.map(function(){return 0;}),
+  history:[],undoStack:[],winner:null,lastMsg:"Leg 1 — "+names[0]+" to throw first."};
+ curDarts=[];save();render();beep(880);}
+function snapshot(){state.undoStack.push(JSON.stringify(state));if(state.undoStack.length>60)state.undoStack.shift();}
+function log(msg){state.history.unshift("Set "+state.setNum+" · Leg "+state.legNum+" — "+msg);}
+/* Commit one visit. dartsUsed<=3, finishDart = last dart object or null (visit-score mode). */
+function commitVisit(score,dartsUsed,finishDart,label){
+ if(!state||state.winner!==null)return;
+ var p=state.players[state.turn],before=p.remaining,after=before-score;
+ var bust=after<0||after===1||(after===0&&state.doubleOut&&finishDart&&finishDart.mult!==2);
+ snapshot();
+ var st=p.stats;st.visits++;st.darts+=dartsUsed;
+ if(state.legVisits[state.turn]<3){st.first9Points+=bust?0:score;st.first9Darts+=dartsUsed;}
+ state.legVisits[state.turn]++;
+ if(checkoutRoute(before,3,state.doubleOut))st.coAttempts++;
+ if(bust){state.lastMsg="💥 Bust! "+p.name+" stays on "+before+".";
+  log(p.name+" bust ("+(label||score)+") on "+before);beep(180);}
+ else{p.remaining=after;st.points+=score;
+  if(score===180)st.n180++;if(score>=100)st.tonPlus++;
+  if(after===0){st.coHits++;if(before>st.highCheckout)st.highCheckout=before;winLeg(p,before);curDarts=[];save();render();return;}
+  state.lastMsg=p.name+" scored "+score+" → "+after+" left.";log(p.name+" "+(label||score)+" → "+after);beep(score>=100?990:660);}
+ state.turn=(state.turn+1)%state.players.length;curDarts=[];save();render();}
+function winLeg(p,checkout){var st=p.stats;st.legsWon++;p.legs++;
+ log("🏆 "+p.name+" wins the leg with a "+checkout+" checkout!");
+ state.lastMsg="🏆 "+p.name+" takes the leg ("+checkout+" checkout)!";beep(1320);
+ if(p.legs>=state.legsToWin){p.sets++;st.setsWon++;log("🏆 "+p.name+" wins set "+state.setNum+"!");
+  if(p.sets>=state.setsToWin){state.winner=state.players.indexOf(p);
+   state.lastMsg="👑 "+p.name+" wins the match "+p.sets+" set(s)! Start a new match above to play again.";return;}
+  state.players.forEach(function(q){q.legs=0;});state.setNum++;
+  state.setStarter=(state.setStarter+1)%state.players.length;state.legStarter=state.setStarter;}
+ else state.legStarter=(state.legStarter+1)%state.players.length;
+ state.legNum++;state.players.forEach(function(q){q.remaining=state.start;});
+ state.legVisits=state.players.map(function(){return 0;});state.turn=state.legStarter;
+ state.lastMsg+=" Leg "+state.legNum+": "+state.players[state.turn].name+" throws first.";}
+function render(){
+ var has=!!state;
+ $("undoVisit").disabled=!has||!state.undoStack.length;$("resetMatch").disabled=!has;
+ if(!has){$("banner").textContent="No match yet — set one up above.";$("players").innerHTML="";
+  $("checkoutHint").textContent="";$("statsTable").innerHTML='<p class="small">No stats yet.</p>';
+  $("history").innerHTML='<span class="small">Nothing yet.</span>';return;}
+ $("banner").textContent=state.lastMsg||"";
+ $("players").innerHTML=state.players.map(function(p,i){
+  return '<div class="player'+(i===state.turn&&state.winner===null?" turn":"")+'"><div class="pname">'+esc(p.name)+
+  (i===state.legStarter?' <span title="throws first this leg">•</span>':"")+'</div><div class="rem">'+p.remaining+'</div>'+
+  '<div class="meta">Legs '+p.legs+"/"+state.legsToWin+" · Sets "+p.sets+"/"+state.setsToWin+
+  "<br>Avg "+avg(p.stats).toFixed(1)+" · 180s "+p.stats.n180+"</div></div>";}).join("");
+ document.querySelectorAll(".turnName").forEach(function(e){e.textContent=state.players[state.turn].name;});
+ var rem=state.players[state.turn].remaining,dartsLeft=mode==="dart"?3-curDarts.length:3;
+ var inVisit=mode==="dart"?curDarts.reduce(function(s,d){return s+d.score;},0):0;
+ var r=state.winner===null?routeText(rem-inVisit,dartsLeft,state.doubleOut):null;
+ $("checkoutHint").textContent=state.winner!==null?"":r?("Checkout: "+r):
+  (rem-inVisit<=170?"No finish from "+(rem-inVisit)+" — set up a double.":"");
+ $("visitDarts").textContent=curDarts.length?curDarts.map(dartLabel).join(" · ")+"  =  "+inVisit:"—";
+ var rows=state.players.map(function(p){var s=p.stats;
+  return "<tr><td><b>"+esc(p.name)+"</b></td><td>"+s.legsWon+"</td><td>"+s.visits+"</td><td>"+s.darts+"</td><td>"+
+  avg(s).toFixed(1)+"</td><td>"+(s.first9Darts?(s.first9Points/s.first9Darts*3).toFixed(1):"—")+"</td><td>"+s.n180+
+  "</td><td>"+s.tonPlus+"</td><td>"+(s.highCheckout||"—")+"</td><td>"+
+  (s.coAttempts?Math.round(s.coHits/s.coAttempts*100)+"% ("+s.coHits+"/"+s.coAttempts+")":"—")+"</td></tr>";}).join("");
+ $("statsTable").innerHTML="<table><tr><th>Player</th><th>Legs</th><th>Visits</th><th>Darts</th><th>3-dart avg</th><th>First-9</th><th>180</th><th>100+</th><th>High out</th><th>Checkout %</th></tr>"+rows+"</table>";
+ $("history").innerHTML=state.history.length?state.history.map(function(h){return "<div>"+esc(h)+"</div>";}).join(""):'<span class="small">Nothing yet.</span>';}
+function avg(s){return s.darts?s.points/s.darts*3:0;}
+/* visit-score mode */
+function addVisitScore(v){if(!state||state.winner!==null){alert("Start a match first.");return;}
+ if(isNaN(v)||v<0||v>180){alert("Enter a visit score from 0 to 180.");return;}
+ var p=state.players[state.turn];
+ if(v===p.remaining&&state.doubleOut&&!confirm("Finished exactly on "+v+". Was the last dart a double (or bull)?\nOK = yes, leg won. Cancel = no double, bust."))
+  {commitVisit(v,3,{seg:1,mult:1,score:1},v+" (no double)");return;}
+ commitVisit(v,3,null,String(v));}
+$("addVisit").onclick=function(){addVisitScore(parseInt($("visitScore").value,10));$("visitScore").value="";};
+$("visitScore").addEventListener("keydown",function(e){if(e.key==="Enter")$("addVisit").click();});
+[26,41,45,60,81,85,100,121,140,180].forEach(function(v){var b=document.createElement("button");b.textContent=v;
+ b.onclick=function(){addVisitScore(v);};$("quickPad").appendChild(b);});
+/* dart-by-dart mode */
+function setMode(m){mode=m;curDarts=[];$("modeVisit").classList.toggle("on",m==="visit");
+ $("modeDart").classList.toggle("on",m==="dart");$("visitPanel").classList.toggle("hidden",m!=="visit");
+ $("dartPanel").classList.toggle("hidden",m!=="dart");render();}
+$("modeVisit").onclick=function(){setMode("visit");};$("modeDart").onclick=function(){setMode("dart");};
+document.querySelectorAll("#multSeg button").forEach(function(b){b.onclick=function(){mult=+b.dataset.m;
+ document.querySelectorAll("#multSeg button").forEach(function(x){x.classList.toggle("on",x===b);});};});
+function throwDart(d){if(!state||state.winner!==null){alert("Start a match first.");return;}
+ curDarts.push(d);var total=curDarts.reduce(function(s,x){return s+x.score;},0);
+ var rem=state.players[state.turn].remaining,after=rem-total;
+ var bust=after<0||after===1||(after===0&&state.doubleOut&&d.mult!==2);
+ if(bust||after===0||curDarts.length===3){
+  commitVisit(total,curDarts.length,d,curDarts.map(dartLabel).join(" ")+" = "+total);}
+ else render();}
+for(var seg=1;seg<=20;seg++)(function(s){var b=document.createElement("button");b.textContent=s;
+ b.onclick=function(){throwDart({seg:s,mult:mult,score:s*mult});};$("dartPad").appendChild(b);})(seg);
+[["25",{seg:25,mult:1,score:25}],["Bull",{seg:25,mult:2,score:50}]].forEach(function(pair){
+ var b=document.createElement("button");b.textContent=pair[0];b.onclick=function(){throwDart(pair[1]);};$("dartPad").appendChild(b);});
+$("missBtn").onclick=function(){throwDart({seg:0,mult:1,score:0});};
+$("undoDart").onclick=function(){curDarts.pop();render();};
+$("undoVisit").onclick=function(){if(!state||!state.undoStack.length)return;
+ var stack=state.undoStack;state=JSON.parse(stack.pop());state.undoStack=stack;curDarts=[];save();render();};
+$("resetMatch").onclick=function(){if(confirm("Reset this match and its stats?")){state=null;curDarts=[];
+ try{localStorage.removeItem(LS);}catch(e){}render();}};
+$("startBtn").onclick=function(){if(state&&state.history.length&&!confirm("Replace the current match?"))return;startMatch();};
+$("cfgPlayers").onchange=nameFields;nameFields();
+/* checkout chart + lookup */
+(function(){var h="";for(var r=170;r>=2;r--){var t=routeText(r,3,true);
+ h+="<div><b>"+r+"</b> — "+(t||"no finish (bogey)")+"</div>";}$("coChart").innerHTML=h;})();
+$("coBtn").onclick=function(){var r=parseInt($("coLookup").value,10),t=routeText(r,3,true);
+ $("coResult").textContent=isNaN(r)?"Enter 2–170.":t?(r+": "+t):(r+": no 3-dart finish — set it up.");};
+/* practice */
+var prac={clockTarget:1,clockDarts:0,clockHits:0,coTarget:0,coStart:0,coVisits:0,coDone:0,coTried:0};
+try{var savedP=JSON.parse(localStorage.getItem(PLS));if(savedP)prac=savedP;}catch(e){}
+function savePrac(){try{localStorage.setItem(PLS,JSON.stringify(prac));}catch(e){}}
+function renderPrac(){$("clockTarget").textContent=prac.clockTarget>21?"🎉 Clock complete!":
+ "Target: "+(prac.clockTarget===21?"Bull":prac.clockTarget);
+ $("clockMeta").textContent=prac.clockDarts?("Darts: "+prac.clockDarts+" · Hits: "+prac.clockHits+
+  " · Hit rate: "+Math.round(prac.clockHits/prac.clockDarts*100)+"%"):"";
+ $("coPracTarget").textContent=prac.coTarget?("Checkout: "+prac.coTarget):"Tap below for a target";
+ $("coPracHint").textContent=prac.coTarget?(routeText(prac.coTarget,3,true)||""):"";
+ $("coPracMeta").textContent=prac.coTried?("Finished "+prac.coDone+" of "+prac.coTried+" targets"):"";savePrac();}
+$("clockHit").onclick=function(){if(prac.clockTarget>21)return;prac.clockDarts++;prac.clockHits++;
+ prac.clockTarget++;if(prac.clockTarget===22)prac.clockTarget=99;renderPrac();};
+$("clockMiss").onclick=function(){if(prac.clockTarget>21)return;prac.clockDarts++;renderPrac();};
+$("clockReset").onclick=function(){prac.clockTarget=1;prac.clockDarts=0;prac.clockHits=0;renderPrac();};
+function newCoTarget(){var bogey={159:1,162:1,163:1,165:1,166:1,168:1,169:1},t;
+ do{t=41+Math.floor(Math.random()*130);}while(bogey[t]);
+ prac.coTarget=t;prac.coStart=t;prac.coVisits=0;prac.coTried++;renderPrac();}
+$("coPracNew").onclick=newCoTarget;
+$("coPracGo").onclick=function(){if(!prac.coTarget){newCoTarget();return;}
+ var v=parseInt($("coPracScore").value,10);if(isNaN(v)||v<0||v>180){alert("0–180");return;}
+ $("coPracScore").value="";prac.coVisits++;
+ if(v===prac.coTarget){prac.coDone++;alert("🎯 Finished "+prac.coStart+" in "+prac.coVisits+" visit(s)!");newCoTarget();return;}
+ if(v>prac.coTarget||prac.coTarget-v===1){alert("Bust — target resets to "+prac.coStart+".");
+  prac.coTarget=prac.coStart;prac.coVisits=0;renderPrac();return;}
+ prac.coTarget-=v;renderPrac();};
+$("pracClock").onclick=function(){$("pracClock").classList.add("on");$("pracCo").classList.remove("on");
+ $("clockPanel").classList.remove("hidden");$("coPracPanel").classList.add("hidden");};
+$("pracCo").onclick=function(){$("pracCo").classList.add("on");$("pracClock").classList.remove("on");
+ $("coPracPanel").classList.remove("hidden");$("clockPanel").classList.add("hidden");
+ if(!prac.coTarget)newCoTarget();};
+load();render();renderPrac();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+}
+</script></body></html>

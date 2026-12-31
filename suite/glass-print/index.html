@@ -1,15 +1,190 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Glass Print</title><link rel=manifest href=manifest.json><meta name=theme-color content="#a8d4ff"><style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(160deg,#dff1ff,#a8d4ff 55%,#eaf7ff);color:#123;min-height:100vh;padding:18px}
-.card{background:rgba(255,255,255,.55);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);border-radius:28px;padding:20px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:760px;margin:14px auto}
-h1{margin:0 0 6px;font-size:34px;letter-spacing:-.5px}.sub{opacity:.75;margin:0 0 16px}
-button,input,select,textarea{font:inherit;border-radius:16px;border:1px solid rgba(255,255,255,.9);padding:12px 14px;background:rgba(255,255,255,.75)}
-button{background:#1b7cff;color:white;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.7);color:#123}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-a.app{display:block;text-decoration:none;color:#123;background:rgba(255,255,255,.6);border-radius:24px;padding:18px;border:1px solid #fff}
-.big{font-size:48px;font-weight:800}.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff8}
-li{margin:8px 0}small{opacity:.7}
-</style></head><body><main class=card><h1>Glass Print</h1><p class=sub>Filament tracker, print log & cost calculator</p><h3>Add filament</h3><div class=row><input id=name placeholder="PLA+ Blue"><input id=grams type=number placeholder="Grams left"><input id=price type=number placeholder="Price £"></div><p><button onclick=add()>Add spool</button></p><ul id=list></ul>
-<h3>Print cost</h3><div class=row><input id=used type=number placeholder="Grams used"><input id=hours type=number placeholder="Hours"><button onclick=cost()>Calculate</button></div><p id=result></p><p><small><a href="../">← Glass Suite hub</a> · Works offline after first load where cached · Data stays on this device unless stated</small></p></main><script>let spools=JSON.parse(localStorage.gp||'[]');function save(){localStorage.gp=JSON.stringify(spools);list.innerHTML=spools.map((s,i)=>`<li>${s.name}: ${s.grams}g · £${(+s.price).toFixed(2)} <button class=ghost onclick="spools.splice(${i},1);save()">✕</button></li>`).join('')}
-function add(){spools.push({name:name.value||'Filament',grams:+grams.value||0,price:+price.value||0});save()}
-function cost(){let per=spools[0]?spools[0].price/Math.max(spools[0].grams,1):0.04;result.textContent='Estimated cost £'+((+used.value||0)*per+(+hours.value||0)*0.05).toFixed(2)+' (filament + ~5p/hr power)'}save();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
+<!doctype html>
+<html lang="en-GB"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glass Print</title><meta name="theme-color" content="#0b6fd6">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Glass Print">
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#07345e;background:linear-gradient(160deg,#dff3ff,#f7fcff 45%,#cfeaff);min-height:100dvh;padding:env(safe-area-inset-top) 14px calc(86px + env(safe-area-inset-bottom))}
+header{padding:22px 4px 8px}h1{margin:0;font-size:34px;letter-spacing:-.5px}h2{margin:4px 0 12px;font-size:20px}h3{margin:0 0 6px}.sub{color:#39719e;margin:4px 0}
+.card{background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.9);border-radius:24px;padding:16px;margin:12px 0;box-shadow:0 12px 32px rgba(0,90,160,.14)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat b{font-size:26px;display:block}.stat span{color:#39719e;font-size:13px}
+button,input,select,textarea{font:inherit}button{min-height:48px;border:0;border-radius:16px;padding:11px 16px;background:#0b7ee8;color:#fff;font-weight:700;cursor:pointer}button.secondary{background:rgba(255,255,255,.8);color:#075b9e;border:1px solid #b9ddf7}button.danger{background:#e5484d}button.small{min-height:40px;padding:7px 12px;font-size:14px}
+input,select,textarea{width:100%;min-height:48px;border:1px solid #b9ddf7;border-radius:14px;padding:11px;background:rgba(255,255,255,.88);color:#07345e}textarea{min-height:84px}label{font-size:13px;font-weight:700;color:#39719e;display:block;margin:10px 0 5px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row button{flex:0 1 auto}
+.pill{display:inline-block;padding:4px 9px;border-radius:999px;background:#e1f2ff;font-size:12px;font-weight:700;margin:2px}.warn{background:#fff1d6;color:#8a5a00}.bad{background:#ffe3e3;color:#9b1c1c}.ok{background:#dff7e8;color:#146c3c}
+.bar{height:10px;background:#dceef9;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,#0b7ee8,#39c2ff)}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));display:flex;gap:4px;background:rgba(255,255,255,.78);backdrop-filter:blur(20px);border:1px solid #fff;border-radius:24px;padding:7px;box-shadow:0 14px 36px rgba(0,80,140,.22);z-index:5}
+nav button{flex:1;background:transparent;color:#39719e;padding:8px 2px;font-size:12px;border-radius:17px}nav button.on{background:#0b7ee8;color:#fff}
+section{display:none}section.on{display:block}table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:9px 6px;text-align:left;border-bottom:1px solid #d7ecfa}.muted{color:#39719e;font-size:14px}.swatch{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #b9ddf7;display:inline-block;vertical-align:-6px;margin-right:7px}
+#toast{position:fixed;left:14px;right:14px;bottom:calc(88px + env(safe-area-inset-bottom));background:#07345e;color:#fff;border-radius:18px;padding:13px;display:none;z-index:9;align-items:center;gap:10px}#toast button{background:#fff;color:#07345e}
+@media(min-width:700px){body{max-width:760px;margin:auto}.grid{grid-template-columns:repeat(4,1fr)}}
+</style></head><body>
+<header><h1>🖨️ Glass Print</h1><p class="sub">Your printers, filament, print log &amp; true costs — saved on this device.</p></header>
+
+<section id="tab-home" class="on">
+ <div class="grid" id="stats"></div>
+ <div class="card"><h2 id="printerFormTitle">My printers</h2><div id="printerList"></div>
+ <h3 style="margin-top:16px">Add any printer</h3>
+ <input type="hidden" id="pId">
+ <label>Printer name</label><input id="pName" placeholder="e.g. Prusa MK4, Ender 3, Bambu P1S">
+ <div class="row"><div><label>Build X (mm)</label><input id="pX" type="number" min="1" placeholder="256"></div><div><label>Build Y (mm)</label><input id="pY" type="number" min="1" placeholder="256"></div><div><label>Build Z (mm)</label><input id="pZ" type="number" min="1" placeholder="256"></div></div>
+ <div class="row"><div><label>Heated bed</label><select id="pHeated"><option value="yes">Yes</option><option value="no">No</option></select></div>
+ <div><label>AMS / multi-colour</label><select id="pAms"><option value="">None</option><option>AMS lite</option><option>AMS</option><option>MMU / multi-material</option><option>Dual extruder</option><option>Other multi</option></select></div></div>
+ <label>Notes</label><textarea id="pNotes" placeholder="Materials, quirks, location, arriving date…"></textarea>
+ <p><button id="savePrinter">Save printer</button> <button class="secondary" id="clearPrinter">Clear</button></p>
+ <p class="muted">Presets for Bambu Lab A1 and WEEFUN Tina2C are included — edit or delete them, and add any other printer. Saved on this device and included in JSON backup.</p></div>
+ <div class="card"><h2>Low filament</h2><div id="lowList"></div></div>
+ <div class="card"><h2>Backup</h2><p class="muted">Export everything as JSON, or import a previous backup. Nothing leaves this device unless you share the file.</p>
+ <div class="row"><button id="exportBtn">Export JSON</button><button class="secondary" id="importBtn">Import JSON</button></div>
+ <input type="file" id="importFile" accept="application/json,.json" hidden></div>
+</section>
+
+<section id="tab-filament"><div class="card"><h2 id="filFormTitle">Add filament</h2>
+ <input type="hidden" id="fId">
+ <div class="row"><div><label>Brand</label><input id="fBrand" placeholder="SUNLU"></div><div><label>Colour</label><input id="fColour" placeholder="Klein blue"></div></div>
+ <div class="row"><div><label>Type</label><select id="fType"><option>PLA</option><option>PLA+</option><option>PETG</option><option>TPU</option><option>ABS</option><option>ASA</option><option>Other</option></select></div>
+ <div><label>Spool size (g)</label><input id="fSize" type="number" min="1" value="250"></div></div>
+ <div class="row"><div><label>Remaining (g)</label><input id="fRemain" type="number" min="0" value="250"></div><div><label>Price paid (£)</label><input id="fPrice" type="number" min="0" step="0.01" placeholder="5.37"></div></div>
+ <div class="row"><div><label>Temp range</label><input id="fTemp" placeholder="200–230°C"></div><div><label>Location</label><input id="fLoc" placeholder="AMS lite / shelf"></div></div>
+ <p><button id="saveFil">Save spool</button> <button class="secondary" id="clearFil">Clear</button></p>
+ <p class="muted">Seeded with your SUNLU PLA+ 8×250g and AMOLEN PLA 4×250g spools — edit the remaining grams as you print, or delete any you don't have.</p></div>
+ <div id="filList"></div></section>
+
+<section id="tab-log"><div class="card"><h2 id="logFormTitle">Log a print</h2>
+ <input type="hidden" id="lId">
+ <div class="row"><div><label>Date</label><input id="lDate" type="date"></div><div><label>Model</label><input id="lModel" placeholder="Penguin"></div></div>
+ <div class="row"><div><label>Printer</label><select id="lPrinter"></select></div>
+ <div><label>Filament</label><select id="lFil"></select></div></div>
+ <div class="row"><div><label>Grams used</label><input id="lGrams" type="number" min="0" step="0.1" value="20"></div>
+ <div><label>Hours</label><input id="lHours" type="number" min="0" step="0.1" value="2"></div>
+ <div><label>Result</label><select id="lResult"><option value="success">Success</option><option value="fail">Fail</option></select></div></div>
+ <label>Notes</label><textarea id="lNotes" placeholder="Settings, problems, what to change next time…"></textarea>
+ <p><button id="saveLog">Save print</button> <button class="secondary" id="clearLog">Clear</button></p>
+ <p class="muted">Saving a new print asks before deducting grams from the spool, with Undo afterwards.</p></div>
+ <div id="logList"></div></section>
+
+<section id="tab-calc"><div class="card"><h2>True cost calculator</h2>
+ <div class="row"><div><label>Filament (£/kg)</label><input id="cKg" type="number" step="0.01" value="21.49"></div><div><label>Grams</label><input id="cGrams" type="number" step="0.1" value="50"></div></div>
+ <div class="row"><div><label>Printer power (W)</label><input id="cWatts" type="number" value="100"></div><div><label>Hours</label><input id="cHours" type="number" step="0.1" value="4"></div></div>
+ <div class="row"><div><label>Electricity (£/kWh)</label><input id="cKwh" type="number" step="0.01" value="0.25"></div><div><label>Failure rate (%)</label><input id="cFail" type="number" min="0" max="90" value="10"></div></div>
+ <label>Margin (%)</label><input id="cMargin" type="number" min="0" value="100">
+ <div id="calcOut" style="margin-top:14px"></div>
+ <p class="muted">Tip: SUNLU bundle £42.99 ÷ 2kg ≈ £21.49/kg. A1 typical draw is well under its max rating; 80–120W is a fair planning figure.</p></div></section>
+
+<section id="tab-guide"><div class="card"><h2>Temperature guide</h2>
+ <table><tr><th>Material</th><th>Nozzle</th><th>Bed</th><th>Notes</th></tr>
+ <tr><td><b>PLA</b></td><td>190–220°C</td><td>0–60°C</td><td>Works on both printers.</td></tr>
+ <tr><td><b>PLA+</b></td><td>200–230°C</td><td>0–65°C</td><td>Tougher; good on Tina2C at ~225°C.</td></tr>
+ <tr><td><b>PETG</b></td><td>220–260°C</td><td>70–90°C</td><td>A1 only (needs heated bed). Dry it.</td></tr>
+ <tr><td><b>TPU</b></td><td>210–240°C</td><td>0–60°C</td><td>A1, slow, external spool — not AMS lite.</td></tr>
+ <tr><td><b>ABS/ASA</b></td><td>240–280°C</td><td>90–110°C</td><td>Fumes + warping; enclosure advised. Skip for now.</td></tr></table>
+ <p class="muted">Always check the spool label first — brands vary. Do a temp tower for a new brand.</p></div>
+ <div class="card"><h2>Quick checks</h2><p>• Clicking extruder = usually a clog, too-cold nozzle, or filament path drag.<br>• First layer too high/low ruins everything — watch it.<br>• Weigh a spool: remaining ≈ total weight − empty spool (~120–160g for 250g spools, varies).</p></div></section>
+
+<div id="toast"><span id="toastText" style="flex:1"></span><button id="toastUndo">Undo</button></div>
+<nav>
+ <button data-tab="home" class="on">🏠<br>Home</button><button data-tab="filament">🧵<br>Filament</button>
+ <button data-tab="log">📋<br>Print log</button><button data-tab="calc">🧮<br>Cost</button><button data-tab="guide">🌡️<br>Guide</button>
+</nav>
+<script>
+"use strict";
+const KEY="glass-print-v2", $=id=>document.getElementById(id);
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>"£"+(Number(n)||0).toFixed(2);
+const SWATCH={black:"#222",white:"#fff",grey:"#9aa5ad",gray:"#9aa5ad",red:"#e5484d","klein blue":"#002fa7",blue:"#2470e0",green:"#2fbf71",yellow:"#ffd60a","sunny orange":"#ff8a00",orange:"#ff8a00"};
+function seed(){
+ const sunlu=["Black","White","Grey","Red","Klein blue","Green","Yellow","Sunny orange"].map(c=>({id:uid()+c,brand:"SUNLU",colour:c,type:"PLA+",size:250,remain:250,price:5.37,temp:"200–230°C",loc:""}));
+ const amolen=["Black","White","Red","Blue"].map(c=>({id:uid()+"a"+c,brand:"AMOLEN",colour:c,type:"PLA",size:250,remain:250,price:"",temp:"190–220°C",loc:""}));
+ return {filaments:[...sunlu,...amolen],logs:[],printers:presetPrinters()};
+}
+function presetPrinters(){return [
+ {id:"preset-a1",name:"Bambu Lab A1",x:256,y:256,z:256,heated:"yes",ams:"AMS lite",notes:"Arriving Sun 3 Jan 2027. Heated bed, auto flow calibration. AMS lite: small 250g spools often need an adapter/respooler or external holder."},
+ {id:"preset-tina2c",name:"WEEFUN Tina2C",x:100,y:100,z:100,heated:"no",ams:"",notes:"Unheated bed, PLA/PLA+ in practice. PLA+ suits ~225°C. Keep models inside 100mm."}
+]}
+let state;
+try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){state=seed()}
+if(!Array.isArray(state.filaments)||!Array.isArray(state.logs))state=seed();
+if(!Array.isArray(state.printers)||!state.printers.length)state.printers=presetPrinters();
+const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
+let undoFn=null,toastTimer=null;
+function toast(msg,undo){$("toastText").textContent=msg;$("toast").style.display="flex";$("toastUndo").style.display=undo?"":"none";undoFn=undo||null;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",7000)}
+$("toastUndo").onclick=()=>{if(undoFn)undoFn();$("toast").style.display="none";render()};
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="tab-"+b.dataset.tab));window.scrollTo(0,0)});
+
+function render(){
+ const totRemain=state.filaments.reduce((a,f)=>a+(+f.remain||0),0);
+ const grams=state.logs.reduce((a,l)=>a+(+l.grams||0),0), hours=state.logs.reduce((a,l)=>a+(+l.hours||0),0);
+ const ok=state.logs.filter(l=>l.result==="success").length;
+ const rate=state.logs.length?Math.round(ok/state.logs.length*100):0;
+ $("stats").innerHTML=[["Spools",state.filaments.length],["Filament left",(totRemain/1000).toFixed(2)+" kg"],["Prints",state.logs.length],["Success rate",state.logs.length?rate+"%":"—"],["Grams used",grams.toFixed(0)+" g"],["Print hours",hours.toFixed(1)+" h"]]
+  .map(([s,v])=>`<div class="card stat" style="margin:0"><b>${v}</b><span>${s}</span></div>`).join("");
+ $("printerList").innerHTML=state.printers.map(pr=>`<div class="card" style="margin:8px 0"><h3>🖨️ ${esc(pr.name)}</h3>
+  <span class="pill">${+pr.x||"?"} × ${+pr.y||"?"} × ${+pr.z||"?"} mm</span><span class="pill ${pr.heated==="yes"?"ok":"warn"}">${pr.heated==="yes"?"Heated bed":"Unheated bed"}</span>${pr.ams?`<span class="pill">${esc(pr.ams)}</span>`:'<span class="pill">Single colour</span>'}
+  ${pr.notes?`<p class="muted">${esc(pr.notes)}</p>`:""}
+  <div class="row"><button class="small secondary" data-edit-printer="${pr.id}">Edit</button><button class="small danger" data-del-printer="${pr.id}">Delete</button></div></div>`).join("")||'<p class="muted">No printers yet — add one below.</p>';
+ const curPrinter=$("lPrinter").value;
+ $("lPrinter").innerHTML=state.printers.map(pr=>`<option>${esc(pr.name)}</option>`).join("")+'<option>Other</option>';
+ if(curPrinter)$("lPrinter").value=curPrinter;
+ document.querySelectorAll("[data-edit-printer]").forEach(b=>b.onclick=()=>editPrinter(b.dataset.editPrinter));
+ document.querySelectorAll("[data-del-printer]").forEach(b=>b.onclick=()=>{const pr=state.printers.find(x=>x.id===b.dataset.delPrinter);if(pr&&confirm(`Delete printer ${pr.name}? Print logs keep its name.`)){state.printers=state.printers.filter(x=>x.id!==pr.id);save();render();toast("Printer deleted")}});
+ const low=state.filaments.filter(f=>(+f.remain||0)<50);
+ $("lowList").innerHTML=low.length?low.map(f=>`<p>⚠️ <b>${esc(f.brand)} ${esc(f.colour)} ${esc(f.type)}</b> — ${+f.remain||0}g left</p>`).join(""):'<p class="muted">Nothing under 50g. 🎉</p>';
+ $("filList").innerHTML=state.filaments.map(f=>{const pct=f.size?Math.max(0,Math.min(100,f.remain/f.size*100)):0;const col=SWATCH[String(f.colour).toLowerCase()]||"#7cc4ff";
+  return `<div class="card"><h3><span class="swatch" style="background:${col}"></span>${esc(f.brand)} ${esc(f.colour)}</h3>
+  <span class="pill">${esc(f.type)}</span><span class="pill ${f.remain<50?"bad":"ok"}">${+f.remain||0}g / ${+f.size||0}g</span>${f.price!==""&&f.price!=null?`<span class="pill">${money(f.price)}</span>`:""}${f.temp?`<span class="pill">${esc(f.temp)}</span>`:""}${f.loc?`<span class="pill">📍 ${esc(f.loc)}</span>`:""}
+  <div class="bar"><i style="width:${pct}%"></i></div>
+  <div class="row"><button class="small secondary" data-edit-fil="${f.id}">Edit</button><button class="small danger" data-del-fil="${f.id}">Delete</button></div></div>`}).join("")||'<div class="card">No spools yet — add one above.</div>';
+ $("lFil").innerHTML='<option value="">No filament / other</option>'+state.filaments.map(f=>`<option value="${f.id}">${esc(f.brand)} ${esc(f.colour)} ${esc(f.type)} (${+f.remain||0}g)</option>`).join("");
+ $("logList").innerHTML=[...state.logs].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(l=>{const f=state.filaments.find(x=>x.id===l.filId);
+  return `<div class="card"><h3>${l.result==="success"?"✅":"❌"} ${esc(l.model||"Print")}</h3>
+  <span class="pill">${esc(l.date)}</span><span class="pill">${esc(l.printer)}</span>${f?`<span class="pill">${esc(f.brand)} ${esc(f.colour)}</span>`:""}<span class="pill">${+l.grams||0}g</span><span class="pill">${+l.hours||0}h</span>
+  ${l.notes?`<p class="muted">${esc(l.notes)}</p>`:""}
+  <div class="row"><button class="small secondary" data-edit-log="${l.id}">Edit</button><button class="small danger" data-del-log="${l.id}">Delete</button></div></div>`}).join("")||'<div class="card">No prints logged yet.</div>';
+ document.querySelectorAll("[data-edit-fil]").forEach(b=>b.onclick=()=>editFil(b.dataset.editFil));
+ document.querySelectorAll("[data-del-fil]").forEach(b=>b.onclick=()=>{const f=state.filaments.find(x=>x.id===b.dataset.delFil);if(confirm(`Delete ${f.brand} ${f.colour}?`)){state.filaments=state.filaments.filter(x=>x.id!==f.id);save();render()}});
+ document.querySelectorAll("[data-edit-log]").forEach(b=>b.onclick=()=>editLog(b.dataset.editLog));
+ document.querySelectorAll("[data-del-log]").forEach(b=>b.onclick=()=>delLog(b.dataset.delLog));
+ calc();
+}
+function clearPrinter(){$("pId").value="";["pName","pX","pY","pZ","pNotes"].forEach(i=>$(i).value="");$("pHeated").value="yes";$("pAms").value="";$("printerFormTitle").textContent="My printers"}
+function editPrinter(id){const pr=state.printers.find(x=>x.id===id);if(!pr)return;$("pId").value=pr.id;$("pName").value=pr.name;$("pX").value=pr.x;$("pY").value=pr.y;$("pZ").value=pr.z;$("pHeated").value=pr.heated||"yes";$("pAms").value=pr.ams||"";$("pNotes").value=pr.notes||"";$("printerFormTitle").textContent="Edit printer";window.scrollTo(0,0)}
+$("clearPrinter").onclick=clearPrinter;
+$("savePrinter").onclick=()=>{const name=$("pName").value.trim();if(!name){alert("Give the printer a name first.");return}
+ const pr={id:$("pId").value||uid(),name,x:+$("pX").value||"",y:+$("pY").value||"",z:+$("pZ").value||"",heated:$("pHeated").value,ams:$("pAms").value,notes:$("pNotes").value.trim()};
+ const i=state.printers.findIndex(x=>x.id===pr.id);if(i>=0)state.printers[i]=pr;else state.printers.push(pr);
+ save();clearPrinter();render();toast("Printer saved ✓")};
+function clearFil(){$("fId").value="";["fBrand","fColour","fPrice","fTemp","fLoc"].forEach(i=>$(i).value="");$("fSize").value=250;$("fRemain").value=250;$("filFormTitle").textContent="Add filament"}
+function editFil(id){const f=state.filaments.find(x=>x.id===id);if(!f)return;$("fId").value=f.id;$("fBrand").value=f.brand;$("fColour").value=f.colour;$("fType").value=f.type;$("fSize").value=f.size;$("fRemain").value=f.remain;$("fPrice").value=f.price;$("fTemp").value=f.temp;$("fLoc").value=f.loc;$("filFormTitle").textContent="Edit spool";window.scrollTo(0,0)}
+$("clearFil").onclick=clearFil;
+$("saveFil").onclick=()=>{const f={id:$("fId").value||uid(),brand:$("fBrand").value.trim()||"Filament",colour:$("fColour").value.trim()||"—",type:$("fType").value,size:+$("fSize").value||250,remain:Math.max(0,+$("fRemain").value||0),price:$("fPrice").value,temp:$("fTemp").value.trim(),loc:$("fLoc").value.trim()};
+ const i=state.filaments.findIndex(x=>x.id===f.id);if(i>=0)state.filaments[i]=f;else state.filaments.push(f);save();clearFil();render();toast("Spool saved ✓")};
+function clearLog(){$("lId").value="";$("lModel").value="";$("lNotes").value="";$("lDate").value=new Date().toISOString().slice(0,10);$("logFormTitle").textContent="Log a print"}
+function editLog(id){const l=state.logs.find(x=>x.id===id);if(!l)return;$("lId").value=l.id;$("lDate").value=l.date;$("lModel").value=l.model;if(![...$("lPrinter").options].some(o=>o.value===l.printer))$("lPrinter").add(new Option(l.printer));$("lPrinter").value=l.printer;$("lFil").value=l.filId||"";$("lGrams").value=l.grams;$("lHours").value=l.hours;$("lResult").value=l.result;$("lNotes").value=l.notes;$("logFormTitle").textContent="Edit print (grams not re-deducted)";window.scrollTo(0,0)}
+function delLog(id){const l=state.logs.find(x=>x.id===id);if(!l||!confirm("Delete this print log?"))return;
+ const f=state.filaments.find(x=>x.id===l.filId);
+ if(f&&l.deducted&&confirm(`Restore ${l.grams}g to ${f.brand} ${f.colour}?`))f.remain=(+f.remain||0)+(+l.grams||0);
+ state.logs=state.logs.filter(x=>x.id!==id);save();render()}
+$("clearLog").onclick=clearLog;
+$("saveLog").onclick=()=>{const isNew=!$("lId").value;
+ const l={id:$("lId").value||uid(),date:$("lDate").value||new Date().toISOString().slice(0,10),model:$("lModel").value.trim()||"Print",printer:$("lPrinter").value,filId:$("lFil").value,grams:Math.max(0,+$("lGrams").value||0),hours:Math.max(0,+$("lHours").value||0),result:$("lResult").value,notes:$("lNotes").value.trim(),deducted:false};
+ const old=state.logs.find(x=>x.id===l.id);if(old)l.deducted=old.deducted;
+ let deductedFrom=null;
+ if(isNew&&l.filId&&l.grams>0){const f=state.filaments.find(x=>x.id===l.filId);
+  if(f&&confirm(`Deduct ${l.grams}g from ${f.brand} ${f.colour} (${f.remain}g left)?`)){f.remain=Math.max(0,(+f.remain||0)-l.grams);l.deducted=true;deductedFrom=f}}
+ const i=state.logs.findIndex(x=>x.id===l.id);if(i>=0)state.logs[i]=l;else state.logs.push(l);
+ save();clearLog();render();
+ if(deductedFrom)toast(`Logged ✓ ${l.grams}g deducted (${deductedFrom.remain}g left)`,()=>{deductedFrom.remain=(+deductedFrom.remain||0)+l.grams;l.deducted=false;save()});
+ else toast("Print logged ✓")};
+function calc(){const kg=+$("cKg").value||0,g=+$("cGrams").value||0,w=+$("cWatts").value||0,h=+$("cHours").value||0,kwh=+$("cKwh").value||0,fail=Math.min(90,+$("cFail").value||0),margin=+$("cMargin").value||0;
+ const fil=kg*g/1000,power=w/1000*h*kwh,base=fil+power,trueCost=base/(1-fail/100),price=trueCost*(1+margin/100);
+ $("calcOut").innerHTML=`<div class="grid"><div class="stat"><b>${money(fil)}</b><span>Filament</span></div><div class="stat"><b>${money(power)}</b><span>Electricity</span></div><div class="stat"><b>${money(trueCost)}</b><span>True cost (incl. failures)</span></div><div class="stat"><b>${money(price)}</b><span>Suggested price</span></div></div>`}
+["cKg","cGrams","cWatts","cHours","cKwh","cFail","cMargin"].forEach(i=>$(i).addEventListener("input",calc));
+$("exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"glass-print",version:2,exportedAt:new Date().toISOString(),...state},null,2)],{type:"application/json"}));a.download="glass-print-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$("importBtn").onclick=()=>$("importFile").click();
+$("importFile").onchange=e=>{const file=e.target.files[0];if(!file)return;file.text().then(t=>{const d=JSON.parse(t);if(!Array.isArray(d.filaments)||!Array.isArray(d.logs))throw new Error("bad file");
+ if(confirm(`Import ${d.filaments.length} spools, ${d.logs.length} logs${Array.isArray(d.printers)?` and ${d.printers.length} printers`:""}? This replaces current data.`)){state={filaments:d.filaments,logs:d.logs,printers:Array.isArray(d.printers)&&d.printers.length?d.printers:presetPrinters()};save();render();toast("Imported ✓")}}).catch(()=>alert("That file isn't a Glass Print backup."));e.target.value=""};
+clearLog();save();render();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script></body></html>

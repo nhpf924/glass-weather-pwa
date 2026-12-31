@@ -1,23 +1,408 @@
-<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Glass Chess</title><link rel=manifest href=manifest.json><meta name=theme-color content="#a8d4ff"><style>
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:linear-gradient(160deg,#dff1ff,#a8d4ff 55%,#eaf7ff);color:#123;min-height:100vh;padding:18px}
-.card{background:rgba(255,255,255,.55);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.8);border-radius:28px;padding:20px;box-shadow:0 18px 45px rgba(60,120,200,.25);max-width:760px;margin:14px auto}
-h1{margin:0 0 6px;font-size:34px;letter-spacing:-.5px}.sub{opacity:.75;margin:0 0 16px}
-button,input,select,textarea{font:inherit;border-radius:16px;border:1px solid rgba(255,255,255,.9);padding:12px 14px;background:rgba(255,255,255,.75)}
-button{background:#1b7cff;color:white;border:0;font-weight:700;cursor:pointer}button.ghost{background:rgba(255,255,255,.7);color:#123}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
-a.app{display:block;text-decoration:none;color:#123;background:rgba(255,255,255,.6);border-radius:24px;padding:18px;border:1px solid #fff}
-.big{font-size:48px;font-weight:800}.pill{display:inline-block;padding:6px 10px;border-radius:999px;background:#fff8}
-li{margin:8px 0}small{opacity:.7}
-</style></head><body><main class=card><h1>Glass Chess</h1><p class=sub>Offline bots, puzzles & review (simple engine)</p><div id=board style="display:grid;grid-template-columns:repeat(8,1fr);border-radius:18px;overflow:hidden"></div>
-<p id=msg>Tap a white piece, then a square. Bot replies.</p><div class=row><button onclick=reset()>New game</button><button class=ghost onclick=puzzle()>Puzzle: mate in 1 hint</button></div>
-<h3>Review</h3><ol id=moves></ol><p>Material: <b id=mat>0</b></p><p><small><a href="../">← Glass Suite hub</a> · Works offline after first load where cached · Data stays on this device unless stated</small></p></main><script>const P={r:'♜',n:'♞',b:'♝',q:'♛',k:'♚',p:'♟',R:'♖',N:'♘',B:'♗',Q:'♕',K:'♔',P:'♙'};
-let bd,sel=null;function reset(){bd='rnbqkbnrpppppppp................................PPPPPPPPRNBQKBNR'.split('');moves.innerHTML='';draw()}
-function draw(){board.innerHTML=bd.map((p,i)=>`<button onclick=tap(${i}) style="aspect-ratio:1;border-radius:0;font-size:28px;background:${(i+Math.floor(i/8))%2?'#7fb6e8':'#eef7ff'};color:${p==p.toUpperCase()?'#fff':'#123'};text-shadow:0 1px 2px #0006">${P[p]||''}</button>`).join('');
-let v={p:1,n:3,b:3,r:5,q:9};mat.textContent=bd.reduce((s,p)=>s+(p==p.toUpperCase()?v[p.toLowerCase()]||0:-(v[p]||0)),0)}
-function tap(i){if(sel==null){if(bd[i]&&bd[i]==bd[i].toUpperCase())sel=i;return}
-moves.innerHTML+=`<li>${P[bd[sel]]} ${'abcdefgh'[sel%8]}${8-Math.floor(sel/8)} → ${'abcdefgh'[i%8]}${8-Math.floor(i/8)}</li>`;bd[i]=bd[sel];bd[sel]='.';sel=null;draw();setTimeout(bot,350)}
-function bot(){let from=bd.map((p,i)=>p&&p==p.toLowerCase()&&p!='.'?i:-1).filter(i=>i>=0);let f=from[Math.floor(Math.random()*from.length)];let opts=[];for(let i=0;i<64;i++)if(bd[i]=='.'||bd[i]==bd[i].toUpperCase())opts.push(i);
-let cap=opts.filter(i=>bd[i]!='.');let t=cap.length&&Math.random()<.7?cap[Math.floor(Math.random()*cap.length)]:opts[Math.floor(Math.random()*opts.length)];
-moves.innerHTML+=`<li>Bot ${P[bd[f]]} → ${'abcdefgh'[t%8]}${8-Math.floor(t/8)}</li>`;bd[t]=bd[f];bd[f]='.';draw()}
-function puzzle(){msg.textContent='Puzzle hint: look for a queen move giving check near the king — then check if it is mate.'}reset();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js');</script></body></html>
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Glass Chess</title><link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<meta name="theme-color" content="#7db9f2"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="Glass Chess">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png"><link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:#0d2b4c;min-height:100vh;padding:max(14px,env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(600px 400px at 15% 0%,#fff 0,transparent 60%),linear-gradient(160deg,#e8f5ff,#a9d3f7 55%,#eaf7ff)}
+.wrap{max-width:560px;margin:0 auto}h1{margin:4px 0 2px;font-size:34px;letter-spacing:-.5px}.sub{color:#3d648c;margin:0 0 14px}
+.card{background:rgba(255,255,255,.58);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.85);border-radius:26px;padding:16px;margin:0 0 14px;box-shadow:0 16px 40px rgba(31,90,160,.18)}
+h2{font-size:17px;margin:0 0 10px}label{font-size:13px;color:#3d648c;display:block;margin:8px 0 4px}
+select{width:100%;padding:13px;border-radius:14px;border:1px solid rgba(70,130,190,.35);background:rgba(255,255,255,.8);font-size:16px;color:#0d2b4c}
+.row{display:flex;gap:10px}.row>*{flex:1}
+button{border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.72);color:#0d2b4c;border-radius:16px;padding:13px 8px;font-size:15px;font-weight:600;min-height:50px;cursor:pointer;box-shadow:0 4px 14px rgba(31,90,160,.12)}
+button:active{transform:scale(.98)}button.primary{background:linear-gradient(180deg,#4a9be8,#2473c9);color:#fff;border-color:#2473c9}
+button:disabled{opacity:.4}
+.banner{font-size:18px;font-weight:700;text-align:center;padding:4px 0 10px;min-height:30px}
+.boardwrap{display:flex;gap:10px;align-items:stretch}
+#board{flex:1;display:grid;grid-template-columns:repeat(8,1fr);border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.9);box-shadow:0 12px 30px rgba(31,90,160,.25);touch-action:manipulation}
+.sq{aspect-ratio:1;border:0;border-radius:0;padding:0;min-height:0;box-shadow:none;position:relative;font-size:clamp(26px,9.5vw,44px);line-height:1;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sq.light{background:#eef6ff}.sq.dark{background:#8fbfec}
+.sq.sel{outline:3px solid #2473c9;outline-offset:-3px}
+.sq.last{background:#bfe3c8!important}.sq.hintSq{background:#ffe9a8!important}.sq.check{background:#ffb3b3!important}
+.sq .dot{position:absolute;width:26%;height:26%;border-radius:50%;background:rgba(23,96,173,.45);pointer-events:none}
+.sq .ring{position:absolute;inset:4%;border:4px solid rgba(23,96,173,.55);border-radius:50%;pointer-events:none}
+.sq .coord{position:absolute;font-size:10px;font-weight:700;opacity:.65;pointer-events:none}
+.pw{color:#fff;text-shadow:0 1px 2px rgba(13,43,76,.9),0 0 3px rgba(13,43,76,.7)}
+.pb{color:#10283f;text-shadow:0 1px 1px rgba(255,255,255,.5)}
+.evalwrap{width:22px;border-radius:12px;background:#10283f;position:relative;overflow:hidden;border:1px solid rgba(255,255,255,.9)}
+#evalFill{position:absolute;bottom:0;left:0;right:0;background:#fff;transition:height .4s}
+#evalText{text-align:center;font-size:13px;color:#3d648c;padding-top:6px}
+.captured{min-height:30px;font-size:24px;line-height:1.25}.captured .lbl{font-size:12px;color:#3d648c;font-family:inherit}
+.moves{max-height:180px;overflow:auto;font-size:15px;line-height:1.8}
+.moves table{border-collapse:collapse}.moves td{padding:1px 14px 1px 0}
+.small{font-size:13px;color:#3d648c;line-height:1.5}.hidden{display:none!important}
+.modal{position:fixed;inset:0;background:rgba(13,43,76,.45);display:flex;align-items:center;justify-content:center;z-index:10;padding:20px}
+.modal .box{background:rgba(255,255,255,.92);backdrop-filter:blur(18px);border-radius:26px;padding:20px;width:100%;max-width:380px;text-align:center}
+.modal .promo{display:flex;gap:10px}.modal .promo button{flex:1;font-size:40px;padding:10px 0}
+</style></head><body><div class="wrap">
+<h1>♞ Glass Chess</h1><p class="sub">Full rules · offline bot · puzzles · game saved on this device</p>
+<section class="card"><div class="banner" id="banner">White to move</div>
+<div class="captured" id="capTop"></div>
+<div class="boardwrap"><div id="board"></div><div class="evalwrap" title="Evaluation (white share)"><div id="evalFill" style="height:50%"></div></div></div>
+<div id="evalText">Eval 0.0</div>
+<div class="captured" id="capBottom"></div>
+<div class="row" style="margin-top:10px"><button id="undoBtn">↩ Undo</button><button id="flipBtn">⇅ Flip</button><button id="hintBtn">💡 Hint</button><button id="resignBtn">🏳 Resign</button></div>
+</section>
+<section class="card"><h2>New game vs bot</h2>
+<div class="row"><div><label>Play as</label><select id="cfgColor"><option value="w" selected>White</option><option value="b">Black</option></select></div>
+<div><label>Bot strength</label><select id="cfgLevel"><option value="1">Easy (depth 1)</option><option value="2" selected>Medium (depth 2)</option><option value="3">Hard (depth 3)</option></select></div></div>
+<p><button class="primary" id="newBtn" style="width:100%">Start new game</button></p>
+<p class="small" id="statsLine"></p></section>
+<section class="card"><h2>Puzzles</h2>
+<label>Puzzle</label><select id="puzzleSel"></select>
+<p class="small" id="puzzleInfo"></p>
+<div class="row"><button class="primary" id="puzzleStart">Start puzzle</button><button id="puzzleHint">Show hint</button><button id="puzzleExit">Back to game</button></div>
+</section>
+<section class="card"><h2>Moves</h2><div class="moves" id="moveList"><span class="small">No moves yet.</span></div></section>
+<p class="small" style="text-align:center">Glass Chess v2 · works offline once loaded · add to Home Screen to install</p></div>
+<div class="modal hidden" id="promoModal"><div class="box"><h2>Promote to</h2>
+<div class="promo" id="promoBtns"></div></div></div>
+<script>
+"use strict";
+/* ===== chess engine (pure, testable, no external engine) =====
+   Board: Array(64), 0=a8 ... 63=h1. Pieces: PNBRQK white, pnbrqk black, '.' empty. */
+var START_FEN="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+function sqName(i){return "abcdefgh"[i%8]+(8-Math.floor(i/8));}
+function sqIdx(name){return (8-(+name[1]))*8+"abcdefgh".indexOf(name[0]);}
+function isW(p){return p!=="."&&p===p.toUpperCase();}
+function parseFEN(fen){var parts=fen.trim().split(/\s+/),rows=parts[0].split("/"),b=[],r,c,ch,n;
+ for(r=0;r<8;r++){for(c=0;c<rows[r].length;c++){ch=rows[r][c];
+  if(/\d/.test(ch)){for(n=0;n<+ch;n++)b.push(".");}else b.push(ch);}}
+ return{b:b,turn:parts[1]||"w",castling:parts[2]==="-"?"":(parts[2]||""),
+  ep:parts[3]&&parts[3]!=="-"?sqIdx(parts[3]):-1,half:+(parts[4]||0),full:+(parts[5]||1)};}
+function toFEN(s){var out="",r,c,empty;
+ for(r=0;r<8;r++){empty=0;for(c=0;c<8;c++){var p=s.b[r*8+c];
+   if(p===".")empty++;else{if(empty)out+=empty;empty=0;out+=p;}}
+  if(empty)out+=empty;if(r<7)out+="/";}
+ return out+" "+s.turn+" "+(s.castling||"-")+" "+(s.ep>=0?sqName(s.ep):"-")+" "+s.half+" "+s.full;}
+function posKey(s){return s.b.join("")+s.turn+s.castling+s.ep;}
+function attacked(b,sq,byWhite){var f=sq%8,r=Math.floor(sq/8),i,df,dr,nf,nr,p;
+ /* pawns: a white pawn attacks from one row below (higher index row) */
+ var pr=byWhite?r+1:r-1;
+ if(pr>=0&&pr<8)for(df=-1;df<=1;df+=2){nf=f+df;if(nf>=0&&nf<8&&b[pr*8+nf]===(byWhite?"P":"p"))return true;}
+ var kn=[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]];
+ for(i=0;i<8;i++){nf=f+kn[i][0];nr=r+kn[i][1];
+  if(nf>=0&&nf<8&&nr>=0&&nr<8&&b[nr*8+nf]===(byWhite?"N":"n"))return true;}
+ for(df=-1;df<=1;df++)for(dr=-1;dr<=1;dr++){if(!df&&!dr)continue;nf=f+df;nr=r+dr;
+  if(nf>=0&&nf<8&&nr>=0&&nr<8&&b[nr*8+nf]===(byWhite?"K":"k"))return true;}
+ var dirs=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+ for(i=0;i<8;i++){nf=f;nr=r;while(true){nf+=dirs[i][0];nr+=dirs[i][1];
+   if(nf<0||nf>7||nr<0||nr>7)break;p=b[nr*8+nf];if(p===".")continue;
+   if(isW(p)===byWhite){var t=p.toUpperCase();
+    if(t==="Q"||(i<4&&t==="R")||(i>=4&&t==="B"))return true;}
+   break;}}
+ return false;}
+function inCheck(s,white){var k=s.b.indexOf(white?"K":"k");return k>=0&&attacked(s.b,k,!white);}
+function pseudoMoves(s){var moves=[],white=s.turn==="w",b=s.b,i;
+ function add(from,to,extra){var m={from:from,to:to,promo:null,castle:null,ep:false,dbl:false,
+   capture:b[to]!=="."||!!(extra&&extra.ep)};if(extra)for(var k in extra)m[k]=extra[k];moves.push(m);}
+ for(i=0;i<64;i++){var p=b[i];if(p==="."||isW(p)!==white)continue;
+  var f=i%8,r=Math.floor(i/8),t=p.toUpperCase(),df,dr,nf,nr,to,q;
+  if(t==="P"){var dir=white?-1:1,startRow=white?6:1,promoRow=white?0:7;
+   nr=r+dir;
+   if(nr>=0&&nr<8&&b[nr*8+f]==="."){
+    if(nr===promoRow)["Q","R","B","N"].forEach(function(pr){add(i,nr*8+f,{promo:white?pr:pr.toLowerCase()});});
+    else{add(i,nr*8+f);
+     if(r===startRow&&b[(r+2*dir)*8+f]===".")add(i,(r+2*dir)*8+f,{dbl:true});}}
+   for(df=-1;df<=1;df+=2){nf=f+df;if(nf<0||nf>7||nr<0||nr>7)continue;to=nr*8+nf;q=b[to];
+    if(q!=="."&&isW(q)!==white){
+     if(nr===promoRow)["Q","R","B","N"].forEach(function(pr){add(i,to,{promo:white?pr:pr.toLowerCase()});});
+     else add(i,to);}
+    else if(to===s.ep)add(i,to,{ep:true});}
+  }else if(t==="N"||t==="K"){
+   var offs=t==="N"?[[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]]
+                   :[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+   for(var o=0;o<8;o++){nf=f+offs[o][0];nr=r+offs[o][1];
+    if(nf<0||nf>7||nr<0||nr>7)continue;to=nr*8+nf;q=b[to];
+    if(q==="."||isW(q)!==white)add(i,to);}
+   if(t==="K"){var home=white?60:4;
+    if(i===home&&!inCheck(s,white)){
+     var ks=white?"K":"k",qs=white?"Q":"q";
+     if(s.castling.indexOf(ks)>=0&&b[home+1]==="."&&b[home+2]==="."&&
+        b[home+3]===(white?"R":"r")&&!attacked(b,home+1,!white)&&!attacked(b,home+2,!white))
+      add(i,home+2,{castle:ks});
+     if(s.castling.indexOf(qs)>=0&&b[home-1]==="."&&b[home-2]==="."&&b[home-3]==="."&&
+        b[home-4]===(white?"R":"r")&&!attacked(b,home-1,!white)&&!attacked(b,home-2,!white))
+      add(i,home-2,{castle:qs});}}
+  }else{var dirs=t==="B"?[[1,1],[1,-1],[-1,1],[-1,-1]]:
+                 t==="R"?[[1,0],[-1,0],[0,1],[0,-1]]:
+                         [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+   for(var d=0;d<dirs.length;d++){nf=f;nr=r;while(true){nf+=dirs[d][0];nr+=dirs[d][1];
+     if(nf<0||nf>7||nr<0||nr>7)break;to=nr*8+nf;q=b[to];
+     if(q===".")add(i,to);
+     else{if(isW(q)!==white)add(i,to);break;}}}}}
+ return moves;}
+function applyMove(s,m){var b=s.b.slice(),p=b[m.from],white=isW(p);
+ var captured=m.ep?b[m.to+(white?8:-8)]:b[m.to];
+ b[m.from]=".";
+ if(m.ep)b[m.to+(white?8:-8)]=".";
+ b[m.to]=m.promo||p;
+ if(m.castle){var home=white?60:4;
+  if(m.to===home+2){b[home+1]=b[home+3];b[home+3]=".";}
+  else{b[home-1]=b[home-4];b[home-4]=".";}}
+ var cast=s.castling;
+ if(p==="K")cast=cast.replace("K","").replace("Q","");
+ if(p==="k")cast=cast.replace("k","").replace("q","");
+ [[63,"K"],[56,"Q"],[7,"k"],[0,"q"]].forEach(function(pair){
+  if(m.from===pair[0]||m.to===pair[0])cast=cast.replace(pair[1],"");});
+ return{b:b,turn:white?"b":"w",castling:cast,
+  ep:m.dbl?(m.from+m.to)/2:-1,
+  half:(p.toUpperCase()==="P"||captured!==".")?0:s.half+1,
+  full:s.full+(white?0:1)};}
+function legalMoves(s){var white=s.turn==="w";
+ return pseudoMoves(s).filter(function(m){return !inCheck(applyMove(s,m),white);});}
+function moveUCI(m){return sqName(m.from)+sqName(m.to)+(m.promo?m.promo.toLowerCase():"");}
+function insufficientMaterial(b){var rest=b.filter(function(p){return p!=="."&&p.toUpperCase()!=="K";});
+ if(!rest.length)return true;
+ if(rest.length===1&&"BN".indexOf(rest[0].toUpperCase())>=0)return true;
+ if(rest.every(function(p){return p.toUpperCase()==="B";})){
+  var colors=rest.map(function(p){var i=b.indexOf(p);return (i%8+Math.floor(i/8))%2;});
+  /* same-colour bishops (check every bishop, not just first occurrence) */
+  var all=[];b.forEach(function(p,i){if(p.toUpperCase()==="B")all.push((i%8+Math.floor(i/8))%2);});
+  return all.every(function(c){return c===all[0];});}
+ return false;}
+function gameStatus(s,historyKeys){var legal=legalMoves(s),check=inCheck(s,s.turn==="w");
+ if(!legal.length)return check?{over:true,result:s.turn==="w"?"0-1":"1-0",
+   text:"Checkmate — "+(s.turn==="w"?"Black":"White")+" wins! 🏆"}
+  :{over:true,result:"1/2-1/2",text:"Stalemate — draw."};
+ if(s.half>=100)return{over:true,result:"1/2-1/2",text:"Draw — 50-move rule."};
+ if(insufficientMaterial(s.b))return{over:true,result:"1/2-1/2",text:"Draw — insufficient material."};
+ if(historyKeys){var key=posKey(s),count=historyKeys.filter(function(k){return k===key;}).length;
+  if(count>=3)return{over:true,result:"1/2-1/2",text:"Draw — threefold repetition."};}
+ return{over:false,check:check,text:(s.turn==="w"?"White":"Black")+" to move"+(check?" — check!":"")};}
+function toSAN(s,m){var p=s.b[m.from],t=p.toUpperCase(),san;
+ if(m.castle)san=m.to%8===6?"O-O":"O-O-O";
+ else if(t==="P")san=(m.capture?"abcdefgh"[m.from%8]+"x":"")+sqName(m.to)+
+   (m.promo?"="+m.promo.toUpperCase():"");
+ else{var others=legalMoves(s).filter(function(x){return x.to===m.to&&x.from!==m.from&&
+     s.b[x.from].toUpperCase()===t;}),dis="";
+  if(others.length){var sameFile=others.some(function(x){return x.from%8===m.from%8;});
+   dis=sameFile?String(8-Math.floor(m.from/8)):"abcdefgh"[m.from%8];}
+  san=t+dis+(m.capture?"x":"")+sqName(m.to);}
+ var next=applyMove(s,m);
+ if(inCheck(next,next.turn==="w"))san+=legalMoves(next).length?"+":"#";
+ return san;}
+/* evaluation: material + piece-square tables (centipawns, white perspective) */
+var VAL={P:100,N:320,B:330,R:500,Q:900,K:20000};
+var PST={
+P:[0,0,0,0,0,0,0,0,50,50,50,50,50,50,50,50,10,10,20,30,30,20,10,10,5,5,10,25,25,10,5,5,0,0,0,20,20,0,0,0,5,-5,-10,0,0,-10,-5,5,5,10,10,-20,-20,10,10,5,0,0,0,0,0,0,0,0],
+N:[-50,-40,-30,-30,-30,-30,-40,-50,-40,-20,0,0,0,0,-20,-40,-30,0,10,15,15,10,0,-30,-30,5,15,20,20,15,5,-30,-30,0,15,20,20,15,0,-30,-30,5,10,15,15,10,5,-30,-40,-20,0,5,5,0,-20,-40,-50,-40,-30,-30,-30,-30,-40,-50],
+B:[-20,-10,-10,-10,-10,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,10,10,5,0,-10,-10,5,5,10,10,5,5,-10,-10,0,10,10,10,10,0,-10,-10,10,10,10,10,10,10,-10,-10,5,0,0,0,0,5,-10,-20,-10,-10,-10,-10,-10,-10,-20],
+R:[0,0,0,0,0,0,0,0,5,10,10,10,10,10,10,5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,-5,0,0,0,0,0,0,-5,0,0,0,5,5,0,0,0],
+Q:[-20,-10,-10,-5,-5,-10,-10,-20,-10,0,0,0,0,0,0,-10,-10,0,5,5,5,5,0,-10,-5,0,5,5,5,5,0,-5,0,0,5,5,5,5,0,-5,-10,5,5,5,5,5,0,-10,-10,0,5,0,0,0,0,-10,-20,-10,-10,-5,-5,-10,-10,-20],
+K:[-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-30,-40,-40,-50,-50,-40,-40,-30,-20,-30,-30,-40,-40,-30,-30,-20,-10,-20,-20,-20,-20,-20,-20,-10,20,20,0,0,0,0,20,20,20,30,10,0,0,10,30,20]};
+function evaluate(s){var score=0,i,p,t,mirror;
+ for(i=0;i<64;i++){p=s.b[i];if(p===".")continue;t=p.toUpperCase();
+  mirror=(7-Math.floor(i/8))*8+(i%8);
+  if(isW(p))score+=VAL[t]+PST[t][i];else score-=VAL[t]+PST[t][mirror];}
+ return score;}
+function orderMoves(s,moves){moves.forEach(function(m){
+  var victim=m.ep?100:(s.b[m.to]==="."?0:VAL[s.b[m.to].toUpperCase()]);
+  m._o=victim*10-(victim?VAL[s.b[m.from].toUpperCase()]/100:0)+(m.promo?900:0);});
+ moves.sort(function(a,b){return b._o-a._o;});return moves;}
+var MATE=100000;
+function search(s,depth,alpha,beta,ply){var legal=legalMoves(s);
+ if(!legal.length)return inCheck(s,s.turn==="w")?-MATE+ply:0;
+ if(s.half>=100||insufficientMaterial(s.b))return 0;
+ if(depth===0)return (s.turn==="w"?1:-1)*evaluate(s);
+ orderMoves(s,legal);var best=-Infinity,i,sc;
+ for(i=0;i<legal.length;i++){sc=-search(applyMove(s,legal[i]),depth-1,-beta,-alpha,ply+1);
+  if(sc>best)best=sc;if(best>alpha)alpha=best;if(alpha>=beta)break;}
+ return best;}
+function bestMove(s,depth){var legal=orderMoves(s,legalMoves(s));
+ if(!legal.length)return null;
+ var scored=legal.map(function(m){return{m:m,
+   score:-search(applyMove(s,m),depth-1,-Infinity,Infinity,1)};});
+ scored.sort(function(a,b){return b.score-a.score;});
+ return{move:scored[0].m,score:scored[0].score,ranked:scored};}
+function perft(s,depth){if(depth===0)return 1;var legal=legalMoves(s),n=0,i;
+ for(i=0;i<legal.length;i++)n+=perft(applyMove(s,legal[i]),depth-1);return n;}
+var PUZZLES=[
+ {title:"1 · Back-rank mate",fen:"6k1/5ppp/8/8/8/8/8/R6K w - - 0 1",solution:["a1a8"],hint:"The king is trapped behind its own pawns. Use the rook."},
+ {title:"2 · Scholar's mate",fen:"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 0 1",solution:["h5f7"],hint:"f7 is defended only by the king."},
+ {title:"3 · Fool's mate (Black)",fen:"rnbqkbnr/pppp1ppp/8/4p3/6P1/5P2/PPPPP2P/RNBQKBNR b KQkq - 0 1",solution:["d8h4"],hint:"White weakened the diagonal to the king."},
+ {title:"4 · Smothered corner",fen:"6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1",solution:["g5f7"],hint:"A knight check the rook and pawns can't answer."},
+ {title:"5 · Opera mate (mate in 2)",fen:"4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w - - 0 1",solution:["b3b8","d7b8","d1d8"],hint:"Sacrifice the queen on b8, then the rook finishes."},
+ {title:"6 · Queen + king mate",fen:"7k/8/6QK/8/8/8/8/8 w - - 0 1",solution:["g6g7"],hint:"Your king protects the queen's landing square."},
+ {title:"7 · Back-rank mate (Black)",fen:"r6k/8/8/8/8/8/5PPP/6K1 b - - 0 1",solution:["a8a1"],hint:"Same idea as puzzle 1, from the other side."}];
+if(typeof globalThis!=="undefined")globalThis.GlassChess={parseFEN:parseFEN,toFEN:toFEN,legalMoves:legalMoves,
+ applyMove:applyMove,gameStatus:gameStatus,toSAN:toSAN,evaluate:evaluate,bestMove:bestMove,perft:perft,
+ moveUCI:moveUCI,START_FEN:START_FEN,PUZZLES:PUZZLES,posKey:posKey,inCheck:inCheck};
+
+/* ===== app (browser only) ===== */
+if(typeof document!=="undefined"){
+var $=function(id){return document.getElementById(id);};
+var LS="glassChessV2";
+var GLYPH={K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"};
+var game=null,sel=null,hintSq=null,pendingPromo=null,botTimer=null;
+function freshGame(color,level){return{fen:START_FEN,stack:[],sans:[],keys:[posKey(parseFEN(START_FEN))],
+ playerColor:color,level:level,flipped:color==="b",counted:false,overText:null,
+ stats:(game&&game.stats)||{w:0,l:0,d:0},solved:(game&&game.solved)||{},
+ mode:"game",puzzleIdx:0,puzzleStep:0,puzzleFen:null,puzzleSans:[],puzzleStack:[]};}
+function save(){try{localStorage.setItem(LS,JSON.stringify(game));}catch(e){}}
+function load(){try{game=JSON.parse(localStorage.getItem(LS));}catch(e){game=null;}
+ if(!game||!game.fen)game=freshGame("w",2);}
+function curState(){return parseFEN(game.mode==="puzzle"?game.puzzleFen:game.fen);}
+function humanTurn(){var s=curState();
+ if(game.mode==="puzzle")return !game.overText;
+ return !game.overText&&s.turn===game.playerColor;}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function lastMoveSq(){var stack=game.mode==="puzzle"?game.puzzleStack:game.stack;
+ return stack.length?stack[stack.length-1].last:null;}
+function render(){var s=curState(),status=game.mode==="puzzle"?
+   (game.overText?{text:game.overText}:gameStatus(s,null)):gameStatus(s,game.keys);
+ var banner=game.overText||status.text;
+ if(game.mode==="puzzle"&&!game.overText)
+  banner=PUZZLES[game.puzzleIdx].title+" — "+(s.turn==="w"?"White":"Black")+" to move and mate";
+ $("banner").textContent=banner;
+ var legal=humanTurn()?legalMoves(s):[];
+ var targets=sel===null?[]:legal.filter(function(m){return m.from===sel;});
+ var last=lastMoveSq(),kingSq=-1;
+ if(inCheck(s,s.turn==="w"))kingSq=s.b.indexOf(s.turn==="w"?"K":"k");
+ var order=[];for(var i=0;i<64;i++)order.push(game.flipped?63-i:i);
+ $("board").innerHTML=order.map(function(i){var p=s.b[i],f=i%8,r=Math.floor(i/8);
+  var cls="sq "+(((f+r)%2===0)?"light":"dark");
+  if(i===sel)cls+=" sel";if(last&&(i===last[0]||i===last[1]))cls+=" last";
+  if(hintSq&&(i===hintSq[0]||i===hintSq[1]))cls+=" hintSq";
+  if(i===kingSq)cls+=" check";
+  var isTarget=targets.some(function(m){return m.to===i;});
+  var coord="";
+  if(f===(game.flipped?7:0))coord+='<span class="coord" style="left:3px;top:2px">'+(8-r)+"</span>";
+  if(r===(game.flipped?0:7))coord+='<span class="coord" style="right:3px;bottom:2px">'+"abcdefgh"[f]+"</span>";
+  return '<button class="'+cls+'" data-sq="'+i+'" aria-label="'+sqName(i)+(p!=="."?" "+p:"")+'">'+coord+
+   (isTarget?(p!=="."?'<span class="ring"></span>':'<span class="dot"></span>'):"")+
+   (p!=="."?'<span class="'+(isW(p)?"pw":"pb")+'">'+GLYPH[p.toUpperCase()]+"</span>":"")+"</button>";}).join("");
+ document.querySelectorAll("#board .sq").forEach(function(el){
+  el.onclick=function(){tapSquare(+el.dataset.sq);};});
+ /* captured pieces + material */
+ var startCount={P:8,N:2,B:2,R:2,Q:1},nowW={},nowB={};
+ s.b.forEach(function(p){if(p===".")return;var t=p.toUpperCase();if(t==="K")return;
+  if(isW(p))nowW[t]=(nowW[t]||0)+1;else nowB[t]=(nowB[t]||0)+1;});
+ function capHTML(byWhite){var h="",diff=0;
+  ["Q","R","B","N","P"].forEach(function(t){
+   var missing=Math.max(0,startCount[t]-((byWhite?nowB:nowW)[t]||0));
+   for(var j=0;j<missing;j++)h+='<span class="'+(byWhite?"pb":"pw")+'">'+GLYPH[t]+"</span>";
+   diff+=missing*(VAL[t]/100);});
+  return h;}
+ var matW=0,matB=0;s.b.forEach(function(p){if(p===".")return;
+  if(isW(p))matW+=VAL[p];else matB+=VAL[p.toUpperCase()];});
+ var diff=Math.round((matW-matB)/100);
+ var topWhite=game.flipped,top=capHTML(!topWhite),bottom=capHTML(topWhite);
+ $("capTop").innerHTML='<span class="lbl">'+(topWhite?"White":"Black")+" captured: </span>"+(top||"—")+
+   ((!topWhite&&diff<0)?" <b>+"+(-diff)+"</b>":(topWhite&&diff>0)?" <b>+"+diff+"</b>":"");
+ $("capBottom").innerHTML='<span class="lbl">'+(topWhite?"Black":"White")+" captured: </span>"+(bottom||"—")+
+   ((topWhite&&diff<0)?" <b>+"+(-diff)+"</b>":(!topWhite&&diff>0)?" <b>+"+diff+"</b>":"");
+ /* eval bar */
+ var ev=evaluate(s);
+ if(status.over&&status.result&&status.result!=="1/2-1/2")ev=status.result==="1-0"?1500:-1500;
+ var pct=50+50*(2/(1+Math.exp(-ev/400))-1);
+ $("evalFill").style.height=(game.flipped?100-pct:pct)+"%";
+ $("evalText").textContent="Eval "+(ev>=0?"+":"")+(ev/100).toFixed(1)+" (White perspective)";
+ /* moves */
+ var sans=game.mode==="puzzle"?game.puzzleSans:game.sans;
+ if(!sans.length)$("moveList").innerHTML='<span class="small">No moves yet.</span>';
+ else{var rows="";for(var m2=0;m2<sans.length;m2+=2)
+   rows+="<tr><td>"+(m2/2+1)+".</td><td>"+esc(sans[m2])+"</td><td>"+esc(sans[m2+1]||"")+"</td></tr>";
+  $("moveList").innerHTML="<table>"+rows+"</table>";
+  $("moveList").scrollTop=$("moveList").scrollHeight;}
+ $("statsLine").textContent="Your record vs the bot: "+game.stats.w+" won · "+
+  game.stats.d+" drawn · "+game.stats.l+" lost · Puzzles solved: "+
+  Object.keys(game.solved).length+"/"+PUZZLES.length;
+ $("undoBtn").disabled=game.mode==="puzzle"?!game.puzzleStack.length:!game.stack.length;
+ $("hintBtn").disabled=!humanTurn();$("resignBtn").disabled=!!game.overText||game.mode==="puzzle";
+ save();}
+function recordResult(status){if(game.mode!=="game"||game.counted||!status.over)return;
+ game.counted=true;game.overText=status.text;game.gameOverText=status.text;
+ if(status.result==="1/2-1/2")game.stats.d++;
+ else if((status.result==="1-0")===(game.playerColor==="w"))game.stats.w++;
+ else game.stats.l++;}
+function doMove(m){var s=curState(),san=toSAN(s,m),next=applyMove(s,m);
+ if(game.mode==="puzzle"){game.puzzleStack.push({fen:game.puzzleFen,last:[m.from,m.to]});
+  game.puzzleFen=toFEN(next);game.puzzleSans.push(san);}
+ else{game.stack.push({fen:game.fen,last:[m.from,m.to]});
+  game.fen=toFEN(next);game.sans.push(san);game.keys.push(posKey(next));
+  recordResult(gameStatus(next,game.keys));}
+ sel=null;hintSq=null;render();}
+function botMove(){if(game.mode!=="game"||game.overText)return;
+ var s=parseFEN(game.fen);if(s.turn===game.playerColor)return;
+ var res=bestMove(s,game.level);if(!res)return;
+ var m=res.move;
+ if(game.level===1&&res.ranked.length>1&&Math.random()<0.25)
+  m=res.ranked[Math.floor(Math.random()*Math.min(5,res.ranked.length))].m;
+ doMove(m);}
+function maybeBot(){clearTimeout(botTimer);
+ if(game.mode==="game"&&!game.overText&&parseFEN(game.fen).turn!==game.playerColor)
+  botTimer=setTimeout(botMove,350);}
+function puzzleMove(m){var pz=PUZZLES[game.puzzleIdx],s=curState();
+ var next=applyMove(s,m),st=gameStatus(next,null);
+ if(st.over&&st.result!=="1/2-1/2"){doMove(m);game.solved[game.puzzleIdx]=true;
+  game.overText="🎉 Puzzle solved — checkmate!";render();return;}
+ if(moveUCI(m)!==pz.solution[game.puzzleStep]){
+  $("banner").textContent="Not the move — try again. ("+pz.hint+")";sel=null;render();
+  $("banner").textContent="Not the move — try again. ("+pz.hint+")";return;}
+ doMove(m);game.puzzleStep++;
+ if(game.puzzleStep<pz.solution.length){var replyUCI=pz.solution[game.puzzleStep];
+  setTimeout(function(){if(game.mode!=="puzzle")return;
+   var reply=legalMoves(curState()).find(function(x){return moveUCI(x)===replyUCI;});
+   if(reply){doMove(reply);game.puzzleStep++;}},450);}}
+function tapSquare(i){if(!humanTurn())return;var s=curState(),legal=legalMoves(s);
+ if(sel!==null){var cands=legal.filter(function(m){return m.from===sel&&m.to===i;});
+  if(cands.length>1){pendingPromo=cands;showPromo(s.turn==="w");return;}
+  if(cands.length===1){game.mode==="puzzle"?puzzleMove(cands[0]):(doMove(cands[0]),maybeBot());return;}}
+ var p=s.b[i];
+ sel=(p!=="."&&isW(p)===(s.turn==="w"))?i:null;render();}
+function showPromo(white){$("promoBtns").innerHTML=["Q","R","B","N"].map(function(t){
+  return '<button data-p="'+t+'" class="'+(white?"pw":"pb")+'" style="background:rgba(143,191,236,.5)">'+GLYPH[t]+"</button>";}).join("");
+ $("promoModal").classList.remove("hidden");
+ document.querySelectorAll("#promoBtns button").forEach(function(b){b.onclick=function(){
+  $("promoModal").classList.add("hidden");
+  var m=pendingPromo.find(function(x){return x.promo.toUpperCase()===b.dataset.p;});
+  pendingPromo=null;if(m)game.mode==="puzzle"?puzzleMove(m):(doMove(m),maybeBot());};});}
+$("newBtn").onclick=function(){var stats=game.stats,solved=game.solved;
+ game=freshGame($("cfgColor").value,+$("cfgLevel").value);
+ game.stats=stats;game.solved=solved;sel=null;hintSq=null;render();maybeBot();};
+$("cfgLevel").onchange=function(){game.level=+$("cfgLevel").value;save();};
+$("undoBtn").onclick=function(){clearTimeout(botTimer);sel=null;hintSq=null;
+ if(game.mode==="puzzle"){if(!game.puzzleStack.length)return;
+  var target=game.puzzleSans.length%2===0?game.puzzleSans.length-2:game.puzzleSans.length-1;
+  if(target<0)target=0;
+  while(game.puzzleSans.length>target){var prev=game.puzzleStack.pop();
+   game.puzzleFen=prev.fen;game.puzzleSans.pop();}
+  game.puzzleStep=game.puzzleSans.length;game.overText=null;render();return;}
+ if(!game.stack.length)return;
+ /* undo bot reply + your move when possible */
+ var steps=parseFEN(game.fen).turn===game.playerColor&&game.stack.length>=2?2:1;
+ for(var i=0;i<steps;i++){var p2=game.stack.pop();game.fen=p2.fen;game.sans.pop();game.keys.pop();}
+ game.overText=null;game.counted=false;render();maybeBot();};
+$("flipBtn").onclick=function(){game.flipped=!game.flipped;render();};
+$("hintBtn").onclick=function(){if(!humanTurn())return;var s=curState();
+ var res=bestMove(s,2);if(!res)return;
+ hintSq=[res.move.from,res.move.to];render();
+ $("banner").textContent="💡 Hint: "+toSAN(s,res.move)+" (depth-2 best move)";};
+$("resignBtn").onclick=function(){if(game.mode!=="game"||game.overText)return;
+ if(!confirm("Resign this game?"))return;
+ game.overText="🏳 You resigned — bot wins.";game.gameOverText=game.overText;game.counted=true;game.stats.l++;render();};
+/* puzzles */
+function puzzleOptions(){$("puzzleSel").innerHTML=PUZZLES.map(function(p,i){
+ return '<option value="'+i+'">'+esc(p.title)+(game.solved[i]?" ✓":"")+"</option>";}).join("");}
+function puzzleInfo(){var i=+$("puzzleSel").value;
+ $("puzzleInfo").textContent=PUZZLES[i].title+": "+(parseFEN(PUZZLES[i].fen).turn==="w"?"White":"Black")+
+  " to move"+(PUZZLES[i].solution.length>1?" — mate in 2.":" — mate in 1.")+
+  (game.solved[i]?" Solved ✓":"");}
+$("puzzleSel").onchange=puzzleInfo;
+$("puzzleStart").onclick=function(){game.mode="puzzle";game.puzzleIdx=+$("puzzleSel").value;
+ game.puzzleFen=PUZZLES[game.puzzleIdx].fen;game.puzzleSans=[];game.puzzleStack=[];
+ game.puzzleStep=0;game.overText=null;
+ game.flipped=parseFEN(game.puzzleFen).turn==="b";sel=null;hintSq=null;render();};
+$("puzzleHint").onclick=function(){var i=game.mode==="puzzle"?game.puzzleIdx:+$("puzzleSel").value;
+ $("puzzleInfo").textContent="Hint: "+PUZZLES[i].hint;};
+$("puzzleExit").onclick=function(){game.mode="game";game.overText=game.gameOverText||null;
+ game.flipped=game.playerColor==="b";sel=null;hintSq=null;render();maybeBot();};
+load();$("cfgColor").value=game.playerColor;$("cfgLevel").value=String(game.level);
+puzzleOptions();puzzleInfo();render();maybeBot();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+}
+</script></body></html>
