@@ -251,4 +251,27 @@ function useGPS(){
 $("lat").value=LAT;$("lon").value=LON;$("locLabel").textContent=LOC+" · "+LAT.toFixed(3)+", "+LON.toFixed(3);
 load();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-</script></body></html>
+</script><!-- Project Glass nav v1 -->
+<style>
+#pgNavBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:9998;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#0b4f9e;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.28),inset 0 1px 0 #fff;cursor:pointer;animation:pgBob 3.2s ease-in-out infinite}
+#pgNavBtn:active{transform:scale(.93)}
+@keyframes pgBob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+#pgNavWrap{position:fixed;inset:0;z-index:9999;display:none}
+#pgNavWrap.open{display:block}
+#pgNavBack{position:absolute;inset:0;background:rgba(70,130,200,.28);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:pgFade .25s ease}
+#pgNav{position:absolute;top:calc(env(safe-area-inset-top,0px) + 64px);right:12px;left:12px;max-width:460px;margin-left:auto;max-height:calc(100dvh - 90px);overflow:auto;background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(210,235,255,.78));backdrop-filter:blur(24px) saturate(1.7);-webkit-backdrop-filter:blur(24px) saturate(1.7);border:1px solid rgba(255,255,255,.95);border-radius:28px;padding:16px;box-shadow:0 24px 60px rgba(40,100,190,.35),inset 0 1px 0 #fff;animation:pgSpring .45s cubic-bezier(.2,1.4,.3,1)}
+@keyframes pgSpring{from{opacity:0;transform:translateY(-18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes pgFade{from{opacity:0}}
+#pgNav h2{margin:2px 4px 12px;color:#0b4f9e;font:800 22px -apple-system,system-ui,sans-serif}
+#pgNavGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#pgNavGrid a{display:flex;align-items:center;gap:9px;text-decoration:none;color:#123a63;font:700 15px -apple-system,system-ui,sans-serif;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:11px;box-shadow:inset 0 1px 0 #fff;animation:pgPop .4s cubic-bezier(.2,1.5,.3,1) both}
+#pgNavGrid a:active{transform:scale(.95)}
+#pgNavGrid a.pg-cur{outline:2px solid #1b7cff;background:rgba(190,225,255,.9)}
+#pgNavGrid img{width:36px;height:36px;border-radius:10px;flex:none}
+@keyframes pgPop{from{opacity:0;transform:scale(.85) translateY(8px)}}
+@media(prefers-reduced-motion:reduce){#pgNavBtn,#pgNav,#pgNavGrid a{animation:none}}
+</style>
+<button id="pgNavBtn" aria-label="Open Project Glass navigation" aria-haspopup="true">☰ Apps</button>
+<div id="pgNavWrap" role="dialog" aria-label="Project Glass apps"><div id="pgNavBack"></div><nav id="pgNav"><h2>🫧 Project Glass</h2><div id="pgNavGrid"><a href="../"><img src="../icon-192.png" alt="" onerror="this.remove()"><span>🏠 Project Glass</span></a><a href="../../"><img src="../../icons/image.png" alt="" onerror="this.remove()"><span>🌦️ Glass Weather</span></a><a href="../glass-darts/"><img src="../glass-darts/icon-192.png" alt="" onerror="this.remove()"><span>🎯 Glass Darts</span></a><a href="../glass-chess/"><img src="../glass-chess/icon-192.png" alt="" onerror="this.remove()"><span>♟️ Glass Chess</span></a><a href="../glass-print/"><img src="../glass-print/icon-192.png" alt="" onerror="this.remove()"><span>🖨️ Glass Print</span></a><a href="../glass-ai/"><img src="../glass-ai/icon-192.png" alt="" onerror="this.remove()"><span>✨ Glass AI</span></a><a href="../glass-sky/"><img src="../glass-sky/icon-192.png" alt="" onerror="this.remove()"><span>🌙 Glass Sky</span></a><a href="../glass-coast/" aria-current="page" class="pg-cur"><img src="../glass-coast/icon-192.png" alt="" onerror="this.remove()"><span>🌊 Glass Coast</span></a><a href="../glass-notes/"><img src="../glass-notes/icon-192.png" alt="" onerror="this.remove()"><span>📝 Glass Notes</span></a><a href="../glass-music/"><img src="../glass-music/icon-192.png" alt="" onerror="this.remove()"><span>🎵 Glass Music</span></a><a href="../glass-os/"><img src="../glass-os/icon-192.png" alt="" onerror="this.remove()"><span>🖥️ Glass OS</span></a></div></nav></div>
+<script>(()=>{const w=document.getElementById('pgNavWrap'),b=document.getElementById('pgNavBtn');const t=o=>{w.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};b.onclick=()=>t(!w.classList.contains('open'));document.getElementById('pgNavBack').onclick=()=>t(false);addEventListener('keydown',e=>{if(e.key==='Escape')t(false)});document.querySelectorAll('#pgNavGrid a').forEach((a,i)=>a.style.animationDelay=(i*35)+'ms')})();</script>
+</body></html>
