@@ -369,3 +369,69 @@ h2{font-size:.95rem;margin-bottom:4px}
 footer{font-size:.72rem}
 @media(max-width:340px){.hero-combined .hero h2{font-size:2rem}.tile-map{height:156px}.moon-card .moon-disc{width:42px;height:42px}.detail strong{font-size:.82rem}}
 @media(min-width:700px){.tile-map{height:300px}.hero-combined .hero h2{font-size:3.4rem}.hero-icon svg{width:110px}.moon-card .moon-disc{width:72px;height:72px}}
+
+/* ===== beta3: smaller sections, dropdown accordions, compact Now ===== */
+.app{gap:6px}
+.card{padding:9px 10px}
+.topbar .btn{min-height:36px;padding:4px 10px}
+#alertBanner{padding:8px 10px}
+#alertBanner h2{font-size:.92rem;margin:0 0 3px}
+#alertBanner p{margin:3px 0}
+#alertBanner .alert-note{margin-top:5px;font-size:.72rem}
+/* accordion sections (chart / radar / air / sky details / favourites) */
+details.acc{overflow:hidden}
+details.acc>summary.acc-summary{display:flex;align-items:center;gap:8px;cursor:pointer;list-style:none;min-height:36px;padding:1px 2px;border-radius:12px;-webkit-tap-highlight-color:transparent}
+details.acc>summary.acc-summary::-webkit-details-marker{display:none}
+details.acc>summary.acc-summary h2{margin:0;font-size:.95rem;white-space:nowrap}
+details.acc>summary.acc-summary:focus-visible,.mini-acc>summary:focus-visible{outline:3px solid #1b7cff;outline-offset:2px}
+.acc-meta{margin-left:auto;color:#52779c;font-size:.74rem;font-weight:600;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.acc-chevron{flex:0 0 auto;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;background:rgba(125,184,239,.22);color:#1d5f9e;font-size:.8rem;font-weight:800;transition:transform .25s ease}
+details[open]>summary .acc-chevron{transform:rotate(180deg)}
+.acc-body{margin-top:7px}
+details.acc:not([open]){padding-top:6px;padding-bottom:6px}
+/* favourites: prominent before setup, one small row after */
+.fav-acc .quick{margin-top:7px}
+.fav-acc .quick .btn{min-height:38px;padding:5px 11px}
+.fav-acc #favMsg{margin:6px 2px 0}
+.fav-acc.is-setup:not([open])>summary.acc-summary{min-height:32px}
+.fav-acc.is-setup:not([open]) h2{font-size:.88rem}
+/* sky timeline mini-dropdown inside hero */
+.mini-acc{margin-top:5px}
+.mini-acc>summary{display:inline-flex;align-items:center;gap:6px;cursor:pointer;list-style:none;color:#1d5f9e;font-size:.78rem;font-weight:700;padding:4px 2px;border-radius:9px;min-height:32px}
+.mini-acc>summary::-webkit-details-marker{display:none}
+.mini-acc .acc-chevron{width:19px;height:19px;font-size:.66rem}
+.mini-acc .sky-timeline{margin-top:4px}
+/* rain + outfit hints, always visible on Now */
+.now-hints{display:grid;gap:5px;margin-top:7px}
+.now-hint{margin:0;padding:6px 9px;border-radius:13px;background:linear-gradient(160deg,rgba(255,255,255,.66),rgba(232,244,255,.45));border:1px solid rgba(255,255,255,.85);font-size:.84rem;font-weight:650;color:#14558f;line-height:1.35}
+.now-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;color:#52779c;font-size:.72rem;font-weight:600}
+.now-meta .hero-refresh{min-height:34px;padding:3px 11px;font-size:.78rem}
+.now-meta .hero-refresh:disabled{opacity:.55}
+/* hourly strip clarity */
+.hour{position:relative}
+.hour.is-now{outline:2px solid #2f7fc4;outline-offset:-2px;background:linear-gradient(170deg,rgba(255,255,255,.97),rgba(205,232,255,.75))}
+.now-badge{display:block;margin:-1px auto 2px;width:fit-content;padding:0 6px;border-radius:999px;background:#2370b8;color:#fff;font-size:.58rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.5}
+.rain-bar{display:block;height:4px;margin:3px 4px 1px;border-radius:99px;background:rgba(125,184,239,.25);overflow:hidden}
+.rain-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#8fc7f5,#2f7fc4)}
+.hours:focus-visible{outline:3px solid #1b7cff;outline-offset:2px;border-radius:14px}
+/* sky-details accordion holds the duo grids */
+details.acc .duo-grid{margin-top:2px}
+details.acc .duo-grid+.duo-grid{margin-top:6px}
+/* ---- Dark ---- */
+html[data-pg-theme="dark"] .acc-meta,html[data-pg-theme="dark"] .now-meta{color:#b9cee8}
+html[data-pg-theme="dark"] .acc-chevron{background:rgba(90,150,230,.3);color:#bfe0ff}
+html[data-pg-theme="dark"] .mini-acc>summary{color:#7cc0ff}
+html[data-pg-theme="dark"] .now-hint{background:linear-gradient(160deg,rgba(30,48,80,.85),rgba(16,28,50,.7));border-color:rgba(160,200,255,.25);color:#dbeafe}
+html[data-pg-theme="dark"] .hour.is-now{outline-color:#5aa2e6;background:linear-gradient(170deg,rgba(34,54,90,.95),rgba(18,32,58,.9))}
+html[data-pg-theme="dark"] .rain-bar{background:rgba(90,150,230,.3)}
+/* ---- Minimalist Dark ---- */
+html[data-pg-theme="minimal"] .acc-meta,html[data-pg-theme="minimal"] .now-meta{color:#ccc}
+html[data-pg-theme="minimal"] .acc-chevron{background:#000;border:1px dotted #fff;color:#fff;border-radius:0}
+html[data-pg-theme="minimal"] .mini-acc>summary{color:#fff;text-transform:uppercase;letter-spacing:.06em}
+html[data-pg-theme="minimal"] .now-hint{background:#000;border:1px dotted #fff;border-radius:0;color:#fff}
+html[data-pg-theme="minimal"] .hour.is-now{outline:2px solid #fff;background:#1a1a1a}
+html[data-pg-theme="minimal"] .now-badge{background:#fff;color:#000;border-radius:0}
+html[data-pg-theme="minimal"] .rain-bar{background:#333;border-radius:0}
+html[data-pg-theme="minimal"] .rain-bar i{background:#fff;border-radius:0}
+html[data-pg-theme="minimal"] details.acc>summary.acc-summary:focus-visible,html[data-pg-theme="minimal"] .mini-acc>summary:focus-visible{outline:2px dotted #fff}
+@media(prefers-reduced-motion:reduce){.acc-chevron{transition:none}}

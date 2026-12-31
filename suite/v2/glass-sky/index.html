@@ -587,7 +587,7 @@ renderLog();
 @media(prefers-reduced-motion:reduce){#pgNavBtn,#pgNav,#pgNavGrid a{animation:none}}
 </style>
 <button id="pgNavBtn" aria-label="Open Project Glass navigation" aria-haspopup="true">☰ Apps</button>
-<div id="pgNavWrap" role="dialog" aria-label="Project Glass apps"><div id="pgNavBack"></div><nav id="pgNav"><h2>🫧 Project Glass</h2><div id="pgNavGrid"><a href="../"><img src="../../icon-192.png" alt="" onerror="this.remove()"><span>🏠 Project Glass</span></a><a href="../glass-weather/"><img src="../../../icons/image.png" alt="" onerror="this.remove()"><span>🌦️ Glass Weather</span></a><a href="../glass-darts/"><img src="../../glass-darts/icon-192.png" alt="" onerror="this.remove()"><span>🎯 Glass Darts</span></a><a href="../glass-chess/"><img src="../../glass-chess/icon-192.png" alt="" onerror="this.remove()"><span>♟️ Glass Chess</span></a><a href="../glass-print/"><img src="../../glass-print/icon-192.png" alt="" onerror="this.remove()"><span>🖨️ Glass Print</span></a><a href="../glass-ai/"><img src="../../glass-ai/icon-192.png" alt="" onerror="this.remove()"><span>✨ Glass AI</span></a><a href="../glass-sky/" aria-current="page" class="pg-cur"><img src="../../glass-sky/icon-192.png" alt="" onerror="this.remove()"><span>🌙 Glass Sky</span></a><a href="../glass-coast/"><img src="../../glass-coast/icon-192.png" alt="" onerror="this.remove()"><span>🌊 Glass Coast</span></a><a href="../glass-notes/"><img src="../../glass-notes/icon-192.png" alt="" onerror="this.remove()"><span>📝 Glass Notes</span></a><a href="../glass-music/"><img src="../../glass-music/icon-192.png" alt="" onerror="this.remove()"><span>🎵 Glass Music</span></a><a href="../glass-os/"><img src="../../glass-os/icon-192.png" alt="" onerror="this.remove()"><span>🖥️ Glass OS</span></a></div></nav></div>
+<div id="pgNavWrap" role="dialog" aria-label="Project Glass apps"><div id="pgNavBack"></div><nav id="pgNav"><h2>🫧 Project Glass</h2><div id="pgNavGrid"><a href="../"><img src="../../icon-192.png" alt="" onerror="this.remove()"><span>🏠 Project Glass</span></a><a href="../glass-weather/"><img src="../../../icons/image.png" alt="" onerror="this.remove()"><span>🌦️ Glass Weather</span></a><a href="../glass-darts/"><img src="../../glass-darts/icon-192.png" alt="" onerror="this.remove()"><span>🎯 Glass Darts</span></a><a href="../glass-chess/"><img src="../../glass-chess/icon-192.png" alt="" onerror="this.remove()"><span>♟️ Glass Chess</span></a><a href="../glass-print/"><img src="../../glass-print/icon-192.png" alt="" onerror="this.remove()"><span>🖨️ Glass Print</span></a><a href="../glass-ai/"><img src="../../glass-ai/icon-192.png" alt="" onerror="this.remove()"><span>✨ Glass AI</span></a><a href="../glass-sky/" aria-current="page" class="pg-cur"><img src="../../glass-sky/icon-192.png" alt="" onerror="this.remove()"><span>🌙 Glass Sky</span></a><a href="../glass-coast/"><img src="../../glass-coast/icon-192.png" alt="" onerror="this.remove()"><span>🌊 Glass Coast</span></a><a href="../glass-notes/"><img src="../../glass-notes/icon-192.png" alt="" onerror="this.remove()"><span>📝 Glass Notes</span></a><a href="../glass-music/"><img src="../../glass-music/icon-192.png" alt="" onerror="this.remove()"><span>🎵 Glass Music</span></a><a href="../glass-os/"><img src="../../glass-os/icon-192.png" alt="" onerror="this.remove()"><span>🖥️ Glass OS</span></a><a href="../settings/"><span>⚙️ Settings</span></a></div></nav></div>
 <script>(()=>{const w=document.getElementById('pgNavWrap'),b=document.getElementById('pgNavBtn');const t=o=>{w.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};b.onclick=()=>t(!w.classList.contains('open'));document.getElementById('pgNavBack').onclick=()=>t(false);addEventListener('keydown',e=>{if(e.key==='Escape')t(false)});document.querySelectorAll('#pgNavGrid a').forEach((a,i)=>a.style.animationDelay=(i*35)+'ms')})();</script>
 <script id="pgThemeJs">(function(){
 var KEY='pg-theme',META={light:'#bcdfff',dark:'#0b1220',minimal:'#000000'};
@@ -596,13 +596,10 @@ function apply(t,save){document.documentElement.dataset.pgTheme=t;document.docum
 var nav=document.getElementById('pgNav');
 if(nav&&!document.getElementById('pgSettings')){
  var s=document.createElement('section');s.id='pgSettings';s.setAttribute('aria-label','Settings');
- s.innerHTML='<h3>\u2699\uFE0F Settings</h3><div id="pgThemeRow" role="group" aria-label="Theme">'
- +'<button type="button" data-theme="light" aria-pressed="false">\u2600\uFE0F<br>Light</button>'
- +'<button type="button" data-theme="dark" aria-pressed="false">\uD83C\uDF19<br>Dark</button>'
- +'<button type="button" data-theme="minimal" aria-pressed="false">\u26AB<br>Minimalist Dark</button></div>'
- +'<p>Theme applies to every Project Glass app and is remembered on this device.</p>';
+ s.innerHTML='<h3>\u2699\uFE0F Settings</h3>'
+ +'<p><a href="../settings/" style="font-weight:800;text-decoration:underline;color:inherit">Open Settings \u2014 theme &amp; more \u2192</a></p>'
+ +'<p>Theme now lives on the Settings page and applies to every Project Glass app.</p>';
  nav.appendChild(s);
- s.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.theme,true)})});
 }
 apply(cur(),false);
 addEventListener('storage',function(e){if(e.key===KEY)apply(cur(),false)});
@@ -700,6 +697,67 @@ ready(function(){try{
  var saved=0;try{saved=+localStorage.getItem('pg-v2beta2-tab:'+location.pathname)||0}catch(e){}
  show(Math.min(saved,2));
 }catch(e){console.warn('V2 beta2 shell',e)}});
+})();
+</script>
+
+<style id="pgBeta3Css">
+.b3{margin:10px 0;padding:10px 12px;border-radius:18px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.9);box-shadow:inset 0 1px 0 #fff,0 6px 18px rgba(11,79,158,.10);font-size:14px;line-height:1.35}
+.b3 h3{margin:0 0 6px;font-size:15px}
+.b3 .b3row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.b3 button,.b3 a.b3btn{appearance:none;border:1px solid rgba(11,79,158,.25);background:rgba(255,255,255,.8);color:inherit;font:600 13px -apple-system,system-ui,sans-serif;border-radius:999px;padding:7px 11px;cursor:pointer;text-decoration:none;display:inline-block}
+.b3 button:active{transform:scale(.96)}
+.b3 button.b3pri{background:#1b7cff;color:#fff;border-color:#1b7cff}
+.b3 input[type=search],.b3 input[type=text]{flex:1 1 140px;min-width:0;padding:9px 11px;border-radius:12px;border:1px solid rgba(11,79,158,.3);background:rgba(255,255,255,.9);font:inherit;font-size:14px;color:#123}
+.b3 .b3big{font-size:20px;font-weight:800}
+.b3 .b3mut{opacity:.75;font-size:12.5px}
+.b3 details{margin-top:7px}.b3 summary{cursor:pointer;font-weight:600;font-size:13px;padding:3px 0}
+.b3 .b3stat{display:inline-block;margin-right:10px}.b3 .b3stat b{font-size:16px}
+html[data-pg-theme="dark"] .b3{background:rgba(30,48,80,.75);border-color:rgba(160,200,255,.3);box-shadow:none;color:#e8f2ff}
+html[data-pg-theme="dark"] .b3 button,html[data-pg-theme="dark"] .b3 a.b3btn{background:rgba(20,36,64,.9);color:#dbeafe;border-color:rgba(160,200,255,.35)}
+html[data-pg-theme="dark"] .b3 button.b3pri{background:#1b7cff;color:#fff}
+html[data-pg-theme="dark"] .b3 input{background:rgba(10,20,40,.9);color:#e8f2ff;border-color:rgba(160,200,255,.4)}
+html[data-pg-theme="minimal"] .b3{background:#000;border:1px dotted #fff;border-radius:4px;box-shadow:none;color:#fff}
+html[data-pg-theme="minimal"] .b3 button,html[data-pg-theme="minimal"] .b3 a.b3btn{background:#000;color:#fff;border:1px dotted #fff;border-radius:4px}
+html[data-pg-theme="minimal"] .b3 button.b3pri{background:#fff;color:#000}
+html[data-pg-theme="minimal"] .b3 input{background:#000;color:#fff;border:1px dotted #fff;border-radius:4px}
+</style>
+<script id="pgBeta3">
+/* Project Glass V2 beta3: additive improvements; existing features untouched */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function sec(html){var s=document.createElement("section");s.className="b3";s.setAttribute("aria-label","Beta 3 quick panel");s.innerHTML=html;return s}
+function place(s,headingRe,afterSel){
+ var cards=[].slice.call(document.querySelectorAll("main.card,section.card,div.card"));
+ var card=cards.filter(function(c){var h=c.querySelector("h1,h2");return h&&headingRe.test(h.textContent)})[0]||cards[0];
+ if(!card){document.body.prepend(s);return null}
+ var a=afterSel?card.querySelector(afterSel):card.querySelector("h1,h2");
+ if(a&&a.parentNode===card)a.after(s);else if(a)a.after(s);else card.prepend(s);
+ return card;
+}
+function tab(i){var b=document.querySelectorAll(".v2-tabs button")[i];if(b)b.click()}
+function daySeed(){var d=new Date();return d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate()}
+function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
+
+var s=sec('<h3>🌙 Tonight at a glance</h3><p style="margin:0" id="b3sky" role="status">Scoring tonight…</p>'
+ +'<div class="b3row" style="margin-top:6px"><button type="button" class="b3pri" id="b3jump">✨ Best Sky Window</button></div>'
+ +'<details><summary>What the score means</summary><p class="b3mut">Darkness minus cloud, rain chance and wind, with a small penalty for bright moonlight — the full hour-by-hour table is in Best Sky Window below.</p></details>');
+place(s,/glass sky/i,".sub");
+function update(){
+ var t=(($("best")||{}).textContent||"").replace(/\s+/g," ").trim();
+ var m=t.match(/(\d{1,2}:\d{2}(?:\s*[ap]m)?\s*[–-]\s*\d{1,2}:\d{2}(?:\s*[ap]m)?).*?score\s*(\d+)\/100/i);
+ var moon=t.match(/Moon\s*(\d+)%\s*lit/i);
+ if(m){
+   var sc=+m[2],label=sc>=75?"Excellent — get outside":sc>=55?"Good chance of clear spells":sc>=35?"Patchy — worth a look":"Poor — cloud/rain likely wins";
+   $("b3sky").innerHTML='<span class="b3big">'+sc+'/100</span> · best <b>'+esc(m[1])+'</b><br>'+label+(moon?' · Moon '+moon[1]+'% lit':"");
+ }else if(/no properly dark/i.test(t)){$("b3sky").textContent="No properly dark hours in the next 20 hours here — try nearer nightfall."}
+ else if(/couldn.t load/i.test(t)){$("b3sky").textContent="Forecast unavailable offline — Sun & Moon below still work."}
+}
+update();
+if($("best"))new MutationObserver(update).observe($("best"),{childList:true,characterData:true,subtree:true});
+$("b3jump").onclick=function(){tab(0);var b=$("best");if(b)b.scrollIntoView({behavior:"smooth",block:"start"})};
+
 })();
 </script>
 </body></html>

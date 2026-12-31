@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Glass Weather · Project Glass V2 · V2</title>
+<title>Glass Weather · Project Glass V2 beta 3</title>
 <meta name="description" content="Calm blue-and-white liquid glass weather PWA powered by Open-Meteo.">
 <meta name="theme-color" content="#9fd0ff"><!-- PG-THEME v1 --><script>(function(){try{var t=localStorage.getItem('pg-theme');if(t!=='dark'&&t!=='minimal')t='light';document.documentElement.dataset.pgTheme=t;document.documentElement.style.colorScheme=(t==='light'?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=(t==='light'?'#9fd0ff':t==='dark'?'#0b1220':'#000000');}catch(e){document.documentElement.dataset.pgTheme='light'}})();</script>
 <meta name="mobile-web-app-capable" content="yes">
@@ -40,7 +40,7 @@ html[data-theme="minimal"] .v2-tabs button.on{background:#fff!important;color:#0
 html[data-theme="minimal"] .v2-badge{background:#fff;color:#000;border-radius:0}
 @media (prefers-reduced-motion:no-preference){.card{animation:v2in .35s cubic-bezier(.2,1.4,.4,1) both}@keyframes v2in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}}
 </style>
-<link rel="stylesheet" href="styles.css?v=13">
+<link rel="stylesheet" href="styles.css?v=14">
 <style id="pgThemeCss">
 /* Project Glass themes v1 + UI polish */
 html{-webkit-tap-highlight-color:transparent}
@@ -152,7 +152,7 @@ a.app small{display:none!important}
     </div>
   </header>
 
-  <section id="installCard" class="card glass install" hidden>
+  <section id="installCard" class="card glass install" data-tab="now" hidden>
     <div><strong>Get the app icon</strong><p id="installText">Add Glass Weather to your Home Screen for full-screen, app-like use. Takes about 10 seconds.</p></div>
     <div class="install-actions">
       <button id="installHowBtn" class="btn primary" type="button">Show me how</button>
@@ -160,7 +160,7 @@ a.app small{display:none!important}
     </div>
   </section>
 
-  <section id="setupCard" class="card glass" hidden>
+  <section id="setupCard" class="card glass" data-tab="now" hidden>
     <h2>Set up your weather</h2>
     <p class="muted">Choose your units and place. Settings are saved on this device only — no account or password.</p>
     <div class="grid2">
@@ -181,23 +181,17 @@ a.app small{display:none!important}
   </section>
 
   <p id="status" class="status" role="status" aria-live="polite">Loading weather…</p>
-  <section id="errorCard" class="card glass error" hidden><h2>Couldn’t load weather</h2><p id="errorText"></p><button id="retryBtn" class="btn primary" type="button">Try again</button></section>
+  <section id="errorCard" class="card glass error" data-tab="now" hidden><h2>Couldn’t load weather</h2><p id="errorText"></p><button id="retryBtn" class="btn primary" type="button">Try again</button></section>
 
   
-  <section id="alertBanner" class="card glass" hidden role="alert" aria-live="polite" style="border-left:6px solid #f5a623">
-    <h2 style="margin:0 0 6px">⚠️ Forecast heads-up</h2>
+  <section id="alertBanner" class="card glass" data-tab="now" hidden role="alert" aria-live="polite" style="border-left:6px solid #f5a623">
+    <h2>⚠️ Forecast heads-up</h2>
     <div id="alertList"></div>
-    <p class="muted small" style="margin:8px 0 0">Worked out on this device from the Open-Meteo forecast below — <b>not</b> an official Met Office warning. Check official warnings for anything safety-related.</p>
+    <p class="muted small alert-note">Worked out on this device from the Open-Meteo forecast below — <b>not</b> an official Met Office warning. Check official warnings for anything safety-related.</p>
   </section>
 
-  <section class="card glass" aria-labelledby="favTitle">
-    <div class="section-head"><h2 id="favTitle">⭐ Favourite locations</h2>
-    <button id="favAddBtn" class="btn soft" type="button">⭐ Save current place</button></div>
-    <div id="favList" class="row wrap quick"></div>
-    <p class="muted small" id="favMsg" role="status">Saved on this device only. Tap a favourite to switch the forecast to it.</p>
-  </section>
 
-  <section class="hero-combined glass" aria-labelledby="currentHeading">
+  <section class="hero-combined glass" data-tab="now" aria-labelledby="currentHeading">
     <div class="hero">
       <div>
         <p class="eyebrow" id="localTime">—</p>
@@ -211,49 +205,75 @@ a.app small{display:none!important}
     <div class="sky-window" aria-labelledby="skyTitle">
       <div class="section-head"><h2 id="skyTitle">Best Sky Window</h2><span id="skyScore" class="score-pill">—</span></div>
       <p id="skyWindowText" class="sky-main">Finding the best time to be outside…</p>
-      <div id="skyTimeline" class="sky-timeline" aria-label="Hourly sky score timeline"></div>
       <p id="skyAdvice" class="muted sky-advice"></p>
+      <details class="mini-acc">
+        <summary>Hour-by-hour sky scores<span class="acc-chevron" aria-hidden="true">▾</span></summary>
+        <div id="skyTimeline" class="sky-timeline" aria-label="Hourly sky score timeline"></div>
+      </details>
+    </div>
+    <div class="now-hints">
+      <p id="rainSummary" class="now-hint">🌦️ Checking rain for the next few hours…</p>
+      <p id="outfitHint" class="now-hint">👕 Working out what to wear…</p>
     </div>
     <div class="details" id="detailsGrid" aria-label="Weather details"></div>
+    <div class="now-meta"><span id="updatedHero" role="status">Loading…</span><button id="heroRefreshBtn" class="btn soft hero-refresh" type="button" aria-label="Refresh weather now">↻ Refresh</button></div>
   </section>
 
-  <section class="card glass">
-    <div class="section-head"><h2>Next 24 hours</h2><span class="muted">Temperature · rain chance · wind</span></div>
+  <details id="favCard" class="card glass acc fav-acc" data-tab="now" open>
+    <summary class="acc-summary" aria-label="Favourite locations, tap to expand or collapse"><h2 id="favTitle">⭐ Favourite locations</h2><span id="favSummaryMeta" class="acc-meta">Save places for one-tap switching</span><span class="acc-chevron" aria-hidden="true">▾</span></summary>
+    <div class="acc-body">
+      <div class="section-head"><span class="muted small">Tap a favourite to switch the forecast to it.</span>
+      <button id="favAddBtn" class="btn soft" type="button">⭐ Save current place</button></div>
+      <div id="favList" class="row wrap quick"></div>
+      <p class="muted small" id="favMsg" role="status">Saved on this device only.</p>
+    </div>
+  </details>
+
+  <section class="card glass" data-tab="forecast" aria-label="Next 24 hours">
+    <div class="section-head"><h2>Next 24 hours</h2><span class="muted">Temp · 💧 rain chance · wind</span></div>
     <div id="hourChart" class="chart" aria-hidden="true"></div>
     <div id="hours" class="hours" tabindex="0" aria-label="Hourly forecast"></div>
   </section>
 
 
-  <section class="card glass" aria-labelledby="chartTitle">
-    <div class="section-head"><h2 id="chartTitle">📈 Next 24 hours chart</h2><span class="muted">Temperature line · rain-chance bars</span></div>
-    <div id="bigChart" role="img" aria-label="Chart of temperature and rain chance for the next 24 hours"></div>
-    <p class="muted small" id="chartReadout" role="status">Tap a point on the chart for that hour. Drawn from the same forecast shown above.</p>
-  </section>
+  <details class="card glass acc" data-tab="forecast">
+    <summary class="acc-summary"><h2 id="chartTitle">📈 Next 24 hours chart</h2><span class="acc-meta">Temp line · rain bars</span><span class="acc-chevron" aria-hidden="true">▾</span></summary>
+    <div class="acc-body">
+      <div id="bigChart" role="img" aria-label="Chart of temperature and rain chance for the next 24 hours"></div>
+      <p class="muted small" id="chartReadout" role="status">Tap a point on the chart for that hour. Drawn from the same forecast shown above.</p>
+    </div>
+  </details>
 
-  <section class="card glass">
+  <section class="card glass" data-tab="forecast" aria-label="10-day forecast">
     <div class="section-head"><h2>10-day forecast</h2><span class="muted">Tap a day for detail</span></div>
     <div id="days" class="days"></div>
   </section>
 
-  <section class="card glass map-card" aria-labelledby="radarTitle">
-    <div class="section-head"><h2 id="radarTitle">Weather radar</h2><span id="radarTime" class="muted">Loading…</span></div>
+  <details class="card glass acc map-card" data-tab="maps" open>
+    <summary class="acc-summary"><h2 id="radarTitle">🌧️ Weather radar</h2><span id="radarTime" class="acc-meta">Loading…</span><span class="acc-chevron" aria-hidden="true">▾</span></summary>
+    <div class="acc-body">
     <div class="map-shell" id="radarShell">
       <div id="radarMap" class="tile-map" role="application" aria-label="Rain radar map. Drag to move, pinch or use buttons to zoom."><div class="map-loading">Loading radar map…</div></div>
       <div class="map-controls"><button id="radarRetry" class="btn soft" type="button" hidden>Retry radar</button><button id="radarPlay" class="btn soft" type="button">Play</button><button id="radarZoomOut" class="btn soft" type="button" aria-label="Zoom radar out">−</button><button id="radarZoomIn" class="btn soft" type="button" aria-label="Zoom radar in">+</button><button id="radarCentre" class="btn soft" type="button">Centre</button><button id="radarFull" class="btn primary" type="button" aria-expanded="false">Full screen</button><span class="muted small">Drag to move · pinch to zoom<br>Radar: <a href="https://www.rainviewer.com/" rel="noopener">RainViewer</a> · Map © OpenStreetMap contributors</span></div>
     </div>
-  </section>
+    </div>
+  </details>
 
-  <section class="card glass map-card" aria-labelledby="aqTitle">
-    <div class="section-head"><h2 id="aqTitle">Air quality</h2><span id="aqBadge" class="score-pill">—</span></div>
+  <details class="card glass acc map-card" data-tab="maps">
+    <summary class="acc-summary"><h2 id="aqTitle">🍃 Air quality</h2><span id="aqBadge" class="score-pill">—</span><span class="acc-chevron" aria-hidden="true">▾</span></summary>
+    <div class="acc-body">
     <p id="aqText" class="sky-main">Checking the air…</p>
     <div class="map-shell" id="aqShell">
       <div id="aqMap" class="tile-map" role="application" aria-label="Air quality map. Drag to move, pinch or use buttons to zoom."><div class="map-loading">Loading air map…</div></div>
       <div class="map-controls"><button id="aqRetry" class="btn soft" type="button" hidden>Retry air map</button><button id="aqZoomOut" class="btn soft" type="button" aria-label="Zoom air quality map out">−</button><button id="aqZoomIn" class="btn soft" type="button" aria-label="Zoom air quality map in">+</button><button id="aqCentre" class="btn soft" type="button">Centre</button><button id="aqFull" class="btn primary" type="button" aria-expanded="false">Full screen</button><span class="muted small">Drag to move · pinch to zoom<br>Air data: <a href="https://open-meteo.com/en/docs/air-quality-api" rel="noopener">Open-Meteo Air Quality</a> · Map © OpenStreetMap contributors</span></div>
     </div>
     <div id="aqDetails" class="aq-details"></div>
-  </section>
+    </div>
+  </details>
 
-  <h2 id="featuresTitle" class="duo-title">Sky details</h2>
+  <details class="card glass acc" data-tab="forecast">
+    <summary class="acc-summary"><h2 id="featuresTitle">🔭 Sky details · Moon &amp; Sun</h2><span class="acc-meta">UV, pressure, moon phase…</span><span class="acc-chevron" aria-hidden="true">▾</span></summary>
+    <div class="acc-body">
   <section id="featureGrid" class="duo-grid" aria-labelledby="featuresTitle"></section>
 
   <section class="duo-grid" aria-label="Moon and Sun">
@@ -268,9 +288,11 @@ a.app small{display:none!important}
       <p class="muted small sun-note">Calculated on-device.</p>
     </article>
   </section>
+    </div>
+  </details>
 
 
-  <section id="skyBottom" class="sky-bottom" aria-label="Bottom of the sky">
+  <section id="skyBottom" class="sky-bottom" data-tab="forecast" aria-label="Bottom of the sky">
     <div id="droplets" class="droplets" aria-hidden="true"></div>
     <button id="mascotBtn" class="mascot" type="button" aria-label="Tap the cloud for a little celebration">
       <svg viewBox="0 0 120 96" aria-hidden="true"><g class="mascot-sun"><circle cx="88" cy="26" r="13" fill="#ffe28a" stroke="#f5c451" stroke-width="3"/></g><path d="M28 74a15 15 0 0 1 2-29.7A21 21 0 0 1 71 36a17 17 0 0 1 9 33z" fill="#fff" stroke="#b9d9f6" stroke-width="3"/><circle cx="46" cy="60" r="3.2" fill="#173a5e"/><circle cx="64" cy="60" r="3.2" fill="#173a5e"/><path d="M50 67q5 5 10 0" fill="none" stroke="#173a5e" stroke-width="3" stroke-linecap="round"/><ellipse cx="38" cy="67" rx="5" ry="3" fill="#ffb7c5" opacity=".8"/><ellipse cx="72" cy="67" rx="5" ry="3" fill="#ffb7c5" opacity=".8"/></svg>
@@ -278,7 +300,7 @@ a.app small{display:none!important}
     <p id="skyBottomMsg" class="sky-bottom-msg" role="status" aria-live="polite">Psst — scroll right to the bottom…</p>
   </section>
 
-  <footer class="muted small">Weather &amp; air: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> · Radar: RainViewer. Settings and place are saved only in this browser. <span id="updated"></span> <span aria-label="Version">v13 Tiny · Project Glass Part 3</span></footer>
+  <footer class="muted small">Weather &amp; air: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> · Radar: RainViewer. Settings and place are saved only in this browser. <span id="updated"></span> <span aria-label="Version">Glass Weather beta 3 · Project Glass V2</span></footer>
 </main>
 
 
@@ -321,9 +343,10 @@ a.app small{display:none!important}
   <form id="townForm" class="inline-form"><input id="townInput" type="search" placeholder="Type your town" autocomplete="off" aria-label="Town"><button class="btn soft" type="submit">Search</button></form></div>
   <p id="townMsg" class="inline-msg" role="status" aria-live="polite"></p><div id="townResults" class="results"></div>
   <div class="row wrap quick" id="quickPlaces"></div>
+  <button id="favSettingsBtn" class="btn soft wide" type="button">⭐ Favourite locations</button>
   <button id="saveSettings" class="btn primary wide" type="button">Save settings</button>
 </dialog>
-<script src="app.js?v=13" defer></script>
+<script src="app.js?v=14" defer></script>
 <script>
 /* Project Glass Part 3 — internal Glass Weather favourites / chart / heads-up.
    Reads the app's own saved settings + the forecast it already rendered;
@@ -336,8 +359,38 @@ var SETTINGS_KEY="glass-weather-settings-v1",FAV_KEY="glass-weather-favs-v1";
 function readSettings(){try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}catch(e){return{}}}
 function loadFavs(){try{return JSON.parse(localStorage.getItem(FAV_KEY)||"[]")}catch(e){return[]}}
 function saveFavs(l){try{localStorage.setItem(FAV_KEY,JSON.stringify(l))}catch(e){}}
+/* beta3: Favourites stay open/prominent until set up, then collapse to a
+   small dropdown. "Set up" = setup finished, a favourite saved, or a
+   non-default place chosen. Manual opening afterwards is respected. */
+var favCard=$("favCard"),favUserOpened=false;
+function favIsSetUp(){
+  var st=readSettings(),place=st.place||{};
+  var moved=isFinite(place.latitude)&&(Math.abs(place.latitude-52.52)>0.001||Math.abs(place.longitude-13.41)>0.001);
+  return st.setupDone===true||loadFavs().length>0||moved;
+}
+function favSummaryMeta(){
+  var n=loadFavs().length,meta=$("favSummaryMeta");if(!meta)return;
+  meta.textContent=n?(n+" saved · tap to switch"):(favIsSetUp()?"Tap to save this place":"Save places for one-tap switching");
+}
+function collapseFavs(){if(favCard){favCard.open=false;favCard.classList.add("is-setup")}favSummaryMeta()}
+if(favCard){
+  favCard.addEventListener("toggle",function(){if(favCard.open)favUserOpened=true});
+  if(favIsSetUp())collapseFavs();else{favCard.open=true;favSummaryMeta()}
+  /* setup finishing without a reload (town search / locate / skip / quick place) */
+  var wasSetUp=favIsSetUp();
+  var checkSetup=function(){
+    var now=favIsSetUp();
+    if(now&&!wasSetUp&&!favUserOpened)collapseFavs();
+    if(now)wasSetUp=true;
+    favSummaryMeta();
+  };
+  var setupCard=$("setupCard"),placeLine=$("placeLine");
+  if(setupCard)new MutationObserver(checkSetup).observe(setupCard,{attributes:true,attributeFilter:["hidden"]});
+  if(placeLine)new MutationObserver(checkSetup).observe(placeLine,{childList:true,characterData:true,subtree:true});
+}
 function renderFavs(){
   var list=loadFavs(),box=$("favList"),cur=(readSettings().place||{});
+  favSummaryMeta();
   if(!list.length){box.innerHTML='<span class="muted small">No favourites yet — tap “Save current place”.</span>';return}
   box.innerHTML=list.map(function(f,i){
     var isCur=Math.abs((cur.latitude||0)-f.latitude)<0.001&&Math.abs((cur.longitude||0)-f.longitude)<0.001;
@@ -374,7 +427,22 @@ $("favAddBtn").addEventListener("click",function(){
   list.unshift({name:place.name||"Saved place",admin:place.admin||"",country:place.country||"",
     latitude:place.latitude,longitude:place.longitude});
   saveFavs(list.slice(0,8));renderFavs();
-  $("favMsg").textContent="Saved "+(place.name||"current place")+" to favourites ⭐";
+  $("favMsg").textContent="Saved "+(place.name||"current place")+" to favourites ⭐ — tucking this away, tap ⭐ Favourites any time.";
+  /* just saved = set up: collapse shortly after, once the confirmation is seen */
+  setTimeout(function(){favUserOpened=false;collapseFavs()},1100);
+});
+var favSettingsBtn=$("favSettingsBtn");
+if(favSettingsBtn)favSettingsBtn.addEventListener("click",function(){
+  var dlg=$("settingsDialog");if(dlg&&dlg.open)dlg.close();
+  var nowBtn=document.querySelector(".v2-tabs button");if(nowBtn)nowBtn.click();
+  if(favCard){favCard.open=true;favUserOpened=true;
+    setTimeout(function(){favCard.scrollIntoView({behavior:"smooth",block:"start"})},60)}
+});
+/* accordions (radar / air / chart): maps need a redraw once they have width */
+document.querySelectorAll("details.acc").forEach(function(d){
+  d.addEventListener("toggle",function(){
+    if(d.open)setTimeout(function(){window.dispatchEvent(new Event("resize"))},60);
+  });
 });
 renderFavs();
 /* --- parse the hourly forecast the app already rendered --- */
@@ -481,7 +549,7 @@ refreshDerived();
 @media(prefers-reduced-motion:reduce){#pgNavBtn,#pgNav,#pgNavGrid a{animation:none}}
 </style>
 <button id="pgNavBtn" aria-label="Open Project Glass navigation" aria-haspopup="true">☰ Apps</button>
-<div id="pgNavWrap" role="dialog" aria-label="Project Glass apps"><div id="pgNavBack"></div><nav id="pgNav"><h2>🫧 Project Glass</h2><div id="pgNavGrid"><a href="../"><img src="../../icon-192.png" alt="" onerror="this.remove()"><span>🏠 Project Glass</span></a><a href="./" aria-current="page" class="pg-cur"><img src="../../../icons/image.png" alt="" onerror="this.remove()"><span>🌦️ Glass Weather</span></a><a href="../glass-darts/"><img src="../../glass-darts/icon-192.png" alt="" onerror="this.remove()"><span>🎯 Glass Darts</span></a><a href="../glass-chess/"><img src="../../glass-chess/icon-192.png" alt="" onerror="this.remove()"><span>♟️ Glass Chess</span></a><a href="../glass-print/"><img src="../../glass-print/icon-192.png" alt="" onerror="this.remove()"><span>🖨️ Glass Print</span></a><a href="../glass-ai/"><img src="../../glass-ai/icon-192.png" alt="" onerror="this.remove()"><span>✨ Glass AI</span></a><a href="../glass-sky/"><img src="../../glass-sky/icon-192.png" alt="" onerror="this.remove()"><span>🌙 Glass Sky</span></a><a href="../glass-coast/"><img src="../../glass-coast/icon-192.png" alt="" onerror="this.remove()"><span>🌊 Glass Coast</span></a><a href="../glass-notes/"><img src="../../glass-notes/icon-192.png" alt="" onerror="this.remove()"><span>📝 Glass Notes</span></a><a href="../glass-music/"><img src="../../glass-music/icon-192.png" alt="" onerror="this.remove()"><span>🎵 Glass Music</span></a><a href="../glass-os/"><img src="../../glass-os/icon-192.png" alt="" onerror="this.remove()"><span>🖥️ Glass OS</span></a></div></nav></div>
+<div id="pgNavWrap" role="dialog" aria-label="Project Glass apps"><div id="pgNavBack"></div><nav id="pgNav"><h2>🫧 Project Glass</h2><div id="pgNavGrid"><a href="../"><img src="../../icon-192.png" alt="" onerror="this.remove()"><span>🏠 Project Glass</span></a><a href="./" aria-current="page" class="pg-cur"><img src="../../../icons/image.png" alt="" onerror="this.remove()"><span>🌦️ Glass Weather</span></a><a href="../glass-darts/"><img src="../../glass-darts/icon-192.png" alt="" onerror="this.remove()"><span>🎯 Glass Darts</span></a><a href="../glass-chess/"><img src="../../glass-chess/icon-192.png" alt="" onerror="this.remove()"><span>♟️ Glass Chess</span></a><a href="../glass-print/"><img src="../../glass-print/icon-192.png" alt="" onerror="this.remove()"><span>🖨️ Glass Print</span></a><a href="../glass-ai/"><img src="../../glass-ai/icon-192.png" alt="" onerror="this.remove()"><span>✨ Glass AI</span></a><a href="../glass-sky/"><img src="../../glass-sky/icon-192.png" alt="" onerror="this.remove()"><span>🌙 Glass Sky</span></a><a href="../glass-coast/"><img src="../../glass-coast/icon-192.png" alt="" onerror="this.remove()"><span>🌊 Glass Coast</span></a><a href="../glass-notes/"><img src="../../glass-notes/icon-192.png" alt="" onerror="this.remove()"><span>📝 Glass Notes</span></a><a href="../glass-music/"><img src="../../glass-music/icon-192.png" alt="" onerror="this.remove()"><span>🎵 Glass Music</span></a><a href="../glass-os/"><img src="../../glass-os/icon-192.png" alt="" onerror="this.remove()"><span>🖥️ Glass OS</span></a><a href="../settings/"><span>⚙️ Settings</span></a></div></nav></div>
 <script>(()=>{const w=document.getElementById('pgNavWrap'),b=document.getElementById('pgNavBtn');const t=o=>{w.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};b.onclick=()=>t(!w.classList.contains('open'));document.getElementById('pgNavBack').onclick=()=>t(false);addEventListener('keydown',e=>{if(e.key==='Escape')t(false)});document.querySelectorAll('#pgNavGrid a').forEach((a,i)=>a.style.animationDelay=(i*35)+'ms')})();</script>
 
 <script id="pgThemeJs">(function(){
@@ -550,7 +618,7 @@ refresh();
 })();</script>
 
 <script>
-/* Project Glass V2 beta 2: 3 key tabs per app, every feature kept */
+/* Project Glass V2 beta 3: 3 key tabs (Now/Forecast/Maps), every feature kept */
 (function(){
 function ready(fn){document.readyState!=='loading'?fn():document.addEventListener('DOMContentLoaded',fn)}
 ready(function(){try{
@@ -558,7 +626,7 @@ ready(function(){try{
  var slug=parts[parts.length-1]||'hub'; if(slug==='v2'||slug==='index.html')slug='hub';
  var CFG={
   'hub':[['🏠','Apps',/project glass/],['🕘','Recent',/recently/],['•••','More',/theme|what|install|small print/]],
-  'glass-weather':[['🌤️','Now',/set up|couldn|heads-up|favourite|--/],['📅','Forecast',/best sky|next 24|10-day|sky details|moon|sun/],['🗺️','Maps',/radar|air quality|install|settings/]],
+  'glass-weather':[['🌤️','Now',/set up|couldn|heads-up|favourite/],['📅','Forecast',/next 24|10-day|sky details|moon|sun|chart/],['🗺️','Maps',/radar|air quality/]],
   'glass-darts':[['🎯','Play',/glass darts|new match/],['📊','Stats',/stats|leg history/],['🧩','Practice',/checkout|practice/]],
   'glass-chess':[['♞','Play',/glass chess|new game|promote/],['🧩','Puzzles',/puzzle/],['📊','Analysis',/moves|pgn/]],
   'glass-print':[['🖨️','Print',/glass print|my printers|queue|log a print|true cost/],['🧵','Filament',/low filament|ams|spool|add filament|temperature/],['⚙️','More',/backup|maintenance|quick/]],
@@ -570,21 +638,23 @@ ready(function(){try{
   'glass-os':[['🖥️','Desktop',/spotlight/],['🧩','Widgets',/widgets/],['🎨','Create',/quick note|wallpaper/]]
  };
  var cfg=CFG[slug]||[['🏠','Home',/.*/],['⭐','Key',/zzz/],['•••','More',/zzz/]];
- var all=[].slice.call(document.querySelectorAll('main.card,section.card,div.card'));
+ var all=[].slice.call(document.querySelectorAll('main.app > [data-tab],main.card,section.card,div.card,details.card'));
  var secs=all.filter(function(el){return !all.some(function(o){return o!==el&&o.contains(el)})});
  if(secs.length<2)return;
  function head(el){var h=el.querySelector('h1,h2,h3');return h?h.textContent.trim().replace(/\s+/g,' ').toLowerCase():''}
  var groups=cfg.map(function(){return[]});
+ var TABIDX={now:0,forecast:1,maps:2};
  secs.forEach(function(el,i){var t=head(el),g=2;
-   for(var k=0;k<3;k++){if(cfg[k][2].test(t)){g=k;break}}
-   if(i===0&&g===2)g=0;
+   if(slug==='glass-weather'&&el.dataset&&TABIDX[el.dataset.tab]!=null)g=TABIDX[el.dataset.tab];
+   else{for(var k=0;k<3;k++){if(cfg[k][2].test(t)){g=k;break}}
+     if(i===0&&g===2)g=0}
    groups[g].push(el)});
  var bar=document.createElement('nav');bar.className='v2-tabs';bar.setAttribute('aria-label','Key sections');
  var btns=[];
  function show(i){secs.forEach(function(el){el.classList.add('v2-hidden')});
    var showEls=groups[i].length?groups[i]:secs;
    showEls.forEach(function(el){el.classList.remove('v2-hidden')});
-   btns.forEach(function(b,j){b.classList.toggle('on',j===i)});
+   btns.forEach(function(b,j){b.classList.toggle('on',j===i);b.setAttribute('aria-pressed',String(j===i))});
    window.scrollTo({top:0,behavior:'instant'});
    setTimeout(function(){window.dispatchEvent(new Event('resize'))},60);
    try{localStorage.setItem('pg-v2beta2-tab:'+location.pathname,i)}catch(e){}}

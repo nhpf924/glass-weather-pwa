@@ -17,31 +17,39 @@ const temp=c=>settings.tempUnit==="f"?Math.round(c*9/5+32)+"°F":Math.round(c)+"
 const wind=k=>settings.windUnit==="mph"?Math.round(k*.621371)+" mph":Math.round(k)+" km/h";
 const fmtTime=iso=>new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit"}).format(new Date(iso));
 const fmtDay=iso=>new Intl.DateTimeFormat(undefined,{weekday:"short",day:"numeric",month:"short"}).format(new Date(iso+"T12:00:00"));
-let loading=false;
-async function loadWeather(){if(loading)return;loading=true;const rb=$("refreshBtn");rb.disabled=true;rb.classList.add("spinning");rb.querySelector(".btn-label").textContent="Refreshing…";setStatus("Loading weather…");$("errorCard").hidden=true;
+let loading=false,lastLoadedAt=0;
+async function loadWeather(){if(loading)return;loading=true;const rb=$("refreshBtn"),hb=$("heroRefreshBtn");rb.disabled=true;if(hb)hb.disabled=true;rb.classList.add("spinning");rb.querySelector(".btn-label").textContent="Refreshing…";setStatus("Loading weather…");$("errorCard").hidden=true;
  const p=settings.place;const url=`https://api.open-meteo.com/v1/forecast?latitude=${p.latitude}&longitude=${p.longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=temperature_2m,apparent_temperature,relative_humidity_2m,dew_point_2m,precipitation_probability,precipitation,weather_code,cloud_cover,visibility,pressure_msl,wind_speed_10m,wind_gusts_10m,uv_index,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,sunrise,sunset,precipitation_sum,precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,uv_index_max&timezone=auto&forecast_days=10`;
- try{const r=await fetch(url);if(!r.ok)throw new Error("Open-Meteo returned "+r.status);weather=await r.json();render();setStatus("");$("updated").textContent="Last updated "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+".";}
- catch(e){$("errorText").textContent=e.message+". Check your connection and try again.";$("errorCard").hidden=false;setStatus("Weather unavailable.");}
- finally{loading=false;rb.disabled=false;rb.classList.remove("spinning");rb.querySelector(".btn-label").textContent="Refresh";}}
+ try{const r=await fetch(url);if(!r.ok)throw new Error("Open-Meteo returned "+r.status);weather=await r.json();render();setStatus("");lastLoadedAt=Date.now();
+  const t=new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"});
+  $("updated").textContent="Last updated "+t+".";
+  const uh=$("updatedHero");if(uh)uh.textContent="Updated "+t+" · "+settings.place.name+" · auto-refreshes";}
+ catch(e){$("errorText").textContent=e.message+". Check your connection and try again.";$("errorCard").hidden=false;setStatus("Weather unavailable.");
+  const uh=$("updatedHero");if(uh&&lastLoadedAt)uh.textContent="Couldn’t refresh — showing last update.";}
+ finally{loading=false;rb.disabled=false;const hb2=$("heroRefreshBtn");if(hb2)hb2.disabled=false;rb.classList.remove("spinning");rb.querySelector(".btn-label").textContent="Refresh";}}
 function setStatus(t){$("status").textContent=t}
 function render(){const p=settings.place,c=weather.current,d=weather.daily,h=weather.hourly;
  $("placeLine").textContent=[p.name,p.admin,p.country].filter(Boolean).join(", ");
  $("localTime").textContent=new Intl.DateTimeFormat(undefined,{weekday:"long",hour:"numeric",minute:"2-digit",timeZone:weather.timezone}).format(new Date());
  animateTemp(c.temperature_2m);$("condition").textContent=codes[c.weather_code]||"Weather";
  $("feelsLike").textContent="Feels like "+temp(c.apparent_temperature);
- $("todayRange").textContent=`Today ${temp(d.temperature_2m_min[0])} to ${temp(d.temperature_2m_max[0])} · Sunrise ${fmtTime(d.sunrise[0])} · Sunset ${fmtTime(d.sunset[0])}`;
+ const sunsetD=new Date(d.sunset[0]),sunriseD=new Date(d.sunrise[0]),nowD=new Date();
+ const lightLeft=sunsetD-nowD,lightTxt=nowD<sunriseD?` · sunrise ${fmtTime(d.sunrise[0])}`:lightLeft>0?` · ${Math.floor(lightLeft/36e5)}h ${Math.round(lightLeft%36e5/6e4)}m of light left`:" · sun is down";
+ $("todayRange").textContent=`Today ${temp(d.temperature_2m_min[0])} to ${temp(d.temperature_2m_max[0])} · ☀️ ${fmtTime(d.sunrise[0])}–${fmtTime(d.sunset[0])}${lightTxt}`;
  $("heroIcon").innerHTML=icon(c.weather_code,!!c.is_day);
  const dirs=["N","NE","E","SE","S","SW","W","NW"];const dir=dirs[Math.round(c.wind_direction_10m/45)%8];
- const details=[["Wind",`${wind(c.wind_speed_10m)} ${dir}`],["Gusts",wind(c.wind_gusts_10m)],["Humidity",Math.round(c.relative_humidity_2m)+"%"],["Rain",(d.precipitation_probability_max[0]??0)+"%"],["UV max",d.uv_index_max[0]??"—"],["Pressure",Math.round(c.pressure_msl)+" hPa"]];
+ const uvMax=d.uv_index_max[0],uvCat=uvMax==null?"":uvMax<3?" low":uvMax<6?" moderate":uvMax<8?" high":" very high";
+ const details=[["Wind",`${wind(c.wind_speed_10m)} ${dir}`],["Gusts",wind(c.wind_gusts_10m)],["Humidity",Math.round(c.relative_humidity_2m)+"%"],["Rain chance today",(d.precipitation_probability_max[0]??0)+"%"],["UV max today",(uvMax??"—")+uvCat],["Pressure",Math.round(c.pressure_msl)+" hPa"]];
  $("detailsGrid").innerHTML=details.map((x,i)=>`<article class="detail glass" style="animation-delay:${i*60}ms"><span>${x[0]}</span><strong>${x[1]}</strong></article>`).join("");
  let start=h.time.findIndex(t=>new Date(t)>=new Date(c.time));if(start<0)start=0;const idx=Array.from({length:24},(_,i)=>start+i).filter(i=>i<h.time.length);
- $("hours").innerHTML=idx.map((i,n)=>`<article class="hour" style="animation-delay:${Math.min(n,12)*45}ms"><small>${fmtTime(h.time[i])}</small>${icon(h.weather_code[i],!!h.is_day[i])}<b>${temp(h.temperature_2m[i])}</b><small>Rain ${h.precipitation_probability[i]??0}%</small><small>${wind(h.wind_speed_10m[i])}</small></article>`).join("");
+ $("hours").innerHTML=idx.map((i,n)=>{const rp=h.precipitation_probability[i]??0;
+  return `<article class="hour${n===0?" is-now":""}" style="animation-delay:${Math.min(n,12)*45}ms" aria-label="${n===0?"Now, ":""}${fmtTime(h.time[i])}, ${codes[h.weather_code[i]]||"Weather"}, ${temp(h.temperature_2m[i])}, rain chance ${rp} percent, wind ${wind(h.wind_speed_10m[i])}">${n===0?'<span class="now-badge">Now</span>':""}<small>${fmtTime(h.time[i])}</small>${icon(h.weather_code[i],!!h.is_day[i])}<b>${temp(h.temperature_2m[i])}</b><small>💧 ${rp}%</small><span class="rain-bar" aria-hidden="true"><i style="width:${Math.min(100,rp)}%"></i></span><small>${wind(h.wind_speed_10m[i])}</small></article>`}).join("");
  const vals=idx.map(i=>h.temperature_2m[i]),min=Math.min(...vals),max=Math.max(...vals),span=Math.max(1,max-min);
  const pts=vals.map((v,i)=>`${(i/(vals.length-1))*100},${92-((v-min)/span)*72}`).join(" ");
  $("hourChart").innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><polyline points="${pts}" fill="none" stroke="#2f7fc4" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>`;
  const weekMin=Math.min(...d.temperature_2m_min),weekMax=Math.max(...d.temperature_2m_max),wspan=Math.max(1,weekMax-weekMin);
  $("days").innerHTML=d.time.map((day,i)=>{const left=((d.temperature_2m_min[i]-weekMin)/wspan)*100,width=Math.max(6,((d.temperature_2m_max[i]-d.temperature_2m_min[i])/wspan)*100);
- return `<button class="day" type="button" aria-expanded="false"><span class="day-main"><b>${i===0?"Today":fmtDay(day)}</b>${icon(d.weather_code[i],true)}<span>${temp(d.temperature_2m_min[i])} <span class="range" style="display:inline-block;width:45%;vertical-align:middle"><i style="left:${left}%;width:${width}%"></i></span> ${temp(d.temperature_2m_max[i])}</span><span class="rain">Rain ${d.precipitation_probability_max[i]??0}%</span></span><span class="day-detail">${codes[d.weather_code[i]]||"Weather"} · Wind up to ${wind(d.wind_speed_10m_max[i])} · UV ${d.uv_index_max[i]??"—"} · Sunrise ${fmtTime(d.sunrise[i])} · Sunset ${fmtTime(d.sunset[i])}</span></button>`}).join("");
+ return `<button class="day" type="button" aria-expanded="false" aria-label="${i===0?"Today":fmtDay(day)}, ${codes[d.weather_code[i]]||"Weather"}, ${temp(d.temperature_2m_min[i])} to ${temp(d.temperature_2m_max[i])}, rain chance ${d.precipitation_probability_max[i]??0} percent. Tap for detail."><span class="day-main"><b>${i===0?"Today":fmtDay(day)}</b>${icon(d.weather_code[i],true)}<span>${temp(d.temperature_2m_min[i])} <span class="range" style="display:inline-block;width:45%;vertical-align:middle"><i style="left:${left}%;width:${width}%"></i></span> ${temp(d.temperature_2m_max[i])}</span><span class="rain">Rain ${d.precipitation_probability_max[i]??0}%</span></span><span class="day-detail">${codes[d.weather_code[i]]||"Weather"} · Rain chance ${d.precipitation_probability_max[i]??0}%${d.precipitation_sum?.[i]>0?` (${d.precipitation_sum[i]} mm)`:""} · Wind up to ${wind(d.wind_speed_10m_max[i])} · UV ${d.uv_index_max[i]??"—"} · Sunrise ${fmtTime(d.sunrise[i])} · Sunset ${fmtTime(d.sunset[i])}</span></button>`}).join("");
  document.querySelectorAll(".day").forEach(b=>b.onclick=()=>{const open=b.classList.toggle("open");b.setAttribute("aria-expanded",String(open))});observeReveals();renderSkyExtras();}
 async function searchTown(q,box){if(!q){box.innerHTML='<p class="muted">Type a town name first, then tap Search.</p>';return}
  box.innerHTML='<p class="muted">Searching…</p>';
@@ -64,6 +72,9 @@ function locate(btn,msgEl){const say=t=>{if(msgEl)msgEl.textContent=t;setStatus(
  {timeout:12000,maximumAge:600000});}
 function syncSettings(){$("tempUnit").value=settings.tempUnit;$("windUnit").value=settings.windUnit;$("setupTempUnit").value=settings.tempUnit;$("setupWindUnit").value=settings.windUnit;$("profileInput").value=settings.profile||""}
 $("refreshBtn").onclick=loadWeather;$("retryBtn").onclick=loadWeather;
+const heroRefresh=$("heroRefreshBtn");if(heroRefresh)heroRefresh.onclick=loadWeather;
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&lastLoadedAt&&Date.now()-lastLoadedAt>10*60*1000)loadWeather()});
+$("hours").addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();e.currentTarget.scrollBy({left:e.key==="ArrowRight"?180:-180,behavior:"smooth"})}});
 $("settingsBtn").onclick=()=>{syncSettings();$("settingsDialog").showModal()};
 $("saveSettings").onclick=()=>{settings.tempUnit=$("tempUnit").value;settings.windUnit=$("windUnit").value;settings.profile=$("profileInput").value.trim();settings.setupDone=true;save();$("setupCard").hidden=true;closeDialog();setStatus("Settings saved.");if(weather)render()};
 $("locateBtn").onclick=e=>locate(e.currentTarget,$("townMsg"));$("setupLocate").onclick=e=>locate(e.currentTarget,$("setupMsg"));
@@ -118,7 +129,7 @@ function animateTemp(celsius){const el=$("currentTemp");const target=settings.te
  const step=now=>{const t=Math.min(1,(now-start)/dur),e=1-Math.pow(1-t,3);el.textContent=Math.round(from+(target-from)*e)+suffix;if(t<1)requestAnimationFrame(step)};
  requestAnimationFrame(step)}
 let revealObserver=null;
-function observeReveals(){const els=document.querySelectorAll(".app>.glass:not(.map-card),.app>.duo-grid>*,.app>.sky-bottom");
+function observeReveals(){const els=document.querySelectorAll(".app>.glass:not(.map-card),.app>.acc,.app .duo-grid>*,.app>.sky-bottom");
  if(reducedMotion||!("IntersectionObserver"in window)){els.forEach(e=>e.classList.add("in"));return}
  document.documentElement.classList.add("js-anim");
  if(!revealObserver)revealObserver=new IntersectionObserver(entries=>{entries.forEach(en=>{if(en.isIntersecting){en.target.classList.add("in");revealObserver.unobserve(en.target)}})},{threshold:.08,rootMargin:"0px 0px -4% 0px"});
@@ -139,7 +150,7 @@ if("IntersectionObserver"in window){new IntersectionObserver(entries=>{entries.f
  if(en.isIntersecting&&en.intersectionRatio>=.55&&bottomArmed){bottomArmed=false;celebrate()}
  if(!en.isIntersecting)bottomArmed=true})},{threshold:[0,.55,.9]}).observe($("skyBottom"))}
 observeReveals();
-if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-v12-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-v12-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
+if("serviceWorker"in navigator){let refreshing=false;navigator.serviceWorker.addEventListener("controllerchange",()=>{if(refreshing||sessionStorage.getItem("glass-weather-beta3-reloaded"))return;refreshing=true;sessionStorage.setItem("glass-weather-beta3-reloaded","1");location.reload()});window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>r.update()).catch(()=>{}))}
 
 // ===== v9 Sky: Best Sky Window, radar, air quality, moon & sun, feature cards =====
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -386,7 +397,36 @@ function armMaps(){if(mapsArmed)return;mapsArmed=true;
  // Don't rely on scrolling alone (standalone PWA / fast scroll): load shortly after weather.
  setTimeout(loadBoth,700);
  document.addEventListener("visibilitychange",()=>{if(!document.hidden){loadBoth();Object.values(maps).forEach(drawMap)}})}
+function renderNowHints(){const c=weather.current,h=weather.hourly,d=weather.daily,start=hourIndexNow();
+ const next6=Array.from({length:6},(_,k)=>start+k).filter(k=>k<h.time.length);
+ const next12=Array.from({length:12},(_,k)=>start+k).filter(k=>k<h.time.length);
+ const prob=k=>h.precipitation_probability?.[k]??0,mm=k=>h.precipitation?.[k]??0;
+ const max6=Math.max(...next6.map(prob),0),sum6=next6.reduce((a,k)=>a+mm(k),0);
+ const fmtT=k=>new Intl.DateTimeFormat(undefined,{hour:"numeric",minute:"2-digit",timeZone:weather.timezone}).format(new Date(h.time[k]));
+ const wet6=next6.find(k=>prob(k)>=50||mm(k)>=0.2);
+ const wetLater=next12.find(k=>k>=start+6&&(prob(k)>=50||mm(k)>=0.2));
+ const snowSoon=next6.some(k=>[71,73,75,77,85,86].includes(h.weather_code[k]));
+ let rain;
+ if(snowSoon)rain="❄️ Snow possible in the next few hours — take care underfoot.";
+ else if(wet6!=null&&wet6===start)rain=`🌧️ Rain likely now (${prob(start)}% chance)${sum6>=0.2?` · about ${sum6.toFixed(1)} mm over the next 6 hours`:""}.`;
+ else if(wet6!=null)rain=`☔ Dry for now — rain likely from about ${fmtT(wet6)} (${prob(wet6)}% chance)${sum6>=0.2?`, ~${sum6.toFixed(1)} mm in 6h`:""}.`;
+ else if(wetLater!=null)rain=`🌤️ Dry next 6 hours (≤${max6}% rain) — rain possible later, from about ${fmtT(wetLater)}.`;
+ else rain=`🌤️ Dry next 6 hours — rain chance stays ≤${max6}%.`;
+ const rs=$("rainSummary");if(rs)rs.textContent=rain;
+ // outfit from feels-like, rain, wind, UV and condition
+ const feels=c.apparent_temperature,gust=c.wind_gusts_10m,uv=d.uv_index_max[0]??0;
+ let base=feels<=0?"heavy coat, hat and gloves":feels<=5?"warm coat and layers":feels<=10?"coat or thick jumper":feels<=15?"light jacket or jumper":feels<=20?"t-shirt with a light layer handy":feels<=25?"t-shirt weather":"light clothes — and take water";
+ const extras=[];
+ if(snowSoon)extras.push("boots with grip");
+ else if(max6>=50)extras.push(gust>=50?"waterproof coat (too gusty for an umbrella)":"waterproof or umbrella");
+ else if(max6>=30)extras.push("pack a waterproof, just in case");
+ if(gust>=50&&max6<50)extras.push("windproof layer — it's gusty");
+ if(c.is_day&&uv>=6)extras.push("sunscreen and sunglasses");
+ else if(c.is_day&&uv>=3&&c.cloud_cover<50)extras.push("sunglasses worth it");
+ if(c.weather_code===45||c.weather_code===48)extras.push("foggy — bright layer if walking or cycling");
+ const oh=$("outfitHint");if(oh)oh.textContent=`👕 What to wear: ${base}${extras.length?" · "+extras.join(" · "):""} (feels like ${temp(feels)}).`;}
 function renderSkyExtras(){try{renderSkyWindow()}catch(e){console.warn(e)}
+ try{renderNowHints()}catch(e){console.warn(e)}
  try{renderFeatures()}catch(e){console.warn(e)}
  try{renderMoon()}catch(e){console.warn(e)}
  armMaps();

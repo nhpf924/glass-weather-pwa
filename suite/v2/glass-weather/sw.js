@@ -1,5 +1,5 @@
-const VERSION="project-glass-weather-v2-beta2";
-const CORE=["./","index.html","styles.css?v=13","app.js?v=13","manifest.json","icon.svg"];
+const VERSION="project-glass-weather-v2-beta3";
+const CORE=["./","index.html","styles.css?v=14","app.js?v=14","manifest.json","icon.svg"];
 const ICONS=["icon.svg"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(async c=>{await c.addAll(CORE);await Promise.allSettled(ICONS.map(u=>c.add(u)))}).then(()=>self.skipWaiting()))});
 self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==VERSION&&k.startsWith('project-glass-weather')).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});

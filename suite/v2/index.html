@@ -174,6 +174,36 @@ a.app small{display:none!important}
 .v2-tabs button{flex:1 1 0;min-width:0;max-width:none;font-size:11px!important;padding:6px 2px!important;border-radius:18px!important}
 .v2-tabs button span{font-size:19px}
 @media(max-width:360px){a.app b{font-size:11px!important}}
+</style><style id="pgBeta3">
+/* Project Glass V2 beta 3: Today tab, slim More, Settings link */
+details.pg-fold>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;padding:2px 0;min-height:36px}
+details.pg-fold>summary::-webkit-details-marker{display:none}
+details.pg-fold>summary h2{margin:0!important;flex:1}
+details.pg-fold>summary::after{content:"›";font-size:20px;font-weight:800;opacity:.55;transition:transform .2s ease;flex:none;padding:0 4px}
+details.pg-fold[open]>summary::after{transform:rotate(90deg)}
+details.pg-fold>summary .pg-hint{font-size:12px;opacity:.65;font-weight:600;white-space:nowrap}
+details.pg-fold .pg-fold-body{padding-top:6px}
+details.pg-fold ul,details.pg-fold ol{margin:4px 0;padding-left:20px}
+#hubThemes{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+#hubThemes button{padding:8px!important;font-size:12px!important;text-align:center!important}
+#hubThemes button span{height:26px!important;border-radius:9px!important;margin-bottom:5px!important}
+#hubThemes button small{display:none}
+.today-clock{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:2px 0 4px}
+.today-time{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1}
+.today-date{font-size:14px;font-weight:700;opacity:.8}
+.today-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}
+a.today-link{display:block;text-decoration:none;color:inherit;background:linear-gradient(170deg,rgba(255,255,255,.85),rgba(228,242,255,.6));border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:10px 12px;box-shadow:0 5px 14px rgba(63,126,190,.09),inset 0 1px 0 #fff;transition:transform .16s ease}
+a.today-link:active{transform:scale(.965)}
+a.today-link b{display:block;font-size:14px}
+a.today-link small{display:block;margin-top:1px}
+a.today-link.wide{grid-column:1/-1}
+html[data-pg-theme="dark"] a.today-link{background:linear-gradient(170deg,rgba(34,54,90,.9),rgba(18,32,58,.85));border-color:rgba(160,200,255,.25);color:#e8f2ff}
+html[data-pg-theme="minimal"] a.today-link{background:#000;border:1px dotted #fff;border-radius:4px;box-shadow:none;color:#fff}
+#pgSettings a.pg-settings-link{display:flex;align-items:center;gap:9px;text-decoration:none;color:#123a63;font:700 15px -apple-system,system-ui,sans-serif;background:rgba(255,255,255,.65);border:1px solid rgba(255,255,255,.95);border-radius:20px;padding:11px;box-shadow:inset 0 1px 0 #fff}
+#pgSettings a.pg-settings-link:active{transform:scale(.97)}
+html[data-pg-theme="dark"] #pgSettings a.pg-settings-link{background:rgba(30,48,80,.85);border-color:rgba(160,200,255,.25);color:#e8f2ff}
+html[data-pg-theme="minimal"] #pgSettings a.pg-settings-link{background:#000;border:1px dotted #fff;border-radius:4px;color:#fff;box-shadow:none;text-decoration:none}
+@media(prefers-reduced-motion:reduce){details.pg-fold>summary::after,a.today-link{transition:none}}
 </style></head><body>
 <main class="card">
 <h1>🫧 Project Glass</h1>
@@ -198,38 +228,49 @@ a.app small{display:none!important}
 <p><small><a href="../">Original Glass Weather (standalone, unchanged)</a></small></p></main>
 
 
-<main class="card" id="hubRecentCard" hidden><h2>🕘 Recently opened from this hub</h2>
-<div class="grid" id="hubRecent"></div>
-<p><small>Remembered on this device only, from taps in this hub. <button type="button" class="secondary" id="hubRecentClear" style="min-height:36px;padding:6px 12px">Clear list</button></small></p></main>
+<main class="card" id="hubTodayCard"><h2>📅 Today at a glance</h2>
+<div class="today-clock"><span class="today-time" id="todayTime">--:--</span><span class="today-date" id="todayDate"></span></div>
+<p class="sub" id="todayHint" style="margin:0"></p>
+<div id="todayContinue"></div>
+<div class="today-grid">
+<a class="today-link" href="glass-weather/" data-today-name="Glass Weather"><b>🌦️ Weather</b><small>Forecast &amp; Best Sky Window</small></a>
+<a class="today-link" href="glass-sky/" data-today-name="Glass Sky"><b>🌙 Sky</b><small>Sun, Moon &amp; tonight's window</small></a>
+<a class="today-link" href="glass-coast/" data-today-name="Glass Coast"><b>🌊 Coast</b><small>Waves, sea temp, wind &amp; UV</small></a>
+<a class="today-link" href="glass-notes/" data-today-name="Glass Notes"><b>📝 Notes</b><small>Notes &amp; tasks on this device</small></a>
+<a class="today-link" href="glass-ai/" data-today-name="Glass AI"><b>✨ Glass AI</b><small>Local tools &amp; online chat</small></a>
+<a class="today-link" href="settings/"><b>⚙️ Settings</b><small>Theme, recent apps, install help</small></a>
+</div>
+<p><small id="todayMeta"></small></p></main>
 
-<main class="card"><h2>🎨 Theme preview</h2>
-<p class="sub">Tap a theme to preview it across Project Glass — it applies to every app and is remembered on this device (same setting as ☰ Apps → Settings).</p>
+<main class="card"><details class="pg-fold"><summary><h2>🎨 Theme preview</h2><span class="pg-hint" id="hubThemeHint"></span></summary><div class="pg-fold-body">
+<p class="sub">Applies to every Project Glass app, remembered on this device. Full controls in <a href="settings/">⚙️ Settings</a>.</p>
 <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px" id="hubThemes">
 <button type="button" class="secondary" data-hub-theme="light" aria-pressed="false" style="text-align:left;padding:12px"><span style="display:block;height:44px;border-radius:12px;background:linear-gradient(160deg,#bcdfff,#f7fbff);border:1px solid #fff;margin-bottom:8px"></span>☀️ Light<br><small>Calm blue liquid glass</small></button>
 <button type="button" class="secondary" data-hub-theme="dark" aria-pressed="false" style="text-align:left;padding:12px"><span style="display:block;height:44px;border-radius:12px;background:linear-gradient(160deg,#0b1220,#274a7d);border:1px solid rgba(160,200,255,.4);margin-bottom:8px"></span>🌙 Dark<br><small>Deep blue glass</small></button>
 <button type="button" class="secondary" data-hub-theme="minimal" aria-pressed="false" style="text-align:left;padding:12px"><span style="display:block;height:44px;border-radius:12px;background:#000;background-image:radial-gradient(circle,#444 1px,transparent 1.3px);background-size:10px 10px;border:1px dotted #fff;margin-bottom:8px"></span>⚫ Minimalist Dark<br><small>Dot-matrix mono</small></button>
-</div></main>
+</div></div></details></main>
 
-<main class="card"><h2>✨ What's new — Part 3 upgrade</h2>
+<main class="card"><details class="pg-fold"><summary><h2>✨ What's new</h2><span class="pg-hint">beta 3</span></summary><div class="pg-fold-body">
 <ul>
-<li><b>Hub:</b> app search, recently opened, theme preview (this page).</li>
+<li><b>Hub (beta 3):</b> Today tab with live clock &amp; quick glance, slim collapsible More, and a proper ⚙️ Settings page (theme, recently opened, install help).</li>
+<li><b>Hub:</b> app search and theme preview.</li>
 <li><b>Glass Music:</b> sleep timer with fade-out, playback speed, playlist export/import with lyrics, attach your own lyrics text to a track.</li>
 <li><b>Glass Sky:</b> approximate planet positions calculated on-device, live ISS position check, observation log.</li>
 <li><b>Glass Coast:</b> favourite places, Eastbourne vs Brighton comparison, walk planner export.</li>
 <li><b>Glass OS:</b> clock / weather / notes widgets, Spotlight-style app search, window snap.</li>
 <li><b>Glass Weather (Project Glass edition):</b> favourite locations, hourly temperature + rain chart, forecast heads-up banner.</li>
 </ul>
-<p><small>Version: Project Glass Part 3 · hub cache v13 · 31 Dec 2026. Everything still installs app-by-app and works offline after first load; live data needs internet.</small></p></main>
+<p><small>Version: Project Glass V2 beta 3 · 31 Dec 2026. Everything still installs app-by-app and works offline after first load; live data needs internet.</small></p></div></details></main>
 
-<main class="card"><h2>📲 Install an app (iPhone)</h2>
+<main class="card"><details class="pg-fold"><summary><h2>📲 Install an app (iPhone)</h2><span class="pg-hint">3 steps</span></summary><div class="pg-fold-body">
 <ol>
 <li>Tap the app above to open it.</li>
 <li>In Safari, tap <b>Share</b>.</li>
 <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li>
 </ol>
-<p><small>Repeat per app — installing this hub does <b>not</b> install the others, and that's deliberate: each Project Glass app is its own installable PWA with its own icon and offline cache. After the first load, apps open offline; live data (forecasts, sea conditions, online AI) needs internet or falls back to the last cached copy where the app says so.</small></p></main>
+<p><small>Repeat per app — installing this hub does <b>not</b> install the others, and that's deliberate: each Project Glass app is its own installable PWA with its own icon and offline cache. After the first load, apps open offline; live data (forecasts, sea conditions, online AI) needs internet or falls back to the last cached copy where the app says so.</small></p></div></details></main>
 
-<main class="card"><h2>Honest small print</h2>
+<main class="card"><details class="pg-fold"><summary><h2>Honest small print</h2></summary><div class="pg-fold-body">
 <ul>
 <li><b>Glass Sky</b> astronomy is calculated on your device with approximate algorithms (sunrise/sunset within a few minutes; moonrise/moonset roughly ±30 min). Best Sky Window uses Open-Meteo's free forecast.</li>
 <li><b>Glass Coast</b> sea/weather data is Open-Meteo model output. It has <b>no UKHO tide times</b> and says so in the app — check an official tide table.</li>
@@ -237,12 +278,15 @@ a.app small{display:none!important}
 <li><b>Glass OS</b> is a launcher that looks like a desktop, not a real operating system.</li>
 <li>Nothing here is published or sold from this local build; Glass Weather is the one already live.</li>
 </ul>
-<p><small>Fifty Pence Foundry · Project Glass (formerly Glass Suite) · v2 apps, renamed 31 Dec 2026 · UI v6 Glass Weather look</small></p></main>
+<p><small>Fifty Pence Foundry · Project Glass (formerly Glass Suite) · v2 apps, renamed 31 Dec 2026 · UI v6 Glass Weather look</small></p></div></details></main>
+
+<main class="card"><h2>⚙️ Settings &amp; recent</h2>
+<p class="sub" style="margin:0">Theme, recently opened apps, install help and reset live on their own page now. <a href="settings/"><b>Open Settings →</b></a></p></main>
 <script>
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
 </script>
 <script>
-/* Project Glass Part 3 — hub search / recent / theme preview */
+/* Project Glass V2 beta 3 — hub search / today / theme preview (recent list lives in Settings) */
 (function(){
 "use strict";
 var apps=[].slice.call(document.querySelectorAll("a.app"));
@@ -255,25 +299,51 @@ function filter(){
 search.addEventListener("input",filter);
 search.addEventListener("keydown",function(e){if(e.key==="Enter"){var first=apps.filter(function(a){return a.style.display!=="none"})[0];if(first)first.click()}});
 var KEY="pg-recent-apps-v1";
-function loadRecent(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return[]}}
-function renderRecent(){
-  var list=loadRecent(),card=document.getElementById("hubRecentCard"),box=document.getElementById("hubRecent");
-  card.hidden=!list.length;
-  box.innerHTML=list.map(function(r){
-    return '<a class="app" href="'+r.href+'"><b>'+r.name+'</b><small>Opened '+new Date(r.at).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+'</small></a>';
-  }).join("");
+function loadRecent(){try{var v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
+function record(name,href){
+  if(!name||!/^[a-z0-9-]+\/$/.test(href||""))return;
+  var list=loadRecent().filter(function(r){return r&&r.href!==href});
+  list.unshift({name:name,href:href,at:Date.now()});
+  try{localStorage.setItem(KEY,JSON.stringify(list.slice(0,8)))}catch(e){}
 }
 apps.forEach(function(a){
   a.addEventListener("click",function(){
-    var name=(a.querySelector("b")||{}).textContent||a.textContent.trim();
-    var href=a.getAttribute("href");
-    var list=loadRecent().filter(function(r){return r.href!==href});
-    list.unshift({name:name,href:href,at:Date.now()});
-    try{localStorage.setItem(KEY,JSON.stringify(list.slice(0,4)))}catch(e){}
+    record((a.querySelector("b")||{}).textContent||a.textContent.trim(),a.getAttribute("href"));
   });
 });
-document.getElementById("hubRecentClear").addEventListener("click",function(){try{localStorage.removeItem(KEY)}catch(e){}renderRecent()});
-renderRecent();
+document.querySelectorAll("a.today-link[data-today-name]").forEach(function(a){
+  a.addEventListener("click",function(){record(a.dataset.todayName,a.getAttribute("href"))});
+});
+/* Today: live clock/date, greeting, last-opened shortcut, theme + recent count */
+var THEME_NAMES={light:"☀️ Light",dark:"🌙 Dark",minimal:"⚫ Minimalist Dark"};
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function renderToday(){
+  var now=new Date(),h=now.getHours();
+  var timeEl=document.getElementById("todayTime"),dateEl=document.getElementById("todayDate"),
+      hintEl=document.getElementById("todayHint"),metaEl=document.getElementById("todayMeta"),
+      contEl=document.getElementById("todayContinue");
+  if(!timeEl)return;
+  timeEl.textContent=now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  dateEl.textContent=now.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  hintEl.textContent=(h<5?"Up late? Sky and Weather are one tap away.":h<12?"Good morning — check the forecast and tonight's sky.":h<18?"Good afternoon — coast, notes and AI are one tap away.":"Good evening — check tonight's sky window.") ;
+  var list=loadRecent().filter(function(r){return r&&/^[a-z0-9-]+\/$/.test(r.href||"")&&r.name});
+  var sig=list.length?list[0].href+"|"+list[0].at:"";
+  if(contEl.dataset.sig===sig){/* unchanged */}
+  else if(list.length){contEl.dataset.sig=sig;
+    var r=list[0];
+    contEl.innerHTML='<div class="today-grid"><a class="today-link wide" href="'+esc(r.href)+'"><b>↩ Continue: '+esc(r.name)+'</b><small>Last opened '+esc(new Date(r.at).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}))+' · full list in Settings</small></a></div>';
+    var cont=contEl.querySelector("a");
+    if(cont)cont.addEventListener("click",function(){record(r.name,r.href)});
+  }else{contEl.dataset.sig=sig;
+    contEl.innerHTML='<p class="sub" style="margin:6px 0 0">Nothing opened from this hub yet — pick a quick glance below and it will show up here.</p>';
+  }
+  var theme="light";try{var t=localStorage.getItem("pg-theme");if(t==="dark"||t==="minimal")theme=t}catch(e){}
+  metaEl.textContent="Theme: "+THEME_NAMES[theme]+" · "+list.length+" recent app"+(list.length===1?"":"s")+" remembered on this device.";
+  var th=document.getElementById("hubThemeHint");if(th)th.textContent=THEME_NAMES[theme];
+}
+renderToday();
+setInterval(renderToday,20000);
+document.addEventListener("visibilitychange",function(){if(!document.hidden)renderToday()});
 var META={light:"#bcdfff",dark:"#0b1220",minimal:"#000000"};
 function curTheme(){try{var t=localStorage.getItem("pg-theme");return (t==="dark"||t==="minimal")?t:"light"}catch(e){return "light"}}
 function syncThemes(){var t=curTheme();document.querySelectorAll("[data-hub-theme]").forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.hubTheme===t))})}
@@ -284,11 +354,10 @@ document.querySelectorAll("[data-hub-theme]").forEach(function(b){
     document.documentElement.dataset.pgTheme=t;
     document.documentElement.style.colorScheme=(t==="light"?"light":"dark");
     var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=META[t];
-    document.querySelectorAll("#pgThemeRow button").forEach(function(x){x.setAttribute("aria-pressed",String(x.dataset.theme===t))});
-    syncThemes();
+    syncThemes();renderToday();
   });
 });
-addEventListener("storage",function(e){if(e.key==="pg-theme")syncThemes()});
+addEventListener("storage",function(e){if(e.key==="pg-theme"||e.key===KEY){syncThemes();renderToday()}});
 syncThemes();
 })();
 </script>
@@ -313,7 +382,7 @@ syncThemes();
 @media(prefers-reduced-motion:reduce){#pgNavBtn,#pgNav,#pgNavGrid a{animation:none}}
 </style>
 <button id="pgNavBtn" aria-label="Open Project Glass navigation" aria-haspopup="true">☰ Apps</button>
-<div id="pgNavWrap" role="dialog" aria-label="Project Glass apps"><div id="pgNavBack"></div><nav id="pgNav"><h2>🫧 Project Glass</h2><div id="pgNavGrid"><a href="./" aria-current="page" class="pg-cur"><img src="../icon-192.png" alt="" onerror="this.remove()"><span>🏠 Project Glass</span></a><a href="glass-weather/"><img src="../../icons/image.png" alt="" onerror="this.remove()"><span>🌦️ Glass Weather</span></a><a href="glass-darts/"><img src="../glass-darts/icon-192.png" alt="" onerror="this.remove()"><span>🎯 Glass Darts</span></a><a href="glass-chess/"><img src="../glass-chess/icon-192.png" alt="" onerror="this.remove()"><span>♟️ Glass Chess</span></a><a href="glass-print/"><img src="../glass-print/icon-192.png" alt="" onerror="this.remove()"><span>🖨️ Glass Print</span></a><a href="glass-ai/"><img src="../glass-ai/icon-192.png" alt="" onerror="this.remove()"><span>✨ Glass AI</span></a><a href="glass-sky/"><img src="../glass-sky/icon-192.png" alt="" onerror="this.remove()"><span>🌙 Glass Sky</span></a><a href="glass-coast/"><img src="../glass-coast/icon-192.png" alt="" onerror="this.remove()"><span>🌊 Glass Coast</span></a><a href="glass-notes/"><img src="../glass-notes/icon-192.png" alt="" onerror="this.remove()"><span>📝 Glass Notes</span></a><a href="glass-music/"><img src="../glass-music/icon-192.png" alt="" onerror="this.remove()"><span>🎵 Glass Music</span></a><a href="glass-os/"><img src="../glass-os/icon-192.png" alt="" onerror="this.remove()"><span>🖥️ Glass OS</span></a></div></nav></div>
+<div id="pgNavWrap" role="dialog" aria-label="Project Glass apps"><div id="pgNavBack"></div><nav id="pgNav"><h2>🫧 Project Glass</h2><div id="pgNavGrid"><a href="./" aria-current="page" class="pg-cur"><img src="../icon-192.png" alt="" onerror="this.remove()"><span>🏠 Project Glass</span></a><a href="glass-weather/"><img src="../../icons/image.png" alt="" onerror="this.remove()"><span>🌦️ Glass Weather</span></a><a href="glass-darts/"><img src="../glass-darts/icon-192.png" alt="" onerror="this.remove()"><span>🎯 Glass Darts</span></a><a href="glass-chess/"><img src="../glass-chess/icon-192.png" alt="" onerror="this.remove()"><span>♟️ Glass Chess</span></a><a href="glass-print/"><img src="../glass-print/icon-192.png" alt="" onerror="this.remove()"><span>🖨️ Glass Print</span></a><a href="glass-ai/"><img src="../glass-ai/icon-192.png" alt="" onerror="this.remove()"><span>✨ Glass AI</span></a><a href="glass-sky/"><img src="../glass-sky/icon-192.png" alt="" onerror="this.remove()"><span>🌙 Glass Sky</span></a><a href="glass-coast/"><img src="../glass-coast/icon-192.png" alt="" onerror="this.remove()"><span>🌊 Glass Coast</span></a><a href="glass-notes/"><img src="../glass-notes/icon-192.png" alt="" onerror="this.remove()"><span>📝 Glass Notes</span></a><a href="glass-music/"><img src="../glass-music/icon-192.png" alt="" onerror="this.remove()"><span>🎵 Glass Music</span></a><a href="glass-os/"><img src="../glass-os/icon-192.png" alt="" onerror="this.remove()"><span>🖥️ Glass OS</span></a><a href="settings/"><span>⚙️ Settings</span></a></div></nav></div>
 <script>(()=>{const w=document.getElementById('pgNavWrap'),b=document.getElementById('pgNavBtn');const t=o=>{w.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};b.onclick=()=>t(!w.classList.contains('open'));document.getElementById('pgNavBack').onclick=()=>t(false);addEventListener('keydown',e=>{if(e.key==='Escape')t(false)});document.querySelectorAll('#pgNavGrid a').forEach((a,i)=>a.style.animationDelay=(i*35)+'ms')})();</script>
 <script id="pgThemeJs">(function(){
 var KEY='pg-theme',META={light:'#bcdfff',dark:'#0b1220',minimal:'#000000'};
@@ -322,13 +391,10 @@ function apply(t,save){document.documentElement.dataset.pgTheme=t;document.docum
 var nav=document.getElementById('pgNav');
 if(nav&&!document.getElementById('pgSettings')){
  var s=document.createElement('section');s.id='pgSettings';s.setAttribute('aria-label','Settings');
- s.innerHTML='<h3>\u2699\uFE0F Settings</h3><div id="pgThemeRow" role="group" aria-label="Theme">'
- +'<button type="button" data-theme="light" aria-pressed="false">\u2600\uFE0F<br>Light</button>'
- +'<button type="button" data-theme="dark" aria-pressed="false">\uD83C\uDF19<br>Dark</button>'
- +'<button type="button" data-theme="minimal" aria-pressed="false">\u26AB<br>Minimalist Dark</button></div>'
- +'<p>Theme applies to every Project Glass app and is remembered on this device.</p>';
+ s.innerHTML='<h3>\u2699\uFE0F Settings</h3>'
+ +'<a class="pg-settings-link" href="settings/"><span>\u2699\uFE0F Theme, recent &amp; install help \u2192</span></a>'
+ +'<p>Theme and recently opened apps now live on the Settings page.</p>';
  nav.appendChild(s);
- s.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.theme,true)})});
 }
 apply(cur(),false);
 addEventListener('storage',function(e){if(e.key===KEY)apply(cur(),false)});
@@ -381,14 +447,14 @@ refresh();
 })();</script>
 
 <script>
-/* Project Glass V2 beta 2: 3 key tabs per app, every feature kept */
+/* Project Glass V2 beta 3: 3 key tabs per app (hub: Apps/Today/More), every feature kept */
 (function(){
 function ready(fn){document.readyState!=='loading'?fn():document.addEventListener('DOMContentLoaded',fn)}
 ready(function(){try{
  var parts=location.pathname.split('/').filter(Boolean);
- var slug=parts[parts.length-1]||'hub'; if(slug==='v2'||slug==='index.html')slug='hub';
+ var slug=parts[parts.length-1]||'hub'; if(slug==='v2'||slug==='index.html'||slug==='glass-suite-v2')slug='hub';
  var CFG={
-  'hub':[['🏠','Apps',/project glass/],['🕘','Recent',/recently/],['•••','More',/theme|what|install|small print/]],
+  'hub':[['🏠','Apps',/project glass/],['📅','Today',/today/],['•••','More',/theme|what|install|small print|settings/]],
   'glass-weather':[['🌤️','Now',/set up|couldn|heads-up|favourite|--/],['📅','Forecast',/best sky|next 24|10-day|sky details|moon|sun/],['🗺️','Maps',/radar|air quality|install|settings/]],
   'glass-darts':[['🎯','Play',/glass darts|new match/],['📊','Stats',/stats|leg history/],['🧩','Practice',/checkout|practice/]],
   'glass-chess':[['♞','Play',/glass chess|new game|promote/],['🧩','Puzzles',/puzzle/],['📊','Analysis',/moves|pgn/]],
