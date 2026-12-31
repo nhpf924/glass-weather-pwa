@@ -161,6 +161,30 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 <p><small>Preview window — for installing, notifications and full offline use, open the app itself. Some apps may refuse to run inside a frame; “Open full app” always works.</small></p>
 </main>
 
+
+<main class="card"><h2>🔍 Spotlight</h2>
+<input id="spotlight" type="search" placeholder="Search apps… (Enter opens the first match)" aria-label="Search Glass apps"
+ style="width:100%;padding:12px 14px;border-radius:15px;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.85);font:inherit;min-height:44px">
+<p><small id="spotMsg" role="status">Tip: press <b>/</b> or <b>⌘K</b> to jump here. Filters the app grid above.</small></p></main>
+
+<main class="card"><h2>🧩 Widgets</h2>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px">
+<div class="stat" style="background:rgba(255,255,255,.6);border:1px solid #fff;border-radius:20px;padding:13px">
+<span style="font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.05em">🕐 Clock</span>
+<b id="wClock" style="display:block;font-size:28px;margin-top:2px">--:--:--</b>
+<small id="wDate"></small></div>
+<div class="stat" style="background:rgba(255,255,255,.6);border:1px solid #fff;border-radius:20px;padding:13px">
+<span style="font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.05em">🌦️ Weather mini</span>
+<b id="wWeather" style="display:block;font-size:28px;margin-top:2px">…</b>
+<small id="wWeatherSub">Loading Open-Meteo…</small><br>
+<button class="ghost" id="wWeatherRefresh" type="button" style="min-height:36px;padding:6px 12px;margin-top:6px">↻ Refresh</button></div>
+<div class="stat" style="background:rgba(255,255,255,.6);border:1px solid #fff;border-radius:20px;padding:13px">
+<span style="font-size:12px;opacity:.7;text-transform:uppercase;letter-spacing:.05em">📝 Notes</span>
+<b id="wNotesCount" style="display:block;font-size:28px;margin-top:2px">0</b>
+<small id="wNotesPreview">characters in your quick note below</small></div>
+</div>
+<p><small>Weather mini uses the place saved in Glass Sky / Glass Coast if you set one, otherwise Farnham (approx.). Coordinates go to Open-Meteo only when it refreshes; the last result is cached here with its time. Full forecast: open Glass Weather.</small></p></main>
+
 <main class="card"><h2>📝 Quick note</h2>
 <textarea id="note" rows="3" placeholder="Jot something — saved on this device only"></textarea>
 <p><small id="noteStatus">Saved automatically to this device (localStorage). Not synced anywhere.</small></p></main>
@@ -221,7 +245,122 @@ function setWp(name){
 }
 setWp(localStorage.getItem("glassOsWallpaper")||"sky");
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-</script><!-- Project Glass nav v1 -->
+</script>
+<script>
+/* Project Glass Part 3 — Glass OS Spotlight / widgets / window snap */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+/* --- Spotlight --- */
+var spot=$("spotlight");
+function appButtons(){return [].slice.call(document.querySelectorAll("#grid .app"))}
+function filterApps(){
+  var q=(spot.value||"").trim().toLowerCase(),shown=0;
+  appButtons().forEach(function(b){
+    var hit=!q||b.textContent.toLowerCase().indexOf(q)>-1;
+    b.style.display=hit?"":"none";if(hit)shown++;
+  });
+  $("spotMsg").textContent=q?(shown?shown+" app"+(shown===1?"":"s")+" matching — Enter opens the first.":"No apps match — clear the search to see them all.")
+    :"Tip: press / or \u2318K to jump here. Filters the app grid above.";
+}
+spot.addEventListener("input",filterApps);
+spot.addEventListener("keydown",function(e){
+  if(e.key==="Enter"){
+    var first=appButtons().filter(function(b){return b.style.display!=="none"})[0];
+    if(first)first.click();
+  }
+  if(e.key==="Escape"){spot.value="";filterApps();spot.blur()}
+});
+document.addEventListener("keydown",function(e){
+  var tag=(document.activeElement||{}).tagName;
+  if(((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k")||(e.key==="/"&&tag!=="INPUT"&&tag!=="TEXTAREA")){
+    e.preventDefault();spot.focus();spot.select();
+    spot.scrollIntoView({behavior:"smooth",block:"center"});
+  }
+});
+/* --- clock widget --- */
+function tickWidget(){
+  var n=new Date();
+  $("wClock").textContent=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+  $("wDate").textContent=n.toLocaleDateString([],{weekday:"long",day:"numeric",month:"long"});
+}
+tickWidget();setInterval(tickWidget,1000);
+/* --- notes widget (mirrors the existing quick note) --- */
+function refreshNotesWidget(){
+  var v=$("note").value||"";
+  $("wNotesCount").textContent=v.length;
+  $("wNotesPreview").textContent=v.trim()?("“"+v.trim().slice(0,60)+(v.trim().length>60?"…":"")+"”"):"characters in your quick note below";
+}
+$("note").addEventListener("input",refreshNotesWidget);
+addEventListener("storage",function(e){if(e.key==="glassOsNote")refreshNotesWidget()});
+refreshNotesWidget();
+/* --- weather mini widget --- */
+var WMO={0:"Clear sky",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Fog",51:"Light drizzle",53:"Drizzle",55:"Dense drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",71:"Light snow",73:"Snow",75:"Heavy snow",80:"Light showers",81:"Showers",82:"Violent showers",95:"Thunderstorm",96:"Thunderstorm + hail",99:"Thunderstorm + hail"};
+function widgetPlace(){
+  var keys=["glassSkyLoc","glassCoastLoc"];
+  for(var i=0;i<keys.length;i++){
+    try{var s=JSON.parse(localStorage.getItem(keys[i])||"null");
+      if(s&&isFinite(s.lat)&&isFinite(s.lon))return{name:s.name||"Saved place",lat:s.lat,lon:s.lon}}catch(e){}
+  }
+  return{name:"Farnham (approx.)",lat:51.214,lon:-0.798};
+}
+function renderWidgetWeather(d,fetchedAt,fromCache){
+  $("wWeather").textContent=Math.round(d.temp)+"°C";
+  $("wWeatherSub").textContent=(WMO[d.code]||"Weather")+" · "+d.name+" · wind "+Math.round(d.wind)+" km/h · "+
+    (fromCache?"cached ":"")+new Date(fetchedAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+}
+try{
+  var cw=JSON.parse(localStorage.getItem("glass-os-weather-cache")||"null");
+  if(cw&&cw.data)renderWidgetWeather(cw.data,cw.fetchedAt,true);
+}catch(e){}
+function loadWidgetWeather(){
+  var p=widgetPlace();
+  fetch("https://api.open-meteo.com/v1/forecast?latitude="+p.lat+"&longitude="+p.lon+
+    "&current=temperature_2m,weather_code,wind_speed_10m&timezone=auto")
+  .then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()})
+  .then(function(j){
+    var d={name:p.name,temp:j.current.temperature_2m,code:j.current.weather_code,wind:j.current.wind_speed_10m};
+    var fetchedAt=Date.now();
+    try{localStorage.setItem("glass-os-weather-cache",JSON.stringify({data:d,fetchedAt:fetchedAt}))}catch(e){}
+    renderWidgetWeather(d,fetchedAt,false);
+  }).catch(function(e){
+    if($("wWeather").textContent==="…")$("wWeather").textContent="—";
+    $("wWeatherSub").textContent="Couldn't load weather ("+e.message+") — showing cached copy if any. Open Glass Weather for the full forecast.";
+  });
+}
+$("wWeatherRefresh").addEventListener("click",loadWidgetWeather);
+loadWidgetWeather();
+/* --- window snap --- */
+var winCard=$("winCard"),bar=winCard.querySelector(".windowbar");
+var snapRow=document.createElement("div");
+snapRow.className="row";snapRow.style.marginTop="10px";
+snapRow.setAttribute("role","group");snapRow.setAttribute("aria-label","Window snap");
+snapRow.innerHTML='<button type="button" class="ghost" data-snap="left">◧ Snap left</button>'+
+  '<button type="button" class="ghost" data-snap="centre">▣ Centre</button>'+
+  '<button type="button" class="ghost" data-snap="right">◨ Snap right</button>'+
+  '<button type="button" class="ghost" data-snap="full">⛶ Full width</button>';
+winCard.appendChild(snapRow);
+function applySnap(mode,save){
+  var frame=$("winFrame");
+  winCard.style.maxWidth="";winCard.style.marginLeft="";winCard.style.marginRight="";
+  frame.style.height="58vh";
+  if(mode==="left"){winCard.style.maxWidth="min(520px,94vw)";winCard.style.marginLeft="0";winCard.style.marginRight="auto"}
+  else if(mode==="right"){winCard.style.maxWidth="min(520px,94vw)";winCard.style.marginLeft="auto";winCard.style.marginRight="0"}
+  else if(mode==="full"){winCard.style.maxWidth="100%";frame.style.height="78vh"}
+  else mode="centre";
+  snapRow.querySelectorAll("[data-snap]").forEach(function(b){
+    b.setAttribute("aria-pressed",String(b.dataset.snap===mode));
+  });
+  if(save){try{localStorage.setItem("glass-os-snap",mode)}catch(e){}}
+}
+snapRow.querySelectorAll("[data-snap]").forEach(function(b){
+  b.addEventListener("click",function(){applySnap(b.dataset.snap,true)});
+});
+var savedSnap="centre";try{savedSnap=localStorage.getItem("glass-os-snap")||"centre"}catch(e){}
+applySnap(savedSnap,false);
+})();
+</script>
+<!-- Project Glass nav v1 -->
 <style>
 #pgNavBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:9998;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#0b4f9e;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.28),inset 0 1px 0 #fff;cursor:pointer;animation:pgBob 3.2s ease-in-out infinite}
 #pgNavBtn:active{transform:scale(.93)}

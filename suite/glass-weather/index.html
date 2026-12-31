@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="../../icons/image.png">
 <link rel="shortcut icon" type="image/png" sizes="180x180" href="../../icons/image.png">
 <style>html{background:#bcdfff}body{background:linear-gradient(180deg,#bcdfff 0,#dcefff 34%,#eef7ff 70%,#f7fbff 100%)}[hidden]{display:none!important}html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}*,*::before,*::after{box-sizing:border-box}.app{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:520px;margin:0 auto}.app>*{min-width:0;max-width:100%}img,svg{max-width:100%}</style>
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=13">
 <style id="pgThemeCss">
 /* Project Glass themes v1 + UI polish */
 html{-webkit-tap-highlight-color:transparent}
@@ -133,6 +133,20 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
   <p id="status" class="status" role="status" aria-live="polite">Loading weather…</p>
   <section id="errorCard" class="card glass error" hidden><h2>Couldn’t load weather</h2><p id="errorText"></p><button id="retryBtn" class="btn primary" type="button">Try again</button></section>
 
+  
+  <section id="alertBanner" class="card glass" hidden role="alert" aria-live="polite" style="border-left:6px solid #f5a623">
+    <h2 style="margin:0 0 6px">⚠️ Forecast heads-up</h2>
+    <div id="alertList"></div>
+    <p class="muted small" style="margin:8px 0 0">Worked out on this device from the Open-Meteo forecast below — <b>not</b> an official Met Office warning. Check official warnings for anything safety-related.</p>
+  </section>
+
+  <section class="card glass" aria-labelledby="favTitle">
+    <div class="section-head"><h2 id="favTitle">⭐ Favourite locations</h2>
+    <button id="favAddBtn" class="btn soft" type="button">⭐ Save current place</button></div>
+    <div id="favList" class="row wrap quick"></div>
+    <p class="muted small" id="favMsg" role="status">Saved on this device only. Tap a favourite to switch the forecast to it.</p>
+  </section>
+
   <section class="hero-combined glass" aria-labelledby="currentHeading">
     <div class="hero">
       <div>
@@ -157,6 +171,13 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
     <div class="section-head"><h2>Next 24 hours</h2><span class="muted">Temperature · rain chance · wind</span></div>
     <div id="hourChart" class="chart" aria-hidden="true"></div>
     <div id="hours" class="hours" tabindex="0" aria-label="Hourly forecast"></div>
+  </section>
+
+
+  <section class="card glass" aria-labelledby="chartTitle">
+    <div class="section-head"><h2 id="chartTitle">📈 Next 24 hours chart</h2><span class="muted">Temperature line · rain-chance bars</span></div>
+    <div id="bigChart" role="img" aria-label="Chart of temperature and rain chance for the next 24 hours"></div>
+    <p class="muted small" id="chartReadout" role="status">Tap a point on the chart for that hour. Drawn from the same forecast shown above.</p>
   </section>
 
   <section class="card glass">
@@ -207,7 +228,7 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
     <p id="skyBottomMsg" class="sky-bottom-msg" role="status" aria-live="polite">Psst — scroll right to the bottom…</p>
   </section>
 
-  <footer class="muted small">Weather &amp; air: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> · Radar: RainViewer. Settings and place are saved only in this browser. <span id="updated"></span> <span aria-label="Version">v12 Tiny</span></footer>
+  <footer class="muted small">Weather &amp; air: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> · Radar: RainViewer. Settings and place are saved only in this browser. <span id="updated"></span> <span aria-label="Version">v13 Tiny · Project Glass Part 3</span></footer>
 </main>
 
 
@@ -252,7 +273,143 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
   <div class="row wrap quick" id="quickPlaces"></div>
   <button id="saveSettings" class="btn primary wide" type="button">Save settings</button>
 </dialog>
-<script src="app.js?v=12" defer></script>
+<script src="app.js?v=13" defer></script>
+<script>
+/* Project Glass Part 3 — internal Glass Weather favourites / chart / heads-up.
+   Reads the app's own saved settings + the forecast it already rendered;
+   no extra network calls, original standalone weather untouched. */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+var SETTINGS_KEY="glass-weather-settings-v1",FAV_KEY="glass-weather-favs-v1";
+function readSettings(){try{return JSON.parse(localStorage.getItem(SETTINGS_KEY)||"{}")}catch(e){return{}}}
+function loadFavs(){try{return JSON.parse(localStorage.getItem(FAV_KEY)||"[]")}catch(e){return[]}}
+function saveFavs(l){try{localStorage.setItem(FAV_KEY,JSON.stringify(l))}catch(e){}}
+function renderFavs(){
+  var list=loadFavs(),box=$("favList"),cur=(readSettings().place||{});
+  if(!list.length){box.innerHTML='<span class="muted small">No favourites yet — tap “Save current place”.</span>';return}
+  box.innerHTML=list.map(function(f,i){
+    var isCur=Math.abs((cur.latitude||0)-f.latitude)<0.001&&Math.abs((cur.longitude||0)-f.longitude)<0.001;
+    return '<span style="display:inline-flex;gap:4px;align-items:center">'+
+      '<button type="button" class="btn '+(isCur?"primary":"soft")+'" data-fav="'+i+'">⭐ '+esc(f.name)+(f.country?", "+esc(f.country):"")+(isCur?" ✓":"")+"</button>"+
+      '<button type="button" class="btn soft" data-fav-del="'+i+'" aria-label="Remove '+esc(f.name)+'">✕</button></span>';
+  }).join("");
+  box.querySelectorAll("[data-fav]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var f=list[+b.dataset.fav],s=readSettings();
+      s.place={name:f.name,admin:f.admin||"",country:f.country||"",latitude:f.latitude,longitude:f.longitude};
+      s.setupDone=true;
+      try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(s))}catch(e){}
+      $("favMsg").textContent="Switching to "+f.name+"…";
+      location.reload();
+    });
+  });
+  box.querySelectorAll("[data-fav-del]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var l=loadFavs(),removed=l.splice(+b.dataset.favDel,1)[0];
+      saveFavs(l);renderFavs();
+      $("favMsg").textContent="Removed "+(removed?removed.name:"favourite")+".";
+    });
+  });
+}
+$("favAddBtn").addEventListener("click",function(){
+  var place=readSettings().place;
+  if(!place||!isFinite(place.latitude)){
+    $("favMsg").textContent="Set a place first (Settings), then save it here.";return;
+  }
+  var list=loadFavs().filter(function(f){
+    return Math.abs(f.latitude-place.latitude)>0.001||Math.abs(f.longitude-place.longitude)>0.001;
+  });
+  list.unshift({name:place.name||"Saved place",admin:place.admin||"",country:place.country||"",
+    latitude:place.latitude,longitude:place.longitude});
+  saveFavs(list.slice(0,8));renderFavs();
+  $("favMsg").textContent="Saved "+(place.name||"current place")+" to favourites ⭐";
+});
+renderFavs();
+/* --- parse the hourly forecast the app already rendered --- */
+function parseHours(){
+  return [].slice.call(document.querySelectorAll("#hours .hour")).map(function(el){
+    var smalls=el.querySelectorAll("small");
+    var tempTxt=(el.querySelector("b")||{}).textContent||"";
+    var rainTxt=smalls[1]?smalls[1].textContent:"";
+    var windTxt=smalls[2]?smalls[2].textContent:"";
+    var svg=el.querySelector("svg");
+    return{
+      time:smalls[0]?smalls[0].textContent:"",
+      temp:parseFloat(tempTxt),tempTxt:tempTxt,
+      rain:parseFloat((rainTxt.match(/[0-9.]+/)||[])[0]),
+      wind:parseFloat((windTxt.match(/[0-9.]+/)||[])[0]),
+      windTxt:windTxt,
+      condition:svg?(svg.getAttribute("aria-label")||""):""
+    };
+  }).filter(function(h){return isFinite(h.temp)});
+}
+function renderChart(){
+  var hours=parseHours(),box=$("bigChart");
+  if(hours.length<2){box.innerHTML='<p class="muted">Chart appears once the forecast loads.</p>';return}
+  var W=720,H=240,padL=44,padR=14,padT=26,padB=34;
+  var temps=hours.map(function(h){return h.temp});
+  var min=Math.min.apply(null,temps),max=Math.max.apply(null,temps);
+  if(max-min<2){max+=1;min-=1}
+  var x=function(i){return padL+i*(W-padL-padR)/(hours.length-1)};
+  var y=function(t){return padT+(1-(t-min)/(max-min))*(H-padT-padB)};
+  var bw=Math.max(6,(W-padL-padR)/hours.length*0.55);
+  var bars=hours.map(function(h,i){
+    var rain=isFinite(h.rain)?h.rain:0,bh=(rain/100)*(H-padT-padB);
+    return '<rect x="'+(x(i)-bw/2)+'" y="'+(H-padB-bh)+'" width="'+bw+'" height="'+bh+
+      '" rx="3" fill="rgba(75,155,216,.45)"><title>'+esc(h.time)+" rain "+rain+"%</title></rect>";
+  }).join("");
+  var pts=hours.map(function(h,i){return x(i)+","+y(h.temp)}).join(" ");
+  var dots=hours.map(function(h,i){
+    return '<circle class="wx-pt" data-i="'+i+'" cx="'+x(i)+'" cy="'+y(h.temp)+'" r="9" fill="transparent" style="cursor:pointer"/>'+
+      '<circle cx="'+x(i)+'" cy="'+y(h.temp)+'" r="3.2" fill="#2f7fc4" pointer-events="none"/>';
+  }).join("");
+  var labels=hours.map(function(h,i){
+    if(i%4!==0&&i!==hours.length-1)return"";
+    return '<text x="'+x(i)+'" y="'+(H-10)+'" font-size="13" text-anchor="middle" fill="currentColor" opacity=".65">'+esc(h.time)+"</text>";
+  }).join("");
+  box.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" style="width:100%;height:auto;display:block" aria-hidden="true">'+
+    '<text x="'+padL+'" y="16" font-size="14" fill="currentColor" opacity=".75">'+esc(hours[temps.indexOf(Math.max.apply(null,temps))].tempTxt)+" max</text>"+
+    '<text x="'+(W-padR)+'" y="16" font-size="14" text-anchor="end" fill="currentColor" opacity=".75">'+esc(hours[temps.indexOf(Math.min.apply(null,temps))].tempTxt)+" min</text>"+
+    bars+
+    '<polyline points="'+pts+'" fill="none" stroke="#2f7fc4" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'+
+    dots+labels+"</svg>";
+  box.querySelectorAll(".wx-pt").forEach(function(c){
+    c.addEventListener("click",function(){
+      var h=hours[+c.dataset.i];
+      $("chartReadout").textContent=h.time+" — "+h.tempTxt+", "+(h.condition||"")+
+        ", rain chance "+(isFinite(h.rain)?h.rain+"%":"—")+", wind "+h.windTxt+".";
+    });
+  });
+}
+function renderAlerts(){
+  var hours=parseHours(),alerts=[];
+  if(!hours.length){$("alertBanner").hidden=true;return}
+  var thunder=hours.filter(function(h){return /thunder/i.test(h.condition)});
+  if(thunder.length)alerts.push("⛈️ Thunderstorms in the forecast around "+thunder[0].time+" — plan indoor options and keep away from water/high ground if it arrives.");
+  var heavyRain=hours.filter(function(h){return isFinite(h.rain)&&h.rain>=70});
+  if(heavyRain.length)alerts.push("🌧️ High rain chance ("+Math.max.apply(null,heavyRain.map(function(h){return h.rain}))+"%) from about "+heavyRain[0].time+" — waterproofs worth it.");
+  var unitF=/F/.test(hours[0].tempTxt);
+  var hot=hours.filter(function(h){return unitF?h.temp>=86:h.temp>=30});
+  var frost=hours.filter(function(h){return unitF?h.temp<=32:h.temp<=0});
+  if(hot.length)alerts.push("🥵 Hot spell up to "+hours.reduce(function(a,h){return h.temp>a.temp?h:a}).tempTxt+" — shade, water, sunscreen.");
+  if(frost.length)alerts.push("🥶 At or below freezing around "+frost[0].time+" — watch for ice and frost.");
+  var mph=/mph/.test(hours[0].windTxt);
+  var gusty=hours.filter(function(h){return isFinite(h.wind)&&(mph?h.wind>=31:h.wind>=50)});
+  if(gusty.length)alerts.push("💨 Strong wind ("+gusty[0].windTxt+"+) from about "+gusty[0].time+" — secure loose things outside.");
+  var snow=hours.filter(function(h){return /snow/i.test(h.condition)});
+  if(snow.length)alerts.push("❄️ Snow in the forecast around "+snow[0].time+".");
+  $("alertBanner").hidden=!alerts.length;
+  $("alertList").innerHTML=alerts.map(function(a){return "<p style=\"margin:6px 0\">"+esc(a)+"</p>"}).join("");
+}
+function refreshDerived(){renderChart();renderAlerts();renderFavs()}
+var hoursEl=$("hours");
+if(hoursEl)new MutationObserver(function(){refreshDerived()}).observe(hoursEl,{childList:true});
+refreshDerived();
+})();
+</script>
+
 <!-- Project Glass nav v1 -->
 <style>
 #pgNavBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:9998;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#0b4f9e;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.28),inset 0 1px 0 #fff;cursor:pointer;animation:pgBob 3.2s ease-in-out infinite}

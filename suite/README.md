@@ -14,3 +14,8 @@ Renamed to Project Glass on 31 Dec 2026 (board approved); individual Glass app n
 Limitations: not yet tested on Noah's iPhone; SW/install need HTTPS (published) or localhost; iOS may evict PWA storage; Pollinations free tier may change/end and is NOT high-usage; BYOK may hit CORS; Coast tides need UKHO; astronomy approximate (moonrise/set ~+/-30min).
 
 - Glass Weather (Project Glass edition): `glass-weather/` — duplicate of root Glass Weather v12 with ☰ Apps nav; original at repo root unchanged.
+
+## 31 Dec 2026 evening upgrade
+- Glass AI custom: Auto fallback Pollinations (verified) -> LLM7/OVH experimental, model/persona pickers, streaming, multi-chat, copy/regenerate/edit, DeepSeek/OpenAI/custom BYOK presets (DeepSeek needs own key/balance, no free no-key), local tools. Third-party providers see text; no no-collection claim online.
+- Darts voice caller/checkout trainer/share; Chess openings/analysis arrow/eval graph/PGN/FEN; Print AMS planner/queue/maintenance/labels; Notes markdown/checklists/focus timer/backup reminder.
+- Hub search/recent/theme preview; Music sleep timer/speed/lyrics/playlist export; Sky planets/ISS position/observation log; Coast favourites/compare/walk planner; OS spotlight/widgets/snap; internal Weather favourites/chart/heads-up banner.

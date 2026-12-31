@@ -147,26 +147,38 @@ html[data-pg-theme="minimal"] #pgSettings p{color:#ccc}
 html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 @media(prefers-reduced-motion:reduce){body,.card,a.app,button{transition:none}}
 </style></head><body><div class="wrap">
-<h1>♞ Glass Chess</h1><p class="sub">Full rules · offline bot · puzzles · game saved on this device</p>
+<h1>♞ Glass Chess</h1><p class="sub">Full rules · offline bot · openings · analysis · puzzles · PGN · saved on this device</p>
 <section class="card"><div class="banner" id="banner">White to move</div>
+<div id="openingLine" style="text-align:center;font-weight:700;color:#1760ad;min-height:22px"></div>
 <div class="captured" id="capTop"></div>
-<div class="boardwrap"><div id="board"></div><div class="evalwrap" title="Evaluation (white share)"><div id="evalFill" style="height:50%"></div></div></div>
+<div class="boardwrap"><div id="boardBox" style="position:relative;flex:1;display:flex;min-width:0"><div id="board" style="flex:1"></div><svg id="arrowSvg" viewBox="0 0 800 800" preserveAspectRatio="none" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3"></svg></div><div class="evalwrap" title="Evaluation (white share)"><div id="evalFill" style="height:50%"></div></div></div>
 <div id="evalText">Eval 0.0</div>
 <div class="captured" id="capBottom"></div>
 <div class="row" style="margin-top:10px"><button id="undoBtn">↩ Undo</button><button id="flipBtn">⇅ Flip</button><button id="hintBtn">💡 Hint</button><button id="resignBtn">🏳 Resign</button></div>
+<div class="row" style="margin-top:10px"><button id="analyseBtn">🔍 Analyse (best-move arrow)</button><button id="arrowBtn">➡️ Arrows: on</button></div>
+<p class="small" id="analysisLine" style="text-align:center"></p>
 </section>
 <section class="card"><h2>New game vs bot</h2>
 <div class="row"><div><label>Play as</label><select id="cfgColor"><option value="w" selected>White</option><option value="b">Black</option></select></div>
-<div><label>Bot strength</label><select id="cfgLevel"><option value="1">Easy (depth 1)</option><option value="2" selected>Medium (depth 2)</option><option value="3">Hard (depth 3)</option></select></div></div>
+<div><label>Bot strength</label><select id="cfgLevel"><option value="1">Easy · ~600 Elo (depth 1 + blunders)</option><option value="2" selected>Medium · ~1000 Elo (depth 2)</option><option value="3">Hard · ~1400 Elo (depth 3)</option></select></div></div>
 <p><button class="primary" id="newBtn" style="width:100%">Start new game</button></p>
-<p class="small" id="statsLine"></p></section>
+<p class="small" id="statsLine"></p><p class="small">Elo figures are rough guides for this little offline bot, not official ratings.</p></section>
 <section class="card"><h2>Puzzles</h2>
 <label>Puzzle</label><select id="puzzleSel"></select>
 <p class="small" id="puzzleInfo"></p>
 <div class="row"><button class="primary" id="puzzleStart">Start puzzle</button><button id="puzzleHint">Show hint</button><button id="puzzleExit">Back to game</button></div>
 </section>
-<section class="card"><h2>Moves</h2><div class="moves" id="moveList"><span class="small">No moves yet.</span></div></section>
-<p class="small" style="text-align:center">Glass Chess v2 · works offline once loaded · add to Home Screen to install</p></div>
+<section class="card"><h2>Moves &amp; analysis</h2>
+<div id="evalGraph" aria-label="Evaluation graph"></div>
+<p class="small" style="text-align:center">Eval graph: above the line favours White, below favours Black (material + position, capped at ±8).</p>
+<div class="moves" id="moveList"><span class="small">No moves yet.</span></div>
+<h2 style="margin-top:14px">PGN import / export</h2>
+<label>PGN (paste a game to import, or export yours)</label>
+<textarea id="pgnText" rows="5" style="width:100%;padding:12px;border-radius:14px;font-size:14px" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 …"></textarea>
+<div class="row" style="margin-top:8px"><button id="pgnExport">Export PGN</button><button id="pgnImport">Import PGN</button></div>
+<div class="row" style="margin-top:8px"><button id="pgnShare">📤 Share PGN</button><button id="fenCopy">Copy FEN</button></div>
+<p class="small">Importing replaces the current game (your record &amp; solved puzzles are kept) and hands you the side to move.</p></section>
+<p class="small" style="text-align:center">Glass Chess v3 · works offline once loaded · add to Home Screen to install</p></div>
 <div class="modal hidden" id="promoModal"><div class="box"><h2>Promote to</h2>
 <div class="promo" id="promoBtns"></div></div></div>
 <script>
@@ -337,7 +349,65 @@ var PUZZLES=[
  {title:"5 · Opera mate (mate in 2)",fen:"4kb1r/p2n1ppp/4q3/4p1B1/4P3/1Q6/PPP2PPP/2KR4 w - - 0 1",solution:["b3b8","d7b8","d1d8"],hint:"Sacrifice the queen on b8, then the rook finishes."},
  {title:"6 · Queen + king mate",fen:"7k/8/6QK/8/8/8/8/8 w - - 0 1",solution:["g6g7"],hint:"Your king protects the queen's landing square."},
  {title:"7 · Back-rank mate (Black)",fen:"r6k/8/8/8/8/8/5PPP/6K1 b - - 0 1",solution:["a8a1"],hint:"Same idea as puzzle 1, from the other side."}];
+var OPENINGS=[
+ ["e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7","Ruy Lopez, Closed"],
+ ["e4 e5 Nf3 Nc6 Bb5 a6 Ba4","Ruy Lopez, Morphy Defence"],
+ ["e4 e5 Nf3 Nc6 Bb5","Ruy Lopez (Spanish)"],
+ ["e4 e5 Nf3 Nc6 Bc4 Bc5 c3","Italian Game, Giuoco Piano"],
+ ["e4 e5 Nf3 Nc6 Bc4 Nf6","Italian Game, Two Knights Defence"],
+ ["e4 e5 Nf3 Nc6 Bc4","Italian Game"],
+ ["e4 e5 Nf3 Nc6 d4","Scotch Game"],
+ ["e4 e5 Nf3 d6","Philidor Defence"],
+ ["e4 e5 Nf3 Nf6","Petrov's Defence"],
+ ["e4 e5 Nf3","King's Knight Opening"],
+ ["e4 e5 Bc4","Bishop's Opening"],
+ ["e4 e5 Nc3","Vienna Game"],
+ ["e4 e5 f4","King's Gambit"],
+ ["e4 e5","King's Pawn Opening"],
+ ["e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6","Sicilian Defence, Najdorf"],
+ ["e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6","Sicilian Defence, Dragon"],
+ ["e4 c5 Nf3 Nc6","Sicilian Defence, Old Sicilian"],
+ ["e4 c5 c3","Sicilian Defence, Alapin"],
+ ["e4 c5","Sicilian Defence"],
+ ["e4 e6 d4 d5 Nc3","French Defence"],
+ ["e4 e6","French Defence"],
+ ["e4 c6","Caro-Kann Defence"],
+ ["e4 d5","Scandinavian Defence"],
+ ["e4 d6 d4 Nf6 Nc3 g6","Pirc Defence"],
+ ["e4 g6","Modern Defence"],
+ ["e4 Nf6","Alekhine's Defence"],
+ ["d4 d5 c4 dxc4","Queen's Gambit Accepted"],
+ ["d4 d5 c4 e6 Nc3 Nf6 Bg5","Queen's Gambit Declined"],
+ ["d4 d5 c4 c6","Slav Defence"],
+ ["d4 d5 c4","Queen's Gambit"],
+ ["d4 d5 Bf4","London System"],
+ ["d4 d5 Nf3","Queen's Pawn Game"],
+ ["d4 d5","Queen's Pawn Opening"],
+ ["d4 Nf6 c4 e6 Nc3 Bb4","Nimzo-Indian Defence"],
+ ["d4 Nf6 c4 g6 Nc3 d5","Grünfeld Defence"],
+ ["d4 Nf6 c4 g6","King's Indian Defence"],
+ ["d4 Nf6 c4 e6 g3","Catalan Opening"],
+ ["d4 Nf6 Bf4","London System"],
+ ["d4 Nf6","Indian Defence"],
+ ["d4 f5","Dutch Defence"],
+ ["c4","English Opening"],["Nf3","Réti Opening"],["g3","King's Fianchetto Opening"],
+ ["b3","Larsen's Opening"],["f4","Bird's Opening"]];
+function openingName(sans){if(!sans||!sans.length)return null;
+ var seq=sans.map(function(x){return x.replace(/[+#]$/,"");}).join(" "),best=null,bestLen=-1,i;
+ for(i=0;i<OPENINGS.length;i++){var o=OPENINGS[i][0];
+  if((seq===o||seq.indexOf(o+" ")===0)&&o.length>bestLen){best=OPENINGS[i][1];bestLen=o.length;}}
+ return best;}
+function pgnMovetext(sans,result){var out=[],i;
+ for(i=0;i<sans.length;i+=2)out.push((i/2+1)+". "+sans[i]+(sans[i+1]?" "+sans[i+1]:""));
+ return out.join(" ")+(result?" "+result:"");}
+function parsePGN(text){var t=String(text||"")
+  .replace(/\[[^\]]*\]/g," ").replace(/\{[^}]*\}/g," ")
+  .replace(/;[^\n]*/g," ");
+ var prev;do{prev=t;t=t.replace(/\([^()]*\)/g," ");}while(t!==prev);
+ t=t.replace(/\$\d+/g," ").replace(/\d+\.(\.\.)?/g," ");
+ return t.split(/\s+/).filter(function(x){return x&&!/^(1-0|0-1|1\/2-1\/2|\*)$/.test(x);});}
 if(typeof globalThis!=="undefined")globalThis.GlassChess={parseFEN:parseFEN,toFEN:toFEN,legalMoves:legalMoves,
+ openingName:openingName,pgnMovetext:pgnMovetext,parsePGN:parsePGN,
  applyMove:applyMove,gameStatus:gameStatus,toSAN:toSAN,evaluate:evaluate,bestMove:bestMove,perft:perft,
  moveUCI:moveUCI,START_FEN:START_FEN,PUZZLES:PUZZLES,posKey:posKey,inCheck:inCheck};
 
@@ -346,7 +416,8 @@ if(typeof document!=="undefined"){
 var $=function(id){return document.getElementById(id);};
 var LS="glassChessV2";
 var GLYPH={K:"♚",Q:"♛",R:"♜",B:"♝",N:"♞",P:"♟"};
-var game=null,sel=null,hintSq=null,pendingPromo=null,botTimer=null;
+var game=null,sel=null,hintSq=null,pendingPromo=null,botTimer=null,showArrows=true;
+var ELO={1:"~600",2:"~1000",3:"~1400"};
 function freshGame(color,level){return{fen:START_FEN,stack:[],sans:[],keys:[posKey(parseFEN(START_FEN))],
  playerColor:color,level:level,flipped:color==="b",counted:false,overText:null,
  stats:(game&&game.stats)||{w:0,l:0,d:0},solved:(game&&game.solved)||{},
@@ -410,6 +481,9 @@ function render(){var s=curState(),status=game.mode==="puzzle"?
  var pct=50+50*(2/(1+Math.exp(-ev/400))-1);
  $("evalFill").style.height=(game.flipped?100-pct:pct)+"%";
  $("evalText").textContent="Eval "+(ev>=0?"+":"")+(ev/100).toFixed(1)+" (White perspective)";
+ $("openingLine").textContent=game.mode==="puzzle"?"🧩 Puzzle":
+  (openingName(game.sans)?"📖 "+openingName(game.sans):(game.sans.length?"":"📖 Starting position"));
+ drawArrows();drawEvalGraph();
  /* moves */
  var sans=game.mode==="puzzle"?game.puzzleSans:game.sans;
  if(!sans.length)$("moveList").innerHTML='<span class="small">No moves yet.</span>';
@@ -417,7 +491,7 @@ function render(){var s=curState(),status=game.mode==="puzzle"?
    rows+="<tr><td>"+(m2/2+1)+".</td><td>"+esc(sans[m2])+"</td><td>"+esc(sans[m2+1]||"")+"</td></tr>";
   $("moveList").innerHTML="<table>"+rows+"</table>";
   $("moveList").scrollTop=$("moveList").scrollHeight;}
- $("statsLine").textContent="Your record vs the bot: "+game.stats.w+" won · "+
+ $("statsLine").textContent="Bot: "+ELO[game.level]+" Elo · Your record: "+game.stats.w+" won · "+
   game.stats.d+" drawn · "+game.stats.l+" lost · Puzzles solved: "+
   Object.keys(game.solved).length+"/"+PUZZLES.length;
  $("undoBtn").disabled=game.mode==="puzzle"?!game.puzzleStack.length:!game.stack.length;
@@ -494,6 +568,84 @@ $("hintBtn").onclick=function(){if(!humanTurn())return;var s=curState();
 $("resignBtn").onclick=function(){if(game.mode!=="game"||game.overText)return;
  if(!confirm("Resign this game?"))return;
  game.overText="🏳 You resigned — bot wins.";game.gameOverText=game.overText;game.counted=true;game.stats.l++;render();};
+/* analysis arrows + eval graph */
+function sqXY(i){var f=i%8,r=Math.floor(i/8);
+ return[(game.flipped?7-f:f)*100+50,(game.flipped?7-r:r)*100+50];}
+function drawArrows(){var svg=$("arrowSvg");if(!svg)return;
+ if(!showArrows){svg.innerHTML="";return;}
+ var arrows=[],last=lastMoveSq();
+ if(last)arrows.push({a:last[0],b:last[1],c:"rgba(36,115,201,.45)",w:16});
+ if(hintSq)arrows.push({a:hintSq[0],b:hintSq[1],c:"rgba(230,150,0,.9)",w:24});
+ svg.innerHTML='<defs><marker id="ah" markerWidth="4" markerHeight="4" refX="2.4" refY="2" orient="auto">'+
+  '<path d="M0,0 L4,2 L0,4 z" fill="context-stroke"/></marker></defs>'+
+  arrows.map(function(ar){var A=sqXY(ar.a),B=sqXY(ar.b);
+   var dx=B[0]-A[0],dy=B[1]-A[1],len=Math.hypot(dx,dy)||1;
+   var ex=B[0]-dx/len*34,ey=B[1]-dy/len*34;
+   return '<line x1="'+A[0]+'" y1="'+A[1]+'" x2="'+ex+'" y2="'+ey+'" stroke="'+ar.c+
+    '" stroke-width="'+ar.w+'" stroke-linecap="round" marker-end="url(#ah)"/>';}).join("");}
+function drawEvalGraph(){var el=$("evalGraph");if(!el)return;
+ var fens=game.mode==="puzzle"?game.puzzleStack.map(function(x){return x.fen;}).concat([game.puzzleFen])
+  :game.stack.map(function(x){return x.fen;}).concat([game.fen]);
+ if(fens.length<2){el.innerHTML='<p class="small" style="text-align:center">Eval graph appears after the first move.</p>';return;}
+ var W=520,H=90,pts=fens.map(function(f,i){var ev=Math.max(-800,Math.min(800,evaluate(parseFEN(f))));
+  return (i/(fens.length-1)*W).toFixed(1)+","+(H/2-ev/800*(H/2-4)).toFixed(1);}).join(" ");
+ el.innerHTML='<svg viewBox="0 0 '+W+" "+H+'" style="width:100%;height:auto;display:block" role="img" aria-label="Evaluation over the game">'+
+  '<rect x="0" y="0" width="'+W+'" height="'+(H/2)+'" fill="rgba(255,255,255,.55)"/>'+
+  '<rect x="0" y="'+(H/2)+'" width="'+W+'" height="'+(H/2)+'" fill="rgba(16,40,63,.18)"/>'+
+  '<line x1="0" y1="'+(H/2)+'" x2="'+W+'" y2="'+(H/2)+'" stroke="rgba(23,96,173,.5)" stroke-dasharray="5 4"/>'+
+  '<polyline points="'+pts+'" fill="none" stroke="#1760ad" stroke-width="3" stroke-linejoin="round"/></svg>';}
+$("arrowBtn").onclick=function(){showArrows=!showArrows;
+ $("arrowBtn").textContent="➡️ Arrows: "+(showArrows?"on":"off");drawArrows();};
+$("analyseBtn").onclick=function(){var s=curState();
+ var res=bestMove(s,Math.max(2,game.level));
+ if(!res){$("analysisLine").textContent="No legal moves — game over.";return;}
+ hintSq=[res.move.from,res.move.to];showArrows=true;$("arrowBtn").textContent="➡️ Arrows: on";
+ var evWhite=(s.turn==="w"?res.score:-res.score);
+ var mate=Math.abs(res.score)>90000;
+ render();
+ $("analysisLine").textContent="🔍 Best: "+toSAN(s,res.move)+" · eval after best move "+
+  (mate?"mate":((evWhite>=0?"+":"")+(evWhite/100).toFixed(1)))+" (White perspective)"+
+  (openingName(game.sans)?" · "+openingName(game.sans):"");};
+/* PGN import / export */
+function gameResult(){var st=gameStatus(parseFEN(game.fen),game.keys);
+ return st.over&&st.result?st.result:"*";}
+function buildPGN(){var d=new Date(),pad=function(n){return String(n).padStart(2,"0");};
+ var white=game.playerColor==="w"?"Noah":"Glass Chess bot ("+ELO[game.level]+" Elo)";
+ var black=game.playerColor==="b"?"Noah":"Glass Chess bot ("+ELO[game.level]+" Elo)";
+ return '[Event "Glass Chess"]\n[Site "Project Glass"]\n[Date "'+d.getFullYear()+"."+pad(d.getMonth()+1)+"."+pad(d.getDate())+
+  '"]\n[White "'+white+'"]\n[Black "'+black+'"]\n[Result "'+gameResult()+'"]'+
+  (openingName(game.sans)?'\n[Opening "'+openingName(game.sans)+'"]':"")+"\n\n"+
+  pgnMovetext(game.sans,gameResult())+"\n";}
+$("pgnExport").onclick=function(){$("pgnText").value=buildPGN();
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([buildPGN()],{type:"application/x-chess-pgn"}));
+ a.download="glass-chess.pgn";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);};
+$("pgnShare").onclick=function(){var txt=buildPGN();$("pgnText").value=txt;
+ if(navigator.share){navigator.share({title:"Glass Chess PGN",text:txt}).catch(function(){});return;}
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(txt).then(function(){alert("PGN copied.");},function(){alert(txt);});
+ else alert(txt);};
+$("fenCopy").onclick=function(){var fen=game.mode==="puzzle"?game.puzzleFen:game.fen;
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(fen).then(function(){alert("FEN copied: "+fen);},function(){alert(fen);});
+ else alert(fen);};
+$("pgnImport").onclick=function(){var tokens=parsePGN($("pgnText").value);
+ if(!tokens.length){alert("Paste a PGN first, e.g. 1. e4 e5 2. Nf3 Nc6");return;}
+ var s=parseFEN(START_FEN),stack=[],sans=[],keys=[posKey(s)],i,m,san;
+ for(i=0;i<tokens.length;i++){
+  m=legalMoves(s).find(function(x){return toSAN(s,x).replace(/[+#]$/,"")===tokens[i].replace(/[+#]$/,"");});
+  if(!m){alert("Couldn't play move "+(i+1)+" ("+tokens[i]+") — check the PGN. Nothing was changed.");return;}
+  san=toSAN(s,m);stack.push({fen:toFEN(s),last:[m.from,m.to]});
+  s=applyMove(s,m);sans.push(san);keys.push(posKey(s));}
+ if(game.sans.length&&!confirm("Import "+sans.length+" moves? This replaces the current game."))return;
+ var stats=game.stats,solved=game.solved,level=game.level;
+ game=freshGame(s.turn,level);game.stats=stats;game.solved=solved;
+ game.fen=toFEN(s);game.stack=stack;game.sans=sans;game.keys=keys;
+ game.flipped=s.turn==="b";$("cfgColor").value=s.turn;sel=null;hintSq=null;
+ recordResult(gameStatus(s,keys));render();
+ $("analysisLine").textContent="📥 Imported "+sans.length+" moves"+
+  (openingName(sans)?" · "+openingName(sans):"")+". "+
+  (game.overText?game.overText:(s.turn==="w"?"White":"Black")+" to move — that's you.");};
 /* puzzles */
 function puzzleOptions(){$("puzzleSel").innerHTML=PUZZLES.map(function(p,i){
  return '<option value="'+i+'">'+esc(p.title)+(game.solved[i]?" ✓":"")+"</option>";}).join("");}

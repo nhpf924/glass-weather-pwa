@@ -154,12 +154,35 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 <p><small>Calculated on-device with a low-precision solar algorithm (NOAA-style approximations). Expect sunrise/sunset within a few minutes; horizon, hills and buildings change what you actually see. Times are in this device's timezone.</small></p></main>
 
 <main class="card"><h2>🌕 Moon</h2><div class="grid" id="moonGrid"></div>
-<p><small>Phase and illumination from the Moon's age/elongation; position from a truncated lunar model. Moonrise/moonset are <b>approximate</b> (allow roughly ±30 minutes) — good for planning, not navigation. Planet positions are deliberately not shown rather than guessed.</small></p></main>
+<p><small>Phase and illumination from the Moon's age/elongation; position from a truncated lunar model. Moonrise/moonset are <b>approximate</b> (allow roughly ±30 minutes) — good for planning, not navigation. Approximate planet positions are further down the page, with their accuracy stated.</small></p></main>
 
 <main class="card"><h2>✨ Best Sky Window — tonight</h2>
 <div id="best"><p>Loading forecast…</p></div>
 <div id="hours"></div>
 <p><small>Score = darkness (Sun below −6°) minus cloud cover, rain chance and wind, with a small penalty for bright moonlight when the Moon is up. Forecast: Open-Meteo (free, no key) — your coordinates are sent to Open-Meteo only when the forecast loads. The last forecast is cached on this device and shown with its timestamp if you're offline.</small></p></main>
+
+
+<main class="card"><h2>🪐 Planets — approximate positions</h2>
+<div id="planets"><p>Calculating…</p></div>
+<p><small>Calculated on this device from JPL approximate Keplerian orbital elements (valid roughly 1800–2050). Expect positions within a few degrees — plenty for finding a bright planet with the naked eye, <b>not</b> for telescope pointing or navigation. “Elongation” is the angle from the Sun: under ~20° a planet is lost in the Sun's glare. Uses the location and date set above; altitude/azimuth are for right now.</small></p>
+<div class="row"><button class="ghost" id="issBtn" type="button">🛰️ Where is the ISS right now?</button></div>
+<div id="issOut"><p><small>Live ISS position from wheretheiss.at (needs internet; your coordinates are <b>not</b> sent — distance/bearing are worked out on this device). This is its current position only, <b>not</b> a pass prediction: real pass times need fresh orbital elements (TLE) and propagation, which this app doesn't fake.</small></p></div>
+</main>
+
+<main class="card"><h2>🔭 Observation log</h2>
+<div class="row">
+<div><label for="logObject">What did you see?</label><input id="logObject" placeholder="e.g. Jupiter, ISS, Perseids…" style="width:100%"></div>
+<div><label for="logSeeing">Seeing (1–5)</label><input id="logSeeing" type="number" min="1" max="5" step="1" value="3" style="width:100%"></div>
+</div>
+<div style="margin-top:9px"><label for="logNotes">Notes</label>
+<textarea id="logNotes" rows="3" placeholder="Conditions, equipment, what it looked like…" style="width:100%;padding:11px 13px;border-radius:15px" aria-label="Observation notes"></textarea></div>
+<div class="row" style="margin-top:9px">
+<button id="logAdd" type="button">Add to log</button>
+<button class="ghost" id="logExport" type="button">Export log (.txt)</button>
+</div>
+<p id="logStatus" role="status"></p>
+<div id="logList"></div>
+<p><small>Saved on this device only (localStorage), with the date/time and the location set above.</small></p></main>
 
 <main class="card"><p><small><a href="../">← Project Glass hub</a> · <a href="../glass-os/">Glass OS</a><br>
 Install this app on its own: open it in Safari, tap Share, then “Add to Home Screen”. Astronomy works offline; the forecast needs internet or uses the cached copy.</small></p></main>
@@ -366,7 +389,134 @@ $("lat").value=LAT;$("lon").value=LON;$("locLabel").textContent=LOC+" · "+LAT.t
 renderAstro();loadForecast();
 setInterval(renderAstro,60000);
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-</script><!-- Project Glass nav v1 -->
+</script>
+<script>
+/* Project Glass Part 3 — Glass Sky planets / ISS position / observation log */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+function loc(){return{lat:parseFloat($("lat").value)||51.214,lon:parseFloat($("lon").value)||-0.798,
+  name:($("locLabel").textContent||"").split(" · ")[0]||"Saved location"}}
+/* JPL approximate Keplerian elements + rates per Julian century (EM barycentre for Earth) */
+var PLANETS=[
+ ["Mercury",0.38709927,0.20563593,7.00497902,252.25032350,77.45779628,48.33076593,0.00000037,0.00001906,-0.00594749,149472.67411175,0.16047689,-0.12534081],
+ ["Venus",0.72333566,0.00677672,3.39467605,181.97909950,131.60246718,76.67984255,0.00000390,-0.00004107,-0.00078890,58517.81538729,0.00268329,-0.27769418],
+ ["Earth",1.00000261,0.01671123,-0.00001531,100.46457166,102.93768193,0,0.00000562,-0.00004392,-0.01294668,35999.37244981,0.32327364,0],
+ ["Mars",1.52371034,0.09339410,1.84969142,-4.55343205,-23.94362959,49.55953891,0.00001847,0.00007882,-0.00813131,19140.30268499,0.44441088,-0.29257343],
+ ["Jupiter",5.20288700,0.04838624,1.30439695,34.39644051,14.72847983,100.47390909,-0.00011607,-0.00013253,-0.00183714,3034.74612775,0.21252668,0.20469106],
+ ["Saturn",9.53667594,0.05386179,2.48599187,49.95424423,92.59887831,113.66242448,-0.00125060,-0.00050991,0.00193609,1222.49362201,-0.41897216,-0.28867794]
+];
+var RAD=Math.PI/180;
+function helio(p,date){
+  var T=(date.getTime()/86400000+2440587.5-2451545)/36525;
+  var a=p[1]+p[7]*T,e=p[2]+p[8]*T,I=(p[3]+p[9]*T)*RAD,L=p[4]+p[10]*T,peri=p[5]+p[11]*T,node=(p[6]+p[12]*T)*RAD;
+  var w=(peri-p[6]-p[12]*T)*RAD,M=((L-peri)%360)*RAD;
+  var E=M+e*Math.sin(M);
+  for(var i=0;i<12;i++){E=E-(E-e*Math.sin(E)-M)/(1-e*Math.cos(E))}
+  var xp=a*(Math.cos(E)-e),yp=a*Math.sqrt(1-e*e)*Math.sin(E);
+  var cw=Math.cos(w),sw=Math.sin(w),cO=Math.cos(node),sO=Math.sin(node),cI=Math.cos(I),sI=Math.sin(I);
+  return{
+    x:(cw*cO-sw*sO*cI)*xp+(-sw*cO-cw*sO*cI)*yp,
+    y:(cw*sO+sw*cO*cI)*xp+(-sw*sO+cw*cO*cI)*yp,
+    z:(sw*sI)*xp+(cw*sI)*yp};
+}
+function planetPos(p,date,lat,lon){
+  var hp=helio(p,date),he=helio(PLANETS[2],date);
+  var x=hp.x-he.x,y=hp.y-he.y,z=hp.z-he.z;
+  var eps=23.439*RAD;
+  var xe=x,ye=y*Math.cos(eps)-z*Math.sin(eps),ze=y*Math.sin(eps)+z*Math.cos(eps);
+  var ra=((Math.atan2(ye,xe)/RAD)%360+360)%360/15;
+  var dec=Math.asin(ze/Math.sqrt(x*x+y*y+z*z))/RAD;
+  var aa=(typeof altAz==="function")?altAz(ra,dec,date,lat,lon):{alt:0,az:0};
+  var sun=(typeof sunPos==="function")?sunPos(date,lat,lon):null;
+  var elong=null;
+  if(sun){
+    var dRA=(ra-sun.ra)*15*RAD,d1=dec*RAD,d2=sun.dec*RAD;
+    elong=Math.acos(Math.max(-1,Math.min(1,Math.sin(d1)*Math.sin(d2)+Math.cos(d1)*Math.cos(d2)*Math.cos(dRA))))/RAD;
+  }
+  return{ra:ra,dec:dec,alt:aa.alt,az:aa.az,elong:elong,distAU:Math.sqrt(x*x+y*y+z*z)};
+}
+function renderPlanets(){
+  var L=loc(),now=new Date();
+  var rows=PLANETS.filter(function(p){return p[0]!=="Earth"}).map(function(p){
+    var r=planetPos(p,now,L.lat,L.lon);
+    var vis=r.elong!==null&&r.elong<20?"Too close to Sun":(r.alt>0?"Above horizon":"Below horizon");
+    return "<tr><td><b>"+p[0]+"</b></td><td>"+r.alt.toFixed(0)+"\u00B0</td><td>"+
+      Math.round(r.az)+"\u00B0 "+(typeof compass==="function"?compass(r.az):"")+"</td><td>"+
+      (r.elong===null?"—":Math.round(r.elong)+"\u00B0")+"</td><td>"+r.distAU.toFixed(2)+" AU</td><td>"+vis+"</td></tr>";
+  }).join("");
+  $("planets").innerHTML="<table><tr><th>Planet</th><th>Alt now</th><th>Azimuth</th><th>From Sun</th><th>Distance</th><th></th></tr>"+rows+"</table>"+
+    "<p><small>For "+esc(L.name)+" ("+L.lat.toFixed(3)+", "+L.lon.toFixed(3)+") at "+now.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})+". Altitude above 0\u00B0 + well away from the Sun + dark sky (see Best Sky Window) = worth looking.</small></p>";
+}
+renderPlanets();setInterval(renderPlanets,60000);
+["lat","lon","date"].forEach(function(id){$(id).addEventListener("change",renderPlanets)});
+/* --- ISS live position (not pass prediction) --- */
+$("issBtn").addEventListener("click",function(){
+  var out=$("issOut");out.innerHTML="<p>Asking wheretheiss.at for the ISS position…</p>";
+  fetch("https://api.wheretheiss.at/v1/satellites/25544").then(function(r){
+    if(!r.ok)throw new Error("HTTP "+r.status);return r.json();
+  }).then(function(d){
+    var L=loc(),phi1=L.lat*RAD,phi2=d.latitude*RAD,dPhi=(d.latitude-L.lat)*RAD,dLam=(d.longitude-L.lon)*RAD;
+    var a=Math.sin(dPhi/2)*Math.sin(dPhi/2)+Math.cos(phi1)*Math.cos(phi2)*Math.sin(dLam/2)*Math.sin(dLam/2);
+    var dist=6371*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+    var y=Math.sin(dLam)*Math.cos(phi2),x=Math.cos(phi1)*Math.sin(phi2)-Math.sin(phi1)*Math.cos(phi2)*Math.cos(dLam);
+    var bearing=((Math.atan2(y,x)/RAD)%360+360)%360;
+    var when=d.timestamp?new Date(d.timestamp*1000):new Date();
+    out.innerHTML="<p>🛰️ ISS is over <b>"+d.latitude.toFixed(1)+"\u00B0, "+d.longitude.toFixed(1)+"\u00B0</b> at "+when.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+
+      " — about <b>"+Math.round(dist).toLocaleString()+" km</b> away from "+esc(L.name)+" on the ground, bearing "+Math.round(bearing)+"\u00B0 "+
+      (typeof compass==="function"?compass(bearing):"")+", altitude "+Math.round(d.altitude)+" km, speed "+Math.round(d.velocity).toLocaleString()+" km/h.</p>"+
+      "<p><small>"+(dist<2000?"That's within typical visible-pass range — if it's dark where you are and the ISS is sunlit, look up now.":"Too far away to see right now — it orbits roughly every 93 minutes, so check again later.")+
+      " Position: wheretheiss.at. Not a pass prediction.</small></p>";
+  }).catch(function(e){
+    out.innerHTML="<p>Couldn't fetch the ISS position ("+esc(e.message)+") — needs internet. Planets and astronomy above still work offline.</p>";
+  });
+});
+/* --- observation log --- */
+var LKEY="glass-sky-log-v1";
+function loadLog(){try{return JSON.parse(localStorage.getItem(LKEY)||"[]")}catch(e){return[]}}
+function saveLog(list){try{localStorage.setItem(LKEY,JSON.stringify(list))}catch(e){}}
+function renderLog(){
+  var list=loadLog(),box=$("logList");
+  if(!list.length){box.innerHTML="<p><small>No observations logged yet — your first clear night awaits. ✨</small></p>";return}
+  box.innerHTML=list.map(function(e,i){
+    return '<div class="stat" style="margin:8px 0"><span>'+new Date(e.at).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" · "+esc(e.place)+" · seeing "+e.seeing+"/5</span>"+
+      "<b style=\"font-size:17px\">"+esc(e.object)+"</b>"+
+      (e.notes?"<p style=\"margin:4px 0\">"+esc(e.notes)+"</p>":"")+
+      '<button type="button" class="ghost" data-log-del="'+i+'" style="min-height:36px;padding:6px 12px">Delete</button></div>';
+  }).join("");
+  box.querySelectorAll("[data-log-del]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var l=loadLog();l.splice(+b.dataset.logDel,1);saveLog(l);renderLog();
+      $("logStatus").textContent="Entry deleted.";
+    });
+  });
+}
+$("logAdd").addEventListener("click",function(){
+  var obj=$("logObject").value.trim();
+  if(!obj){$("logStatus").textContent="Type what you saw first.";return}
+  var seeing=Math.max(1,Math.min(5,parseInt($("logSeeing").value,10)||3));
+  var list=loadLog();
+  list.unshift({at:Date.now(),object:obj,seeing:seeing,notes:$("logNotes").value.trim(),place:loc().name});
+  saveLog(list);renderLog();
+  $("logObject").value="";$("logNotes").value="";
+  $("logStatus").textContent="Logged “"+obj+"”. 🔭";
+});
+$("logExport").addEventListener("click",function(){
+  var list=loadLog();
+  if(!list.length){$("logStatus").textContent="Nothing to export yet.";return}
+  var txt="Glass Sky observation log\nExported "+new Date().toLocaleString()+"\n\n"+list.map(function(e){
+    return new Date(e.at).toLocaleString()+" — "+e.object+" ("+e.place+", seeing "+e.seeing+"/5)"+(e.notes?"\n  "+e.notes:"");
+  }).join("\n\n")+"\n";
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([txt],{type:"text/plain"}));
+  a.download="glass-sky-observation-log.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+});
+renderLog();
+})();
+</script>
+<!-- Project Glass nav v1 -->
 <style>
 #pgNavBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:9998;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#0b4f9e;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.28),inset 0 1px 0 #fff;cursor:pointer;animation:pgBob 3.2s ease-in-out infinite}
 #pgNavBtn:active{transform:scale(.93)}

@@ -131,21 +131,34 @@ html[data-pg-theme="minimal"] #pgSettings p{color:#ccc}
 html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 @media(prefers-reduced-motion:reduce){body,.card,a.app,button{transition:none}}
 </style></head><body>
-<header><h1>📝 Glass Notes</h1><p class="sub">Notes &amp; tasks planner. No account, no cloud — everything is stored on this device only.</p></header>
+<header><h1>📝 Glass Notes</h1><p class="sub">Notes, tasks &amp; focus timer. Markdown + checklists. No account, no cloud — stored on this device only.</p></header>
 
 <section id="tab-notes" class="on">
+ <div class="card hidden" id="backupBanner"></div>
  <div class="card"><h2 id="noteFormTitle">New note</h2><input type="hidden" id="nId">
   <label>Title</label><input id="nTitle" placeholder="Idea, list, plan…">
   <label>Note</label><textarea id="nBody" placeholder="Write it down before you forget…"></textarea>
   <div class="row"><div><label>Tags (comma separated)</label><input id="nTags" placeholder="print, ideas"></div>
   <div><label>Pinned</label><select id="nPin"><option value="">No</option><option value="1">📌 Pin to top</option></select></div></div>
   <p class="muted" id="wordCount">0 words</p>
-  <div class="row"><button id="saveNote">Save note</button><button class="secondary" id="clearNote">Clear</button></div></div>
+  <div class="row"><button class="secondary" id="mdToggle">👁️ Preview markdown</button><button class="secondary" id="addCheck">☑️ Add checklist item</button></div>
+  <div id="mdPreview" class="md hidden" style="margin-top:10px"></div>
+  <p class="muted">Markdown: <b># heading</b>, <b>**bold**</b>, <i>*italic*</i>, <code>`code`</code>, <b>- list</b>, <b>- [ ] checklist</b> (tickable in the note), <b>&gt; quote</b>.</p>
+  <p></p><div class="row"><button id="saveNote">Save note</button><button class="secondary" id="clearNote">Clear</button></div></div>
  <div class="card"><label>Search notes &amp; tags</label><input id="search" type="search" placeholder="🔎 Search…"></div>
  <div id="noteList"></div>
 </section>
 
 <section id="tab-tasks">
+ <div class="card"><h2>⏱️ Focus timer</h2>
+  <div id="focusClock" style="font-size:52px;font-weight:800;text-align:center;line-height:1.1">25:00</div>
+  <div class="bar"><i id="focusBar" style="width:0%"></i></div>
+  <label>Focus on</label><select id="focusTask"><option value="">Just focus (no task)</option></select>
+  <div class="row" style="margin-top:8px">
+   <button class="secondary" data-focus-min="5">5m</button><button class="secondary" data-focus-min="15">15m</button>
+   <button class="secondary" data-focus-min="25">25m</button><button class="secondary" data-focus-min="50">50m</button></div>
+  <p></p><div class="row"><button id="focusStart">▶️ Start focus</button><button class="secondary" id="focusReset">Reset</button></div>
+  <p class="muted" id="focusStats" style="text-align:center"></p></div>
  <div class="card"><h2 id="taskFormTitle">New task</h2><input type="hidden" id="tId">
   <label>Task</label><input id="tTitle" placeholder="What needs doing?">
   <div class="row"><div><label>Due date</label><input id="tDue" type="date"></div>
@@ -161,7 +174,7 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 
 <section id="tab-data"><div class="card"><h2>Your data</h2>
  <p>Stored in this browser/app on this device (localStorage). No account, no cloud sync, nobody else can see it — but clearing browser data or deleting the app can delete it, so export a backup now and then.</p>
- <div id="dataStats" class="muted"></div><p></p>
+ <div id="dataStats" class="muted"></div><p class="muted" id="backupStatus"></p><p></p>
  <div class="row"><button id="exportBtn">Export JSON</button><button class="secondary" id="importBtn">Import JSON</button></div>
  <input type="file" id="importFile" accept="application/json,.json" hidden>
  <p></p><button class="danger" id="wipeBtn">Delete everything</button></div></section>
@@ -176,13 +189,52 @@ const todayStr=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMo
 const words=s=>(String(s||"").trim().match(/\S+/g)||[]).length;
 let state;try{state=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!state||!Array.isArray(state.notes)||!Array.isArray(state.tasks))state={notes:[],tasks:[]};
+if(typeof state.lastBackup!=="number")state.lastBackup=0;
+if(!state.focus||typeof state.focus!=="object")state.focus={date:"",sessions:0,minutes:0};
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
 let filter="all";
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll("section").forEach(s=>s.classList.toggle("on",s.id==="tab-"+b.dataset.tab));window.scrollTo(0,0)});
 document.querySelectorAll("#filters button").forEach(b=>b.onclick=()=>{filter=b.dataset.f;document.querySelectorAll("#filters button").forEach(x=>x.classList.toggle("on",x===b));renderTasks()});
 $("nBody").addEventListener("input",()=>$("wordCount").textContent=words($("nBody").value)+" words");
 $("search").addEventListener("input",renderNotes);
+let mdPreviewOn=false;
+function refreshPreview(){if(mdPreviewOn)$("mdPreview").innerHTML=mdToHtml($("nBody").value,null);}
+$("nBody").addEventListener("input",refreshPreview);
+$("mdToggle").onclick=()=>{mdPreviewOn=!mdPreviewOn;
+ $("mdPreview").classList.toggle("hidden",!mdPreviewOn);
+ $("mdToggle").textContent=mdPreviewOn?"✏️ Back to editing":"👁️ Preview markdown";refreshPreview();};
+$("addCheck").onclick=()=>{const ta=$("nBody");
+ ta.value+=(ta.value&&!ta.value.endsWith("\n")?"\n":"")+"- [ ] ";
+ ta.dispatchEvent(new Event("input"));ta.focus();};
 
+function mdInline(t){return t
+ .replace(/`([^`]+)`/g,"<code>$1</code>")
+ .replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>")
+ .replace(/\*([^*]+)\*/g,"<i>$1</i>")
+ .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');}
+function mdToHtml(src,noteId){
+ const lines=String(src||"").split("\n");let html="",inList=null;
+ const closeList=()=>{if(inList){html+="</"+inList+">";inList=null;}};
+ lines.forEach((raw,i)=>{
+  const line=esc(raw);let m;
+  if(m=line.match(/^\s*- \[([ xX])\]\s?(.*)$/)){closeList();
+   const done=m[1].toLowerCase()==="x";
+   html+=`<label class="checkItem ${done?"done":""}"><input type="checkbox" ${done?"checked":""} ${noteId?`data-check="${noteId}:${i}"`:"disabled"}><span>${mdInline(m[2])}</span></label>`;}
+  else if(m=line.match(/^(#{1,3})\s+(.*)$/)){closeList();
+   html+=`<h${m[1].length}>${mdInline(m[2])}</h${m[1].length}>`;}
+  else if(/^\s*(-{3,}|\*{3,})\s*$/.test(line)){closeList();html+="<hr>";}
+  else if(m=line.match(/^&gt;\s?(.*)$/)){closeList();html+=`<blockquote>${mdInline(m[1])}</blockquote>`;}
+  else if(m=line.match(/^\s*[-*]\s+(.*)$/)){if(inList!=="ul"){closeList();html+="<ul>";inList="ul";}
+   html+=`<li>${mdInline(m[1])}</li>`;}
+  else if(m=line.match(/^\s*\d+[.)]\s+(.*)$/)){if(inList!=="ol"){closeList();html+="<ol>";inList="ol";}
+   html+=`<li>${mdInline(m[1])}</li>`;}
+  else if(line.trim()===""){closeList();}
+  else{closeList();html+=`<p>${mdInline(line)}</p>`;}
+ });
+ closeList();return html||'<p class="muted">Nothing to preview yet.</p>';}
+function checklistProgress(body){const items=String(body||"").match(/^\s*- \[[ xX]\]/gm)||[];
+ const done=(String(body||"").match(/^\s*- \[[xX]\]/gm)||[]).length;
+ return items.length?{done,total:items.length}:null;}
 function renderNotes(){
  const q=$("search").value.trim().toLowerCase();
  const list=state.notes.filter(n=>!q||(n.title+" "+n.body+" "+(n.tags||[]).join(" ")).toLowerCase().includes(q))
@@ -190,13 +242,21 @@ function renderNotes(){
  $("noteList").innerHTML=list.map(n=>`<div class="card"><h3>${n.pin?"📌 ":""}${esc(n.title||"Untitled")}</h3>
   ${(n.tags||[]).map(t=>`<span class="pill">#${esc(t)}</span>`).join("")}<span class="pill">${words(n.body)} words</span>
   <span class="pill">${new Date(n.updated).toLocaleDateString("en-GB")}</span>
-  <p class="body">${esc(n.body)}</p>
+  ${(()=>{const c=checklistProgress(n.body);return c?`<span class="pill ${c.done===c.total?"ok":"warn"}">☑️ ${c.done}/${c.total}</span>`:""})()}
+  <div class="md">${mdToHtml(n.body,n.id)}</div>
   <div class="row"><button class="small secondary" data-pin="${n.id}">${n.pin?"Unpin":"📌 Pin"}</button>
   <button class="small secondary" data-edit-note="${n.id}">Edit</button><button class="small danger" data-del-note="${n.id}">Delete</button></div></div>`).join("")
   ||'<div class="card">No notes yet. Write your first one above. ✍️</div>';
  document.querySelectorAll("[data-pin]").forEach(b=>b.onclick=()=>{const n=state.notes.find(x=>x.id===b.dataset.pin);n.pin=!n.pin;save();renderNotes()});
  document.querySelectorAll("[data-edit-note]").forEach(b=>b.onclick=()=>{const n=state.notes.find(x=>x.id===b.dataset.editNote);$("nId").value=n.id;$("nTitle").value=n.title;$("nBody").value=n.body;$("nTags").value=(n.tags||[]).join(", ");$("nPin").value=n.pin?"1":"";$("noteFormTitle").textContent="Edit note";$("wordCount").textContent=words(n.body)+" words";window.scrollTo(0,0)});
  document.querySelectorAll("[data-del-note]").forEach(b=>b.onclick=()=>{if(confirm("Delete this note?")){state.notes=state.notes.filter(x=>x.id!==b.dataset.delNote);save();render()}});
+ document.querySelectorAll("[data-check]").forEach(cb=>cb.onchange=()=>{
+  const [id,idx]=cb.dataset.check.split(":");
+  const n=state.notes.find(x=>x.id===id);if(!n)return;
+  const lines=String(n.body||"").split("\n");
+  if(lines[+idx]==null)return;
+  lines[+idx]=lines[+idx].replace(/- \[[ xX]\]/,"- ["+(cb.checked?"x":" ")+"]");
+  n.body=lines.join("\n");n.updated=Date.now();save();renderNotes();});
 }
 function taskBucket(t){if(!t.due)return"inbox";if(t.due<=todayStr())return"today";return"upcoming"}
 function renderTasks(){
@@ -215,9 +275,28 @@ function renderTasks(){
  document.querySelectorAll("[data-edit-task]").forEach(b=>b.onclick=()=>{const t=state.tasks.find(x=>x.id===b.dataset.editTask);$("tId").value=t.id;$("tTitle").value=t.title;$("tDue").value=t.due||"";$("tPri").value=t.pri;$("taskFormTitle").textContent="Edit task";window.scrollTo(0,0)});
  document.querySelectorAll("[data-del-task]").forEach(b=>b.onclick=()=>{if(confirm("Delete this task?")){state.tasks=state.tasks.filter(x=>x.id!==b.dataset.delTask);save();render()}});
 }
+function backupAgeDays(){return state.lastBackup?Math.floor((Date.now()-state.lastBackup)/86400000):null;}
 function render(){renderNotes();renderTasks();
  const open=state.tasks.filter(t=>!t.done).length,over=state.tasks.filter(t=>!t.done&&t.due&&t.due<todayStr()).length;
- $("dataStats").textContent=`${state.notes.length} notes · ${state.tasks.length} tasks (${open} open${over?", "+over+" overdue":""})`;}
+ $("dataStats").textContent=`${state.notes.length} notes · ${state.tasks.length} tasks (${open} open${over?", "+over+" overdue":""})`;
+ const age=backupAgeDays(),hasData=state.notes.length||state.tasks.length;
+ $("backupStatus").textContent=state.lastBackup?
+  `💾 Last backup exported ${new Date(state.lastBackup).toLocaleDateString("en-GB")}${age===0?" (today)":age===1?" (yesterday)":` (${age} days ago)`}.`:
+  "💾 No backup exported yet.";
+ const showBanner=hasData&&(!state.lastBackup||age>=14);
+ $("backupBanner").classList.toggle("hidden",!showBanner);
+ if(showBanner)$("backupBanner").innerHTML=`<h2>💾 Backup reminder</h2>
+  <p>${state.lastBackup?`Your last backup was ${age} days ago.`:"You've never exported a backup."}
+  Everything lives only on this device — export a copy from the <b>Data</b> tab so a lost phone doesn't lose your notes.</p>`;
+ const curFocus=$("focusTask").value;
+ $("focusTask").innerHTML='<option value="">Just focus (no task)</option>'+
+  state.tasks.filter(t=>!t.done).map(t=>`<option value="${t.id}">${esc(t.title)}</option>`).join("");
+ if(curFocus)$("focusTask").value=curFocus;
+ renderFocusStats();}
+function renderFocusStats(){const f=state.focus,today=todayStr();
+ $("focusStats").textContent=(f.date===today&&f.sessions)?
+  `🎯 Today: ${f.sessions} focus session${f.sessions>1?"s":""} · ${f.minutes} minutes focused.`:
+  "No focus sessions yet today — pick a length and start.";}
 function clearNote(){$("nId").value="";$("nTitle").value="";$("nBody").value="";$("nTags").value="";$("nPin").value="";$("noteFormTitle").textContent="New note";$("wordCount").textContent="0 words"}
 $("clearNote").onclick=clearNote;
 $("saveNote").onclick=()=>{if(!$("nTitle").value.trim()&&!$("nBody").value.trim())return alert("Write something first.");
@@ -229,14 +308,62 @@ $("saveTask").onclick=()=>{if(!$("tTitle").value.trim())return alert("Give the t
  const old=state.tasks.find(x=>x.id===$("tId").value);
  const t={id:$("tId").value||uid(),title:$("tTitle").value.trim(),due:$("tDue").value,pri:$("tPri").value,done:old?old.done:false};
  const i=state.tasks.findIndex(x=>x.id===t.id);if(i>=0)state.tasks[i]=t;else state.tasks.push(t);save();clearTask();render()};
-$("exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"glass-notes",version:2,exportedAt:new Date().toISOString(),...state},null,2)],{type:"application/json"}));a.download="glass-notes-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$("exportBtn").onclick=()=>{state.lastBackup=Date.now();save();render();
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"glass-notes",version:3,exportedAt:new Date().toISOString(),...state},null,2)],{type:"application/json"}));a.download="glass-notes-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{const d=JSON.parse(t);if(!Array.isArray(d.notes)||!Array.isArray(d.tasks))throw 0;
- if(confirm(`Import ${d.notes.length} notes and ${d.tasks.length} tasks? This replaces current data.`)){state={notes:d.notes,tasks:d.tasks};save();render()}}).catch(()=>alert("That file isn't a Glass Notes backup."));e.target.value=""};
-$("wipeBtn").onclick=()=>{if(confirm("Delete ALL notes and tasks on this device?")&&confirm("Really sure? Export a backup first if in doubt.")){state={notes:[],tasks:[]};save();render()}};
+ if(confirm(`Import ${d.notes.length} notes and ${d.tasks.length} tasks? This replaces current data.`)){state={notes:d.notes,tasks:d.tasks,
+ lastBackup:typeof d.lastBackup==="number"?d.lastBackup:Date.now(),
+ focus:d.focus&&typeof d.focus==="object"?d.focus:{date:"",sessions:0,minutes:0}};save();render()}}).catch(()=>alert("That file isn't a Glass Notes backup."));e.target.value=""};
+$("wipeBtn").onclick=()=>{if(confirm("Delete ALL notes and tasks on this device?")&&confirm("Really sure? Export a backup first if in doubt.")){state={notes:[],tasks:[],lastBackup:0,focus:{date:"",sessions:0,minutes:0}};save();render()}};
+/* ===== focus timer ===== */
+let focusTotal=25*60,focusLeft=focusTotal,focusEnd=0,focusTimer=null;
+function focusDraw(){const m=Math.floor(focusLeft/60),sec=focusLeft%60;
+ $("focusClock").textContent=m+":"+String(sec).padStart(2,"0");
+ $("focusBar").style.width=(focusTotal?Math.round((1-focusLeft/focusTotal)*100):0)+"%";
+ $("focusStart").textContent=focusTimer?"⏸️ Pause":(focusLeft<focusTotal&&focusLeft>0?"▶️ Resume":"▶️ Start focus");}
+function focusStop(){clearInterval(focusTimer);focusTimer=null;focusDraw();}
+document.querySelectorAll("[data-focus-min]").forEach(b=>b.onclick=()=>{
+ focusStop();focusTotal=focusLeft=+b.dataset.focusMin*60;focusDraw();});
+$("focusReset").onclick=()=>{focusStop();focusLeft=focusTotal;focusDraw();};
+$("focusStart").onclick=()=>{
+ if(focusTimer){focusLeft=Math.max(0,Math.round((focusEnd-Date.now())/1000));focusStop();return;}
+ if(focusLeft<=0)focusLeft=focusTotal;
+ focusEnd=Date.now()+focusLeft*1000;
+ focusTimer=setInterval(()=>{
+  focusLeft=Math.max(0,Math.round((focusEnd-Date.now())/1000));focusDraw();
+  if(focusLeft<=0){focusStop();
+   const mins=Math.round(focusTotal/60),today=todayStr();
+   if(state.focus.date!==today)state.focus={date:today,sessions:0,minutes:0};
+   state.focus.sessions++;state.focus.minutes+=mins;save();renderFocusStats();
+   try{const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    [880,1174,1568].forEach((fr,i)=>{const o=ctx.createOscillator(),g=ctx.createGain();
+     o.frequency.value=fr;g.gain.value=.09;o.connect(g);g.connect(ctx.destination);
+     o.start(ctx.currentTime+i*.22);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+i*.22+.35);
+     o.stop(ctx.currentTime+i*.22+.4);});}catch(e){}
+   if(navigator.vibrate)navigator.vibrate([200,100,200]);
+   const t=state.tasks.find(x=>x.id===$("focusTask").value);
+   alert(`🎉 Focus complete — ${mins} minutes${t?` on “${t.title}”`:""}! Take a break.`);
+   focusLeft=focusTotal;focusDraw();}
+ },250);
+ focusDraw();};
+focusDraw();
 render();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script><!-- Project Glass nav v1 -->
+</script><style>
+.hidden{display:none!important}
+.md{line-height:1.55;word-break:break-word}.md h1{font-size:24px}.md h2{font-size:20px}.md h3{font-size:17px}
+.md h1,.md h2,.md h3{margin:10px 0 4px}.md p{margin:6px 0}.md ul,.md ol{margin:6px 0;padding-left:22px}
+.md blockquote{margin:8px 0;padding:4px 12px;border-left:4px solid #7db8ef;opacity:.85}
+.md code{background:rgba(125,184,239,.25);padding:1px 6px;border-radius:6px;font-size:.92em}
+.md hr{border:0;border-top:1px solid rgba(70,130,190,.35);margin:12px 0}
+.md .checkItem{display:flex;gap:9px;align-items:flex-start;margin:5px 0}
+.md .checkItem input{width:24px;height:24px;flex:none;margin-top:1px}
+.md .checkItem.done span{text-decoration:line-through;opacity:.6}
+.bar{height:10px;background:rgba(125,184,239,.3);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#0b7ee8,#39c2ff);transition:width .3s}
+</style>
+<!-- Project Glass nav v1 -->
 <style>
 #pgNavBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:9998;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#0b4f9e;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.28),inset 0 1px 0 #fff;cursor:pointer;animation:pgBob 3.2s ease-in-out infinite}
 #pgNavBtn:active{transform:scale(.93)}

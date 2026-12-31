@@ -158,6 +158,35 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 
 <main class="card"><h2>📅 Next 5 days</h2><div class="scroll" id="days"></div></main>
 
+
+<main class="card"><h2>⭐ Favourite places</h2>
+<div class="row">
+<button id="favAdd" type="button">⭐ Save current place</button>
+</div>
+<div id="favList" style="margin-top:10px"></div>
+<p><small>Saved on this device only. Tap a favourite to load its conditions.</small></p></main>
+
+<main class="card"><h2>⚖️ Eastbourne vs Brighton</h2>
+<div class="row"><button id="compareBtn" type="button">Compare now</button></div>
+<div id="compareOut"><p>Tap Compare for a side-by-side of live conditions at both — same Open-Meteo forecast + marine data, fetched fresh (last comparison is cached on this device).</p></div>
+<p><small>Model output for approximate town-centre / seafront points, not observations. No tide times — see the tides card below.</small></p></main>
+
+<main class="card"><h2>🥾 Walk planner</h2>
+<div class="row">
+<div><label for="planStart">Start time</label><input id="planStart" type="time" style="width:100%"></div>
+<div><label for="planMins">Duration (minutes)</label><input id="planMins" type="number" min="10" max="600" step="5" value="60" style="width:100%"></div>
+<div><label for="planPace">Pace</label><select id="planPace" style="width:100%;padding:11px 13px;border-radius:15px;min-height:44px">
+<option value="3">Gentle stroll · ~3 km/h</option><option value="4.5" selected>Steady · ~4.5 km/h</option><option value="6">Brisk · ~6 km/h</option></select></div>
+</div>
+<div style="margin-top:9px"><label for="planNotes">Route / notes</label>
+<input id="planNotes" placeholder="e.g. Pier → harbour, ice cream halfway" style="width:100%"></div>
+<p id="planSummary" role="status"></p>
+<div class="row">
+<button id="planExport" type="button">⬇ Export plan (.txt)</button>
+<button class="ghost" id="planCopy" type="button">Copy plan</button>
+</div>
+<p><small>The export includes the current place, the best beach-walk window above, and a reminder to check official UKHO tide times — Glass Coast has none and doesn't invent them.</small></p></main>
+
 <main class="card"><h2>🌙 About tides — read this</h2>
 <div class="warn"><b>No tide times in this app.</b> Reliable UK tide times come from UKHO (Admiralty) data, which isn't included here, so Glass Coast does not invent them.
 <div id="seaLevel"></div></div>
@@ -324,7 +353,149 @@ function useGPS(){
 $("lat").value=LAT;$("lon").value=LON;$("locLabel").textContent=LOC+" · "+LAT.toFixed(3)+", "+LON.toFixed(3);
 load();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
-</script><!-- Project Glass nav v1 -->
+</script>
+<script>
+/* Project Glass Part 3 — Glass Coast favourites / compare / walk planner */
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id)};
+var esc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})};
+function currentPlace(){
+  return{name:($("locLabel").textContent||"").split(" · ")[0]||"Current place",
+    lat:parseFloat($("lat").value),lon:parseFloat($("lon").value)};
+}
+/* --- favourites --- */
+var FKEY="glass-coast-favs-v1";
+function loadFavs(){try{return JSON.parse(localStorage.getItem(FKEY)||"[]")}catch(e){return[]}}
+function saveFavs(l){try{localStorage.setItem(FKEY,JSON.stringify(l))}catch(e){}}
+function renderFavs(){
+  var list=loadFavs(),box=$("favList");
+  if(!list.length){box.innerHTML="<p><small>No favourites yet — set a place above and tap “Save current place”.</small></p>";return}
+  box.innerHTML=list.map(function(f,i){
+    return '<div class="row" style="margin:6px 0"><button type="button" class="ghost" data-fav="'+i+'" style="flex:1 1 180px;text-align:left">⭐ '+esc(f.name)+
+      ' <small>('+f.lat.toFixed(3)+", "+f.lon.toFixed(3)+')</small></button>'+
+      '<button type="button" class="ghost" data-fav-del="'+i+'" aria-label="Remove '+esc(f.name)+'" style="flex:0 1 auto">✕</button></div>';
+  }).join("");
+  box.querySelectorAll("[data-fav]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var f=list[+b.dataset.fav];
+      if(typeof preset==="function")preset(f.name,f.lat,f.lon);
+      window.scrollTo({top:0,behavior:"smooth"});
+    });
+  });
+  box.querySelectorAll("[data-fav-del]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var l=loadFavs();l.splice(+b.dataset.favDel,1);saveFavs(l);renderFavs();
+    });
+  });
+}
+$("favAdd").addEventListener("click",function(){
+  var p=currentPlace();
+  if(isNaN(p.lat)||isNaN(p.lon))return;
+  var list=loadFavs().filter(function(f){return Math.abs(f.lat-p.lat)>0.001||Math.abs(f.lon-p.lon)>0.001});
+  list.unshift(p);saveFavs(list.slice(0,10));renderFavs();
+});
+renderFavs();
+/* --- compare Eastbourne vs Brighton --- */
+var PLACES=[{name:"Eastbourne",lat:50.768,lon:0.290},{name:"Brighton (approx.)",lat:50.822,lon:-0.137}];
+function fetchPlace(p){
+  var fc="https://api.open-meteo.com/v1/forecast?latitude="+p.lat+"&longitude="+p.lon+
+    "&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_gusts_10m,uv_index"+
+    "&hourly=precipitation_probability&forecast_days=1&timezone=auto";
+  var mar="https://marine-api.open-meteo.com/v1/marine?latitude="+p.lat+"&longitude="+p.lon+
+    "&current=wave_height,sea_surface_temperature&timezone=auto";
+  return Promise.all([
+    fetch(fc).then(function(r){if(!r.ok)throw new Error("forecast HTTP "+r.status);return r.json()}),
+    fetch(mar).then(function(r){return r.ok?r.json():null}).catch(function(){return null})
+  ]).then(function(res){
+    var f=res[0],m=res[1],cur=f.current||{},mc=(m&&m.current)||{};
+    var rain=null;
+    if(f.hourly&&f.hourly.time){
+      var now=Date.now(),best=0;
+      f.hourly.time.forEach(function(t,i){if(Date.parse(t+"Z")-(f.utc_offset_seconds||0)*1000<=now)best=i});
+      rain=f.hourly.precipitation_probability?f.hourly.precipitation_probability[best]:null;
+    }
+    return{name:p.name,temp:cur.temperature_2m,feels:cur.apparent_temperature,
+      wind:cur.wind_speed_10m,gust:cur.wind_gusts_10m,uv:cur.uv_index,rain:rain,
+      wave:mc.wave_height,sst:mc.sea_surface_temperature,
+      score:(typeof seaScore==="function")?seaScore(mc.wave_height,cur.wind_speed_10m,rain,cur.temperature_2m):null};
+  });
+}
+function num(v,u,dp){return v==null||isNaN(v)?"—":(+v).toFixed(dp||0)+u}
+function renderCompare(rows,fetchedAt,fromCache){
+  var head="<tr><th>Right now</th>"+rows.map(function(r){return "<th>"+esc(r.name)+"</th>"}).join("")+"</tr>";
+  function row(label,fn){return "<tr><td>"+label+"</td>"+rows.map(function(r){return "<td>"+fn(r)+"</td>"}).join("")+"</tr>"}
+  var best=rows[0].score===rows[1].score?null:(rows[0].score>rows[1].score?rows[0]:rows[1]);
+  $("compareOut").innerHTML='<div class="scroll"><table>'+head+
+    row("Sea score",function(r){return r.score==null?"—":"<b>"+r.score+"/100</b>"})+
+    row("Air temp",function(r){return num(r.temp,"°C")+" (feels "+num(r.feels,"°C")+")"})+
+    row("Wind / gusts",function(r){return num(r.wind," km/h")+" / "+num(r.gust," km/h")})+
+    row("Rain chance",function(r){return num(r.rain,"%")})+
+    row("UV",function(r){return num(r.uv,"",1)})+
+    row("Wave height",function(r){return num(r.wave," m",2)})+
+    row("Sea temp",function(r){return num(r.sst,"°C",1)})+
+    "</table></div>"+
+    "<p>"+(best?"🏆 <b>"+esc(best.name)+"</b> edges it right now on the sea score.":"Dead heat on the sea score right now.")+
+    " <small>"+(fromCache?"Cached comparison from ":"Fetched ")+new Date(fetchedAt).toLocaleString()+" · Open-Meteo.</small></p>";
+}
+try{
+  var cached=JSON.parse(localStorage.getItem("glassCoastCompare")||"null");
+  if(cached&&cached.rows)renderCompare(cached.rows,cached.fetchedAt,true);
+}catch(e){}
+$("compareBtn").addEventListener("click",function(){
+  var btn=$("compareBtn");btn.disabled=true;btn.textContent="Comparing…";
+  Promise.all(PLACES.map(fetchPlace)).then(function(rows){
+    var fetchedAt=Date.now();
+    try{localStorage.setItem("glassCoastCompare",JSON.stringify({rows:rows,fetchedAt:fetchedAt}))}catch(e){}
+    renderCompare(rows,fetchedAt,false);
+  }).catch(function(e){
+    $("compareOut").innerHTML="<p>Couldn't fetch the comparison ("+esc(e.message)+") — needs internet. Any cached comparison above is from earlier.</p>";
+  }).then(function(){btn.disabled=false;btn.textContent="Compare now"});
+});
+/* --- walk planner --- */
+function planText(){
+  var p=currentPlace(),mins=Math.max(10,parseInt($("planMins").value,10)||60);
+  var pace=parseFloat($("planPace").value)||4.5;
+  var km=(pace*mins/60),start=$("planStart").value||"";
+  var end="";
+  if(start){
+    var parts=start.split(":"),d=new Date();d.setHours(+parts[0],+parts[1]+mins,0,0);
+    end=d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  }
+  var walk=($("walk").textContent||"").replace(/\s+/g," ").trim();
+  return{mins:mins,km:km,start:start,end:end,
+    text:"Glass Coast walk plan\n"+
+    "Place: "+p.name+" ("+(isNaN(p.lat)?"—":p.lat.toFixed(3))+", "+(isNaN(p.lon)?"—":p.lon.toFixed(3))+")\n"+
+    (start?"Start: "+start+" · finish about "+end+"\n":"")+
+    "Duration: "+mins+" min at ~"+pace+" km/h ≈ "+km.toFixed(1)+" km ("+(km*0.621).toFixed(1)+" miles)\n"+
+    ($("planNotes").value.trim()?"Route/notes: "+$("planNotes").value.trim()+"\n":"")+
+    "Best beach-walk window (Open-Meteo, when exported): "+walk+"\n"+
+    "⚠️ No tide times in Glass Coast — check an official UKHO tide table before going, and follow lifeguard flags/local signs.\n"};
+}
+function refreshPlan(){
+  var p=planText();
+  $("planSummary").textContent="≈ "+p.km.toFixed(1)+" km ("+(p.km*0.621).toFixed(1)+" miles) in "+p.mins+" min"+
+    (p.start?" · "+p.start+" → "+p.end:"")+" at "+currentPlace().name+".";
+}
+["planStart","planMins","planPace","planNotes"].forEach(function(id){
+  $(id).addEventListener("input",refreshPlan);$(id).addEventListener("change",refreshPlan);
+});
+refreshPlan();
+$("planExport").addEventListener("click",function(){
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([planText().text],{type:"text/plain"}));
+  a.download="glass-coast-walk-plan.txt";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},2000);
+});
+$("planCopy").addEventListener("click",function(){
+  var done=function(){$("planSummary").textContent="Plan copied — paste it anywhere. 📋"};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(planText().text).then(done,function(){$("planSummary").textContent="Copy blocked by the browser — use Export instead."});
+  }else $("planSummary").textContent="Copy isn't available here — use Export instead.";
+});
+})();
+</script>
+<!-- Project Glass nav v1 -->
 <style>
 #pgNavBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:9998;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#0b4f9e;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.28),inset 0 1px 0 #fff;cursor:pointer;animation:pgBob 3.2s ease-in-out infinite}
 #pgNavBtn:active{transform:scale(.93)}

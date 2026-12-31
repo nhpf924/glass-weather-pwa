@@ -130,7 +130,7 @@ html[data-pg-theme="minimal"] #pgSettings p{color:#ccc}
 html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 @media(prefers-reduced-motion:reduce){body,.card,a.app,button{transition:none}}
 </style></head><body>
-<header><h1>🖨️ Glass Print</h1><p class="sub">Your printers, filament, print log &amp; true costs — saved on this device.</p></header>
+<header><h1>🖨️ Glass Print</h1><p class="sub">Printers, filament, AMS planner, queue, log &amp; true costs — saved on this device.</p></header>
 
 <section id="tab-home" class="on">
  <div class="grid" id="stats"></div>
@@ -150,7 +150,15 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
  <input type="file" id="importFile" accept="application/json,.json" hidden></div>
 </section>
 
-<section id="tab-filament"><div class="card"><h2 id="filFormTitle">Add filament</h2>
+<section id="tab-filament">
+<div class="card"><h2>🎨 AMS slot planner</h2>
+<p class="muted">Plan what's loaded in each AMS / AMS lite slot. Small 250g spools usually need a printed adapter ring or respooling to sit and feed properly on AMS lite — flagged below.</p>
+<div id="amsSlots"></div><div id="amsSummary"></div>
+<p><button class="secondary" id="amsClear">Clear all slots</button></p></div>
+<div class="card hidden" id="labelCard"><h2>🏷️ Spool label</h2><div id="labelSheet"></div>
+<div class="row"><button id="labelPrint">🖨️ Print label</button><button class="secondary" id="labelClose">Close</button></div>
+<p class="muted">Printing shows only the label — trim it and tape it to the spool.</p></div>
+<div class="card"><h2 id="filFormTitle">Add filament</h2>
  <input type="hidden" id="fId">
  <div class="row"><div><label>Brand</label><input id="fBrand" placeholder="SUNLU"></div><div><label>Colour</label><input id="fColour" placeholder="Klein blue"></div></div>
  <div class="row"><div><label>Type</label><select id="fType"><option>PLA</option><option>PLA+</option><option>PETG</option><option>TPU</option><option>ABS</option><option>ASA</option><option>Other</option></select></div>
@@ -161,7 +169,16 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
  <p class="muted">Seeded with your SUNLU PLA+ 8×250g and AMOLEN PLA 4×250g spools — edit the remaining grams as you print, or delete any you don't have.</p></div>
  <div id="filList"></div></section>
 
-<section id="tab-log"><div class="card"><h2 id="logFormTitle">Log a print</h2>
+<section id="tab-log">
+<div class="card"><h2>🧾 Print queue</h2>
+<label>Model to print</label><input id="qModel" placeholder="e.g. AMS adapter ring ×4">
+<div class="row"><div><label>Printer</label><select id="qPrinter"></select></div>
+<div><label>Filament</label><select id="qFil"></select></div></div>
+<div class="row"><div><label>Est. grams</label><input id="qGrams" type="number" min="0" step="0.1" value="20"></div>
+<div><label>Est. hours</label><input id="qHours" type="number" min="0" step="0.1" value="2"></div></div>
+<p><button id="qAdd">Add to queue</button></p>
+<div id="queueList"></div><p class="muted" id="queueSummary"></p></div>
+<div class="card"><h2 id="logFormTitle">Log a print</h2>
  <input type="hidden" id="lId">
  <div class="row"><div><label>Date</label><input id="lDate" type="date"></div><div><label>Model</label><input id="lModel" placeholder="Penguin"></div></div>
  <div class="row"><div><label>Printer</label><select id="lPrinter"></select></div>
@@ -182,7 +199,13 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
  <div id="calcOut" style="margin-top:14px"></div>
  <p class="muted">Tip: SUNLU bundle £42.99 ÷ 2kg ≈ £21.49/kg. A1 typical draw is well under its max rating; 80–120W is a fair planning figure.</p></div></section>
 
-<section id="tab-guide"><div class="card"><h2>Temperature guide</h2>
+<section id="tab-guide">
+<div class="card"><h2>🔧 Maintenance checklist</h2>
+<label>Printer</label><select id="maintPrinter"></select>
+<div id="maintList"></div>
+<div class="row"><button id="maintAll">Mark all done today</button><button class="secondary" id="maintReset">Reset checklist</button></div>
+<p class="muted">Ticking a job stamps today's date. Anything never done, or over 30 days old, is flagged — a quick monthly once-over keeps both printers honest.</p></div>
+<div class="card"><h2>Temperature guide</h2>
  <table><tr><th>Material</th><th>Nozzle</th><th>Bed</th><th>Notes</th></tr>
  <tr><td><b>PLA</b></td><td>190–220°C</td><td>0–60°C</td><td>Works on both printers.</td></tr>
  <tr><td><b>PLA+</b></td><td>200–230°C</td><td>0–65°C</td><td>Tougher; good on Tina2C at ~225°C.</td></tr>
@@ -207,7 +230,7 @@ const SWATCH={black:"#222",white:"#fff",grey:"#9aa5ad",gray:"#9aa5ad",red:"#e548
 function seed(){
  const sunlu=["Black","White","Grey","Red","Klein blue","Green","Yellow","Sunny orange"].map(c=>({id:uid()+c,brand:"SUNLU",colour:c,type:"PLA+",size:250,remain:250,price:5.37,temp:"200–230°C",loc:""}));
  const amolen=["Black","White","Red","Blue"].map(c=>({id:uid()+"a"+c,brand:"AMOLEN",colour:c,type:"PLA",size:250,remain:250,price:"",temp:"190–220°C",loc:""}));
- return {filaments:[...sunlu,...amolen],logs:[],printers:presetPrinters()};
+ return {filaments:[...sunlu,...amolen],logs:[],printers:presetPrinters(),queue:[],maintenance:{},amsSlots:[null,null,null,null]};
 }
 function presetPrinters(){return [
  {id:"preset-a1",name:"Bambu Lab A1",x:256,y:256,z:256,heated:"yes",ams:"AMS lite",notes:"Arriving Sun 3 Jan 2027. Heated bed, auto flow calibration. AMS lite: small 250g spools often need an adapter/respooler or external holder."},
@@ -217,6 +240,10 @@ let state;
 try{state=JSON.parse(localStorage.getItem(KEY))||seed()}catch(e){state=seed()}
 if(!Array.isArray(state.filaments)||!Array.isArray(state.logs))state=seed();
 if(!Array.isArray(state.printers)||!state.printers.length)state.printers=presetPrinters();
+if(!Array.isArray(state.queue))state.queue=[];
+if(!state.maintenance||typeof state.maintenance!=="object")state.maintenance={};
+if(!Array.isArray(state.amsSlots))state.amsSlots=[null,null,null,null];
+state.amsSlots=[0,1,2,3].map(i=>state.amsSlots[i]||null);
 const save=()=>localStorage.setItem(KEY,JSON.stringify(state));
 let undoFn=null,toastTimer=null;
 function toast(msg,undo){$("toastText").textContent=msg;$("toast").style.display="flex";$("toastUndo").style.display=undo?"":"none";undoFn=undo||null;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$("toast").style.display="none",7000)}
@@ -245,7 +272,7 @@ function render(){
   return `<div class="card"><h3><span class="swatch" style="background:${col}"></span>${esc(f.brand)} ${esc(f.colour)}</h3>
   <span class="pill">${esc(f.type)}</span><span class="pill ${f.remain<50?"bad":"ok"}">${+f.remain||0}g / ${+f.size||0}g</span>${f.price!==""&&f.price!=null?`<span class="pill">${money(f.price)}</span>`:""}${f.temp?`<span class="pill">${esc(f.temp)}</span>`:""}${f.loc?`<span class="pill">📍 ${esc(f.loc)}</span>`:""}
   <div class="bar"><i style="width:${pct}%"></i></div>
-  <div class="row"><button class="small secondary" data-edit-fil="${f.id}">Edit</button><button class="small danger" data-del-fil="${f.id}">Delete</button></div></div>`}).join("")||'<div class="card">No spools yet — add one above.</div>';
+  <div class="row"><button class="small secondary" data-edit-fil="${f.id}">Edit</button><button class="small secondary" data-label-fil="${f.id}">🏷️ Label</button><button class="small danger" data-del-fil="${f.id}">Delete</button></div></div>`}).join("")||'<div class="card">No spools yet — add one above.</div>';
  $("lFil").innerHTML='<option value="">No filament / other</option>'+state.filaments.map(f=>`<option value="${f.id}">${esc(f.brand)} ${esc(f.colour)} ${esc(f.type)} (${+f.remain||0}g)</option>`).join("");
  $("logList").innerHTML=[...state.logs].sort((a,b)=>String(b.date).localeCompare(String(a.date))).map(l=>{const f=state.filaments.find(x=>x.id===l.filId);
   return `<div class="card"><h3>${l.result==="success"?"✅":"❌"} ${esc(l.model||"Print")}</h3>
@@ -256,6 +283,14 @@ function render(){
  document.querySelectorAll("[data-del-fil]").forEach(b=>b.onclick=()=>{const f=state.filaments.find(x=>x.id===b.dataset.delFil);if(confirm(`Delete ${f.brand} ${f.colour}?`)){state.filaments=state.filaments.filter(x=>x.id!==f.id);save();render()}});
  document.querySelectorAll("[data-edit-log]").forEach(b=>b.onclick=()=>editLog(b.dataset.editLog));
  document.querySelectorAll("[data-del-log]").forEach(b=>b.onclick=()=>delLog(b.dataset.delLog));
+ const curQPrinter=$("qPrinter").value,curQFil=$("qFil").value,curMaint=$("maintPrinter").value;
+ $("qPrinter").innerHTML=state.printers.map(pr=>`<option>${esc(pr.name)}</option>`).join("")+'<option>Other</option>';
+ if(curQPrinter)$("qPrinter").value=curQPrinter;
+ $("qFil").innerHTML='<option value="">No filament / other</option>'+state.filaments.map(f=>`<option value="${f.id}">${esc(f.brand)} ${esc(f.colour)} ${esc(f.type)} (${+f.remain||0}g)</option>`).join("");
+ if(curQFil)$("qFil").value=curQFil;
+ $("maintPrinter").innerHTML=state.printers.map(pr=>`<option value="${pr.id}">${esc(pr.name)}</option>`).join("");
+ if(curMaint&&state.printers.some(pr=>pr.id===curMaint))$("maintPrinter").value=curMaint;
+ renderAms();renderQueue();renderMaint();
  calc();
 }
 function clearPrinter(){$("pId").value="";["pName","pX","pY","pZ","pNotes"].forEach(i=>$(i).value="");$("pHeated").value="yes";$("pAms").value="";$("printerFormTitle").textContent="My printers"}
@@ -291,13 +326,136 @@ function calc(){const kg=+$("cKg").value||0,g=+$("cGrams").value||0,w=+$("cWatts
  const fil=kg*g/1000,power=w/1000*h*kwh,base=fil+power,trueCost=base/(1-fail/100),price=trueCost*(1+margin/100);
  $("calcOut").innerHTML=`<div class="grid"><div class="stat"><b>${money(fil)}</b><span>Filament</span></div><div class="stat"><b>${money(power)}</b><span>Electricity</span></div><div class="stat"><b>${money(trueCost)}</b><span>True cost (incl. failures)</span></div><div class="stat"><b>${money(price)}</b><span>Suggested price</span></div></div>`}
 ["cKg","cGrams","cWatts","cHours","cKwh","cFail","cMargin"].forEach(i=>$(i).addEventListener("input",calc));
-$("exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"glass-print",version:2,exportedAt:new Date().toISOString(),...state},null,2)],{type:"application/json"}));a.download="glass-print-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+/* ===== AMS slot planner ===== */
+function renderAms(){
+ $("amsSlots").innerHTML=[0,1,2,3].map(i=>{
+  const cur=state.amsSlots[i];
+  const opts='<option value="">— empty slot —</option>'+state.filaments.map(f=>
+   `<option value="${f.id}"${f.id===cur?" selected":""}>${esc(f.brand)} ${esc(f.colour)} ${esc(f.type)} · ${+f.size||0}g spool · ${+f.remain||0}g left</option>`).join("");
+  const f=state.filaments.find(x=>x.id===cur);
+  const warn=f&&(+f.size||0)<=250?'<span class="pill warn">⚠️ 250g spool — adapter/respool for AMS lite</span>':
+   f&&(+f.remain||0)<50?'<span class="pill bad">⚠️ under 50g left</span>':"";
+  return `<div class="amsSlot"><b>Slot ${i+1}</b><select data-ams="${i}" aria-label="AMS slot ${i+1}">${opts}</select></div>${warn?`<p style="margin:2px 0 8px 68px">${warn}</p>`:""}`;
+ }).join("");
+ document.querySelectorAll("[data-ams]").forEach(sel=>sel.onchange=()=>{
+  state.amsSlots[+sel.dataset.ams]=sel.value||null;save();renderAms();});
+ const loaded=state.amsSlots.filter(Boolean);
+ const dup=loaded.filter((id,i)=>loaded.indexOf(id)!==i);
+ const grams=loaded.reduce((a,id)=>{const f=state.filaments.find(x=>x.id===id);return a+(f?+f.remain||0:0);},0);
+ const adapters=loaded.filter(id=>{const f=state.filaments.find(x=>x.id===id);return f&&(+f.size||0)<=250;}).length;
+ $("amsSummary").innerHTML=`<p class="muted">${loaded.length}/4 slots loaded · ${grams}g on the AMS`+
+  (adapters?` · ${adapters} adapter${adapters>1?"s":""} needed for 250g spools`:"")+
+  (dup.length?' · <b>⚠️ same spool in two slots</b>':"")+"</p>";
+}
+$("amsClear").onclick=()=>{state.amsSlots=[null,null,null,null];save();renderAms();toast("AMS slots cleared")};
+/* ===== spool labels ===== */
+document.addEventListener("click",e=>{
+ const b=e.target.closest?e.target.closest("[data-label-fil]"):null;if(!b)return;
+ const f=state.filaments.find(x=>x.id===b.dataset.labelFil);if(!f)return;
+ const col=SWATCH[String(f.colour).toLowerCase()]||"#7cc4ff";
+ $("labelSheet").innerHTML=`<div style="font-size:15px;letter-spacing:.12em">GLASS PRINT</div>
+  <div class="big"><span class="swatch" style="background:${col};width:30px;height:30px"></span>${esc(f.brand)} ${esc(f.colour)}</div>
+  <div style="font-size:20px;font-weight:700">${esc(f.type)} · ${+f.remain||0}g / ${+f.size||0}g</div>
+  <div>${f.temp?esc(f.temp)+" · ":""}${f.loc?"📍 "+esc(f.loc)+" · ":""}labelled ${new Date().toLocaleDateString("en-GB")}</div>`;
+ $("labelCard").classList.remove("hidden");
+ $("labelCard").scrollIntoView({behavior:"smooth",block:"center"});
+});
+$("labelClose").onclick=()=>$("labelCard").classList.add("hidden");
+$("labelPrint").onclick=()=>{document.body.classList.add("printing-label");
+ const done=()=>document.body.classList.remove("printing-label");
+ window.addEventListener("afterprint",done,{once:true});window.print();setTimeout(done,1500);};
+/* ===== print queue ===== */
+function renderQueue(){
+ $("queueList").innerHTML=state.queue.map((q,i)=>{
+  const f=state.filaments.find(x=>x.id===q.filId);
+  const short=f&&(+f.remain||0)<(+q.grams||0);
+  return `<div class="card" style="margin:8px 0"><h3>${i+1}. ${esc(q.model)}</h3>
+  <span class="pill">${esc(q.printer)}</span>${f?`<span class="pill">${esc(f.brand)} ${esc(f.colour)}</span>`:""}
+  <span class="pill">${+q.grams||0}g</span><span class="pill">${+q.hours||0}h</span>
+  ${short?`<span class="pill bad">⚠️ only ${+f.remain||0}g left on that spool</span>`:""}
+  <div class="row"><button class="small secondary" data-q-up="${q.id}" ${i===0?"disabled":""}>⬆</button>
+  <button class="small secondary" data-q-down="${q.id}" ${i===state.queue.length-1?"disabled":""}>⬇</button>
+  <button class="small" data-q-done="${q.id}">✓ Printed — log it</button>
+  <button class="small danger" data-q-del="${q.id}">Delete</button></div></div>`}).join("")
+  ||'<p class="muted">Queue is empty — add the next print above.</p>';
+ const g=state.queue.reduce((a,q)=>a+(+q.grams||0),0),h=state.queue.reduce((a,q)=>a+(+q.hours||0),0);
+ $("queueSummary").textContent=state.queue.length?`${state.queue.length} print(s) queued · ${g.toFixed(0)}g · ${h.toFixed(1)}h total`:"";
+ const move=(id,dir)=>{const i=state.queue.findIndex(q=>q.id===id),j=i+dir;
+  if(i<0||j<0||j>=state.queue.length)return;
+  [state.queue[i],state.queue[j]]=[state.queue[j],state.queue[i]];save();renderQueue();};
+ document.querySelectorAll("[data-q-up]").forEach(b=>b.onclick=()=>move(b.dataset.qUp,-1));
+ document.querySelectorAll("[data-q-down]").forEach(b=>b.onclick=()=>move(b.dataset.qDown,1));
+ document.querySelectorAll("[data-q-del]").forEach(b=>b.onclick=()=>{
+  state.queue=state.queue.filter(q=>q.id!==b.dataset.qDel);save();renderQueue();});
+ document.querySelectorAll("[data-q-done]").forEach(b=>b.onclick=()=>{
+  const q=state.queue.find(x=>x.id===b.dataset.qDone);if(!q)return;
+  state.queue=state.queue.filter(x=>x.id!==q.id);save();
+  clearLog();$("lModel").value=q.model;
+  if([...$("lPrinter").options].some(o=>o.value===q.printer))$("lPrinter").value=q.printer;
+  $("lFil").value=q.filId||"";$("lGrams").value=q.grams;$("lHours").value=q.hours;
+  renderQueue();toast("Queued print moved into the log form — check & save ✓");
+  $("logFormTitle").scrollIntoView({behavior:"smooth"});});
+}
+$("qAdd").onclick=()=>{const model=$("qModel").value.trim();
+ if(!model){alert("Name the model to queue first.");return;}
+ state.queue.push({id:uid(),model,printer:$("qPrinter").value,filId:$("qFil").value,
+  grams:Math.max(0,+$("qGrams").value||0),hours:Math.max(0,+$("qHours").value||0)});
+ $("qModel").value="";save();renderQueue();toast("Added to print queue ✓")};
+/* ===== maintenance checklist ===== */
+const MAINT=[["plate","Clean build plate (warm soapy water / IPA)"],
+ ["nozzle","Check nozzle for clogs & ooze; cold pull if clicking"],
+ ["extruder","Clean extruder gear & filament path (PTFE tubes)"],
+ ["rods","Wipe & lightly lubricate rods / lead screw"],
+ ["belts","Check belt tension & pulleys"],
+ ["calibrate","Re-run bed levelling / flow calibration"],
+ ["firmware","Check firmware updates"],
+ ["ams","AMS / spool holders: rollers spin freely, adapters seated"]];
+function renderMaint(){
+ const pid=$("maintPrinter").value||(state.printers[0]&&state.printers[0].id);
+ if(!pid){$("maintList").innerHTML='<p class="muted">Add a printer first.</p>';return;}
+ const rec=state.maintenance[pid]||(state.maintenance[pid]={});
+ const today=new Date();today.setHours(0,0,0,0);
+ $("maintList").innerHTML=MAINT.map(([id,label])=>{
+  const done=rec[id],days=done?Math.floor((today-new Date(done+"T00:00:00"))/86400000):null;
+  const flag=!done?'<span class="pill warn">never done</span>':
+   days>30?`<span class="pill bad">⚠️ ${days} days ago</span>`:
+   `<span class="pill ok">✓ ${days===0?"today":days+"d ago"}</span>`;
+  return `<div class="maintRow"><input type="checkbox" data-maint="${id}" ${done?"checked":""} aria-label="${esc(label)}">
+   <span class="grow">${esc(label)}<br><small class="muted">${done?"Last done "+esc(done):"Not recorded yet"}</small></span>${flag}</div>`;
+ }).join("");
+ document.querySelectorAll("[data-maint]").forEach(cb=>cb.onchange=()=>{
+  if(cb.checked)rec[cb.dataset.maint]=new Date().toISOString().slice(0,10);
+  else delete rec[cb.dataset.maint];
+  save();renderMaint();});
+}
+$("maintPrinter").onchange=renderMaint;
+$("maintAll").onclick=()=>{const pid=$("maintPrinter").value;if(!pid)return;
+ const rec=state.maintenance[pid]||(state.maintenance[pid]={});
+ MAINT.forEach(([id])=>rec[id]=new Date().toISOString().slice(0,10));
+ save();renderMaint();toast("Maintenance all stamped today ✓")};
+$("maintReset").onclick=()=>{const pid=$("maintPrinter").value;if(!pid)return;
+ if(confirm("Clear this printer's maintenance dates?")){state.maintenance[pid]={};save();renderMaint();}};
+$("exportBtn").onclick=()=>{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify({app:"glass-print",version:3,exportedAt:new Date().toISOString(),...state},null,2)],{type:"application/json"}));a.download="glass-print-backup.json";a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
 $("importBtn").onclick=()=>$("importFile").click();
 $("importFile").onchange=e=>{const file=e.target.files[0];if(!file)return;file.text().then(t=>{const d=JSON.parse(t);if(!Array.isArray(d.filaments)||!Array.isArray(d.logs))throw new Error("bad file");
- if(confirm(`Import ${d.filaments.length} spools, ${d.logs.length} logs${Array.isArray(d.printers)?` and ${d.printers.length} printers`:""}? This replaces current data.`)){state={filaments:d.filaments,logs:d.logs,printers:Array.isArray(d.printers)&&d.printers.length?d.printers:presetPrinters()};save();render();toast("Imported ✓")}}).catch(()=>alert("That file isn't a Glass Print backup."));e.target.value=""};
+ if(confirm(`Import ${d.filaments.length} spools, ${d.logs.length} logs${Array.isArray(d.printers)?` and ${d.printers.length} printers`:""}? This replaces current data.`)){state={filaments:d.filaments,logs:d.logs,printers:Array.isArray(d.printers)&&d.printers.length?d.printers:presetPrinters(),
+ queue:Array.isArray(d.queue)?d.queue:[],maintenance:d.maintenance&&typeof d.maintenance==="object"?d.maintenance:{},
+ amsSlots:Array.isArray(d.amsSlots)?[0,1,2,3].map(i=>d.amsSlots[i]||null):[null,null,null,null]};save();render();toast("Imported ✓")}}).catch(()=>alert("That file isn't a Glass Print backup."));e.target.value=""};
 clearLog();save();render();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
-</script><!-- Project Glass nav v1 -->
+</script><style>
+.hidden{display:none!important}
+.amsSlot{display:flex;gap:10px;align-items:center;margin:8px 0}.amsSlot b{flex:0 0 58px}
+.amsSlot select{flex:1;min-width:0}
+.maintRow{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid rgba(70,130,190,.18)}
+.maintRow input{width:26px;height:26px;flex:none}.maintRow .grow{flex:1}
+#labelSheet{border:2px dashed #7db8ef;border-radius:16px;padding:16px;text-align:center;background:#fff;color:#123a63}
+#labelSheet .big{font-size:30px;font-weight:800;line-height:1.15}
+@media print{body.printing-label *{visibility:hidden!important}
+ body.printing-label #labelSheet,body.printing-label #labelSheet *{visibility:visible!important}
+ body.printing-label #labelSheet{position:fixed;inset:12mm auto auto 12mm;width:80mm}}
+</style>
+<!-- Project Glass nav v1 -->
 <style>
 #pgNavBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:9998;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#0b4f9e;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.28),inset 0 1px 0 #fff;cursor:pointer;animation:pgBob 3.2s ease-in-out infinite}
 #pgNavBtn:active{transform:scale(.93)}

@@ -136,7 +136,7 @@ html[data-pg-theme="minimal"] #pgSettings p{color:#ccc}
 html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 @media(prefers-reduced-motion:reduce){body,.card,a.app,button{transition:none}}
 </style></head><body><div class="wrap">
-<h1>🎯 Glass Darts</h1><p class="sub">501 · legs &amp; sets · real checkout routes · stats saved on this device</p>
+<h1>🎯 Glass Darts</h1><p class="sub">501 · legs &amp; sets · voice caller · real checkout routes · stats saved on this device</p>
 <section class="card"><h2>New match</h2>
 <div class="row"><div><label>Game</label><select id="cfgStart"><option>301</option><option selected>501</option><option>701</option></select></div>
 <div><label>Players</label><select id="cfgPlayers"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div></div>
@@ -144,7 +144,9 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 <div class="row"><div><label>Legs to win a set</label><select id="cfgLegs"><option>1</option><option>2</option><option selected>3</option><option>5</option></select></div>
 <div><label>Sets to win match</label><select id="cfgSets"><option selected>1</option><option>2</option><option>3</option></select></div></div>
 <div class="row"><div><label>Finish</label><select id="cfgOut"><option value="double" selected>Double out</option><option value="straight">Straight out</option></select></div>
-<div><label>Sound (off by default)</label><select id="cfgSound"><option value="0" selected>Off</option><option value="1">On</option></select></div></div>
+<div><label>Sound (off by default)</label><select id="cfgSound"><option value="0" selected>Off</option><option value="1">On</option></select></div>
+<div><label>🎙️ Voice caller</label><select id="cfgVoice"><option value="0" selected>Off</option><option value="1">On — calls scores &amp; checkouts</option></select></div></div>
+<p><button id="voiceTest" style="width:100%">🎙️ Test voice caller</button></p>
 <p><button class="primary" id="startBtn" style="width:100%">Start match</button></p>
 <p class="small">A match in progress is restored automatically below. Starting a new match replaces it.</p></section>
 <section class="card"><div class="banner" id="banner">No match yet — set one up above.</div>
@@ -161,6 +163,7 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 <p class="small">Tap multiplier, then segment. 25 = outer bull, Bull = 50 (counts as a double). Visit commits after 3 darts, a finish, or a bust.</p></div>
 <div class="row" style="margin-top:12px"><button id="undoVisit">↩ Undo last visit</button><button id="resetMatch">Reset match</button></div></section>
 <section class="card"><h2>Stats (this match, saved)</h2><div id="statsTable"><p class="small">No stats yet.</p></div>
+<div class="row"><button id="shareMatch">📤 Share result</button><button id="downloadMatch">⬇ Download match (.txt)</button></div>
 <p class="small">Checkout % = legs finished ÷ visits started on a finishable score (≤170, not a bogey). First-9 = average over each player's first 3 visits of every leg.</p></section>
 <section class="card"><h2>Checkout chart (170 → 2)</h2>
 <div class="row"><input id="coLookup" type="number" inputmode="numeric" min="2" max="170" placeholder="Remaining, e.g. 121"><button id="coBtn" style="flex:0 0 38%">Look up</button></div>
@@ -175,10 +178,11 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 <label>Your 3-dart visit total</label><div class="row"><input id="coPracScore" type="number" inputmode="numeric" min="0" max="180">
 <button class="primary" id="coPracGo" style="flex:0 0 38%">Throw</button></div>
 <p class="small" id="coPracMeta" style="text-align:center"></p>
-<button id="coPracNew" style="width:100%">New random checkout</button>
+<div class="small" id="coTrainerStats" style="text-align:center"></div>
+<div class="row"><button id="coPracNew">New random checkout</button><button id="coPracWeak">🎯 Drill my weakest</button></div>
 <p class="small">Exact total = finished (be honest about the double!). Over, or leaving 1, is a bust and the target resets. Otherwise keep throwing at what's left.</p></div></section>
 <section class="card"><h2>Leg history</h2><div class="log" id="history"><span class="small">Nothing yet.</span></div></section>
-<p class="small" style="text-align:center">Glass Darts v2 · works offline once loaded · add to Home Screen to install</p></div>
+<p class="small" style="text-align:center">Glass Darts v3 · works offline once loaded · add to Home Screen to install</p></div>
 <script>
 "use strict";
 /* ===== checkout engine (pure, testable) ===== */
@@ -211,7 +215,10 @@ function checkoutRoute(rem,dartsLeft,doubleOut){
    if(l2>=2&&finByScore[l2])consider([setups[a],setups[b],finByScore[l2]]);}}
  return best;}
 function routeText(rem,dartsLeft,doubleOut){var r=checkoutRoute(rem,dartsLeft,doubleOut);return r?r.map(dartLabel).join(" · "):null;}
-if(typeof globalThis!=="undefined")globalThis.GlassDarts={checkoutRoute:checkoutRoute,routeText:routeText,dartLabel:dartLabel};
+function spokenRoute(rem,dartsLeft,doubleOut){var r=checkoutRoute(rem,dartsLeft,doubleOut);if(!r)return null;
+ return r.map(function(d){if(d.score===50)return"bull";if(d.score===25)return"twenty-five";
+  return(d.mult===3?"treble ":d.mult===2?"double ":"")+d.seg;}).join(", ");}
+if(typeof globalThis!=="undefined")globalThis.GlassDarts={checkoutRoute:checkoutRoute,routeText:routeText,dartLabel:dartLabel,spokenRoute:spokenRoute};
 
 /* ===== app (browser only) ===== */
 if(typeof document!=="undefined"){
@@ -224,6 +231,12 @@ function load(){try{state=JSON.parse(localStorage.getItem(LS));}catch(e){state=n
 function beep(f){if(!state||!state.sound)return;try{var ctx=beep.ctx||(beep.ctx=new(window.AudioContext||window.webkitAudioContext)());
  var o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=f||660;g.gain.value=.08;o.connect(g);g.connect(ctx.destination);
  o.start();g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);o.stop(ctx.currentTime+.2);}catch(e){}}
+function speak(txt,force){if(!force&&(!state||!state.voice))return;
+ if(!("speechSynthesis"in window))return;
+ try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(txt);u.lang="en-GB";u.rate=.95;u.pitch=1;
+  var vs=speechSynthesis.getVoices(),v=vs.filter(function(x){return/^en[-_]GB/i.test(x.lang);})[0]||
+   vs.filter(function(x){return/^en/i.test(x.lang);})[0];if(v)u.voice=v;
+  speechSynthesis.speak(u);}catch(e){}}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function nameFields(){var n=+$("cfgPlayers").value,h="";for(var i=0;i<n;i++)
  h+='<label>Player '+(i+1)+' name</label><input id="name'+i+'" maxlength="18" value="'+(i===0?"Noah":"Player "+(i+1))+'">';
@@ -231,7 +244,7 @@ function nameFields(){var n=+$("cfgPlayers").value,h="";for(var i=0;i<n;i++)
 function startMatch(){var n=+$("cfgPlayers").value,names=[];
  for(var i=0;i<n;i++)names.push(($("name"+i).value||"").trim()||("Player "+(i+1)));
  state={start:+$("cfgStart").value,legsToWin:+$("cfgLegs").value,setsToWin:+$("cfgSets").value,
-  doubleOut:$("cfgOut").value==="double",sound:$("cfgSound").value==="1",
+  doubleOut:$("cfgOut").value==="double",sound:$("cfgSound").value==="1",voice:$("cfgVoice").value==="1",
   players:names.map(function(nm){return{name:nm,remaining:+$("cfgStart").value,legs:0,sets:0,stats:blankStats()};}),
   turn:0,legStarter:0,setStarter:0,legNum:1,setNum:1,legVisits:names.map(function(){return 0;}),
   history:[],undoStack:[],winner:null,lastMsg:"Leg 1 — "+names[0]+" to throw first."};
@@ -252,9 +265,15 @@ function commitVisit(score,dartsUsed,finishDart,label){
   log(p.name+" bust ("+(label||score)+") on "+before);beep(180);}
  else{p.remaining=after;st.points+=score;
   if(score===180)st.n180++;if(score>=100)st.tonPlus++;
-  if(after===0){st.coHits++;if(before>st.highCheckout)st.highCheckout=before;winLeg(p,before);curDarts=[];save();render();return;}
+  if(after===0){st.coHits++;if(before>st.highCheckout)st.highCheckout=before;winLeg(p,before);curDarts=[];save();render();
+   speak(state.winner!==null?("Game shot! "+p.name+" wins the match!")
+    :("Game shot, "+p.name+"! "+before+" checkout. Next leg, "+state.players[state.turn].name+" to throw."));return;}
   state.lastMsg=p.name+" scored "+score+" → "+after+" left.";log(p.name+" "+(label||score)+" → "+after);beep(score>=100?990:660);}
- state.turn=(state.turn+1)%state.players.length;curDarts=[];save();render();}
+ state.turn=(state.turn+1)%state.players.length;curDarts=[];save();render();
+ var np=state.players[state.turn],route=spokenRoute(np.remaining,3,state.doubleOut);
+ if(bust)speak("No score, "+p.name+". Bust. "+np.name+", you require "+np.remaining+(route?". Checkout: "+route:"")+".");
+ else speak((score===180?"One hundred and eighty! ":p.name+", "+score+". ")+
+  np.name+", you require "+np.remaining+(route?". Checkout: "+route:"")+".");}
 function winLeg(p,checkout){var st=p.stats;st.legsWon++;p.legs++;
  log("🏆 "+p.name+" wins the leg with a "+checkout+" checkout!");
  state.lastMsg="🏆 "+p.name+" takes the leg ("+checkout+" checkout)!";beep(1320);
@@ -331,14 +350,39 @@ $("resetMatch").onclick=function(){if(confirm("Reset this match and its stats?")
  try{localStorage.removeItem(LS);}catch(e){}render();}};
 $("startBtn").onclick=function(){if(state&&state.history.length&&!confirm("Replace the current match?"))return;startMatch();};
 $("cfgPlayers").onchange=nameFields;nameFields();
+/* share / export match */
+function matchSummary(){if(!state)return"No match yet.";
+ var lines=["🎯 Glass Darts — "+state.start+(state.doubleOut?", double out":", straight out")+
+  " · first to "+state.legsToWin+" leg(s), "+state.setsToWin+" set(s)",""];
+ state.players.forEach(function(p){var st=p.stats;
+  lines.push(p.name+": "+p.sets+" set(s), "+p.legs+" leg(s) · "+p.remaining+" left");
+  lines.push("  3-dart avg "+avg(st).toFixed(1)+" · first-9 "+
+   (st.first9Darts?(st.first9Points/st.first9Darts*3).toFixed(1):"—")+" · 180s "+st.n180+
+   " · 100+ "+st.tonPlus+" · high out "+(st.highCheckout||"—")+" · checkout "+
+   (st.coAttempts?Math.round(st.coHits/st.coAttempts*100)+"% ("+st.coHits+"/"+st.coAttempts+")":"—"));});
+ if(state.winner!==null)lines.push("","👑 Winner: "+state.players[state.winner].name);
+ if(state.history.length){lines.push("","History:");state.history.slice().reverse().forEach(function(h){lines.push("· "+h);});}
+ lines.push("","Glass Darts (Project Glass)");return lines.join("\n");}
+$("voiceTest").onclick=function(){speak("One hundred and eighty! You require one hundred and seventy. Checkout: treble twenty, treble twenty, bull.",true);};
+$("shareMatch").onclick=function(){var txt=matchSummary();
+ if(navigator.share){navigator.share({title:"Glass Darts result",text:txt}).catch(function(){});return;}
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(txt).then(function(){alert("Match summary copied — paste it anywhere.");},
+   function(){alert(txt);});
+ else alert(txt);};
+$("downloadMatch").onclick=function(){var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([matchSummary()],{type:"text/plain"}));
+ a.download="glass-darts-match.txt";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);};
 /* checkout chart + lookup */
 (function(){var h="";for(var r=170;r>=2;r--){var t=routeText(r,3,true);
  h+="<div><b>"+r+"</b> — "+(t||"no finish (bogey)")+"</div>";}$("coChart").innerHTML=h;})();
 $("coBtn").onclick=function(){var r=parseInt($("coLookup").value,10),t=routeText(r,3,true);
  $("coResult").textContent=isNaN(r)?"Enter 2–170.":t?(r+": "+t):(r+": no 3-dart finish — set it up.");};
 /* practice */
-var prac={clockTarget:1,clockDarts:0,clockHits:0,coTarget:0,coStart:0,coVisits:0,coDone:0,coTried:0};
-try{var savedP=JSON.parse(localStorage.getItem(PLS));if(savedP)prac=savedP;}catch(e){}
+var prac={clockTarget:1,clockDarts:0,clockHits:0,coTarget:0,coStart:0,coVisits:0,coDone:0,coTried:0,
+ coStats:{},coBusts:0,coFinishVisits:0,coFirstVisit:0,coStreak:0,coBestStreak:0,coBestFinish:0};
+try{var savedP=JSON.parse(localStorage.getItem(PLS));if(savedP)prac=Object.assign(prac,savedP);}catch(e){}
+if(!prac.coStats)prac.coStats={};
 function savePrac(){try{localStorage.setItem(PLS,JSON.stringify(prac));}catch(e){}}
 function renderPrac(){$("clockTarget").textContent=prac.clockTarget>21?"🎉 Clock complete!":
  "Target: "+(prac.clockTarget===21?"Bull":prac.clockTarget);
@@ -346,20 +390,49 @@ function renderPrac(){$("clockTarget").textContent=prac.clockTarget>21?"🎉 Clo
   " · Hit rate: "+Math.round(prac.clockHits/prac.clockDarts*100)+"%"):"";
  $("coPracTarget").textContent=prac.coTarget?("Checkout: "+prac.coTarget):"Tap below for a target";
  $("coPracHint").textContent=prac.coTarget?(routeText(prac.coTarget,3,true)||""):"";
- $("coPracMeta").textContent=prac.coTried?("Finished "+prac.coDone+" of "+prac.coTried+" targets"):"";savePrac();}
+ $("coPracMeta").textContent=prac.coTried?("Finished "+prac.coDone+" of "+prac.coTried+" targets"):"";
+ var weak=Object.keys(prac.coStats).map(function(k){return{t:+k,b:prac.coStats[k].busts||0};})
+  .filter(function(x){return x.b>0;}).sort(function(a,b){return b.b-a.b;}).slice(0,3);
+ $("coTrainerStats").innerHTML=(prac.coDone&&prac.coFinishVisits)?
+  ("🏋️ Trainer: avg "+(prac.coFinishVisits/prac.coDone).toFixed(1)+" visits/finish · one-visit finishes "+
+   prac.coFirstVisit+"/"+prac.coDone+" · busts "+(prac.coBusts||0)+
+   " · streak "+(prac.coStreak||0)+" (best "+(prac.coBestStreak||0)+")"+
+   (prac.coBestFinish?" · best finish "+prac.coBestFinish:"")+
+   (weak.length?"<br>Weakest (most busts): "+weak.map(function(x){return x.t+" ("+x.b+")";}).join(", "):""))
+  :(prac.coDone?"🏋️ Detailed trainer stats build from your next finished checkout ("+prac.coDone+" finished before this upgrade)."
+   :"🏋️ Trainer stats appear after your first finished checkout.");
+ savePrac();}
 $("clockHit").onclick=function(){if(prac.clockTarget>21)return;prac.clockDarts++;prac.clockHits++;
  prac.clockTarget++;if(prac.clockTarget===22)prac.clockTarget=99;renderPrac();};
 $("clockMiss").onclick=function(){if(prac.clockTarget>21)return;prac.clockDarts++;renderPrac();};
 $("clockReset").onclick=function(){prac.clockTarget=1;prac.clockDarts=0;prac.clockHits=0;renderPrac();};
-function newCoTarget(){var bogey={159:1,162:1,163:1,165:1,166:1,168:1,169:1},t;
- do{t=41+Math.floor(Math.random()*130);}while(bogey[t]);
+function newCoTarget(forced){var bogey={159:1,162:1,163:1,165:1,166:1,168:1,169:1},t;
+ if(forced&&!bogey[forced])t=forced;
+ else do{t=41+Math.floor(Math.random()*130);}while(bogey[t]);
  prac.coTarget=t;prac.coStart=t;prac.coVisits=0;prac.coTried++;renderPrac();}
-$("coPracNew").onclick=newCoTarget;
+$("coPracNew").onclick=function(){newCoTarget();};
+$("coPracWeak").onclick=function(){
+ var weak=Object.keys(prac.coStats).map(function(k){return{t:+k,b:prac.coStats[k].busts||0,
+  v:prac.coStats[k].visits||0,f:prac.coStats[k].finishes||0};})
+  .filter(function(x){return x.b>0||x.v>0;})
+  .sort(function(a,b){return(b.b-a.b)||((b.v/Math.max(1,b.f))-(a.v/Math.max(1,a.f)));});
+ if(!weak.length){alert("No trainer data yet — finish a few random checkouts first, then drill your weakest.");return;}
+ newCoTarget(weak[0].t);};
 $("coPracGo").onclick=function(){if(!prac.coTarget){newCoTarget();return;}
  var v=parseInt($("coPracScore").value,10);if(isNaN(v)||v<0||v>180){alert("0–180");return;}
  $("coPracScore").value="";prac.coVisits++;
- if(v===prac.coTarget){prac.coDone++;alert("🎯 Finished "+prac.coStart+" in "+prac.coVisits+" visit(s)!");newCoTarget();return;}
- if(v>prac.coTarget||prac.coTarget-v===1){alert("Bust — target resets to "+prac.coStart+".");
+ var rec=prac.coStats[prac.coStart]||(prac.coStats[prac.coStart]={finishes:0,busts:0,visits:0});
+ rec.visits++;
+ if(v===prac.coTarget){prac.coDone++;rec.finishes++;
+  prac.coFinishVisits=(prac.coFinishVisits||0)+prac.coVisits;
+  if(prac.coVisits===1)prac.coFirstVisit=(prac.coFirstVisit||0)+1;
+  if(prac.coStart>(prac.coBestFinish||0))prac.coBestFinish=prac.coStart;
+  prac.coStreak=(prac.coStreak||0)+1;
+  if(prac.coStreak>(prac.coBestStreak||0))prac.coBestStreak=prac.coStreak;
+  speak("Game shot! "+prac.coStart+" finished.",$("cfgVoice").value==="1");
+  alert("🎯 Finished "+prac.coStart+" in "+prac.coVisits+" visit(s)!");newCoTarget();return;}
+ if(v>prac.coTarget||prac.coTarget-v===1){rec.busts++;prac.coBusts=(prac.coBusts||0)+1;prac.coStreak=0;
+  alert("Bust — target resets to "+prac.coStart+".");
   prac.coTarget=prac.coStart;prac.coVisits=0;renderPrac();return;}
  prac.coTarget-=v;renderPrac();};
 $("pracClock").onclick=function(){$("pracClock").classList.add("on");$("pracCo").classList.remove("on");
