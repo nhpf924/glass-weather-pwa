@@ -6,7 +6,7 @@
   "scope": ".",
   "display": "standalone",
   "background_color": "#dff1ff",
-  "theme_color": "#bcdfff",
+  "theme_color": "#9fd0ff",
   "icons": [
     {
       "src": "../../glass-darts/apple-touch-icon.png",

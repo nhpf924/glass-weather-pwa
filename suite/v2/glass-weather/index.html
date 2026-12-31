@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Glass Weather · Project Glass V2 · V2</title>
 <meta name="description" content="Calm blue-and-white liquid glass weather PWA powered by Open-Meteo.">
-<meta name="theme-color" content="#bcdfff"><!-- PG-THEME v1 --><script>(function(){try{var t=localStorage.getItem('pg-theme');if(t!=='dark'&&t!=='minimal')t='light';document.documentElement.dataset.pgTheme=t;document.documentElement.style.colorScheme=(t==='light'?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=(t==='light'?'#bcdfff':t==='dark'?'#0b1220':'#000000');}catch(e){document.documentElement.dataset.pgTheme='light'}})();</script>
+<meta name="theme-color" content="#9fd0ff"><!-- PG-THEME v1 --><script>(function(){try{var t=localStorage.getItem('pg-theme');if(t!=='dark'&&t!=='minimal')t='light';document.documentElement.dataset.pgTheme=t;document.documentElement.style.colorScheme=(t==='light'?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=(t==='light'?'#9fd0ff':t==='dark'?'#0b1220':'#000000');}catch(e){document.documentElement.dataset.pgTheme='light'}})();</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -114,6 +114,32 @@ html[data-pg-theme="minimal"] #pgThemeRow button[aria-pressed="true"]{background
 html[data-pg-theme="minimal"] #pgSettings p{color:#ccc}
 html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 @media(prefers-reduced-motion:reduce){body,.card,a.app,button{transition:none}}
+</style>
+<style id="pgBeta2">
+/* Project Glass V2 beta 2 visual overhaul */
+html{background:#9fd0ff!important;min-height:100%}
+html[data-pg-theme="dark"]{background:#0b1220!important}
+html[data-pg-theme="minimal"]{background:#000!important}
+body{background:linear-gradient(180deg,#9fd0ff 0,#c4e4ff 18%,#e6f4ff 55%,#c4e4ff 88%,#9fd0ff 100%)!important;background-attachment:fixed!important;padding-top:calc(56px + env(safe-area-inset-top))!important;padding-bottom:calc(76px + env(safe-area-inset-bottom))!important}
+html[data-pg-theme="dark"] body{background:linear-gradient(180deg,#0b1220,#12233f 45%,#0b1220)!important}
+html[data-pg-theme="minimal"] body{background:#000!important}
+#pgNavBtn,#pgInstallBtn{top:calc(8px + env(safe-area-inset-top))!important;min-height:40px!important;padding:8px 13px!important;font-size:14px!important}
+.v2-badge{display:none!important}
+main.card,section.card,.card{border-radius:22px!important;padding:12px!important;margin:8px auto!important;box-shadow:0 10px 28px rgba(30,90,180,.14),inset 0 1px 0 #fff!important}
+h1{font-size:23px!important}h2{font-size:16px!important}
+/* compact hub tiles: small icon + title only, no descriptions */
+.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+a.app{display:flex!important;flex-direction:column;align-items:center;text-align:center;padding:12px 4px 10px!important;border-radius:18px!important}
+a.app img{width:36px!important;height:36px!important;border-radius:10px!important;margin:0 0 6px!important;animation:none!important}
+a.app b{font-size:12px!important;line-height:1.15}
+a.app small{display:none!important}
+#pgNavGrid img{width:30px!important;height:30px!important;border-radius:8px!important}
+#pgNavGrid a{padding:9px!important;font-size:14px!important;border-radius:16px!important}
+/* bottom bar: exactly 3 key tabs */
+.v2-tabs{left:10px;right:10px;bottom:calc(8px + env(safe-area-inset-bottom));overflow:visible;padding:5px;border-radius:24px;gap:5px}
+.v2-tabs button{flex:1 1 0;min-width:0;max-width:none;font-size:11px!important;padding:6px 2px!important;border-radius:18px!important}
+.v2-tabs button span{font-size:19px}
+@media(max-width:360px){a.app b{font-size:11px!important}}
 </style></head>
 <body>
 <main class="app">
@@ -524,38 +550,51 @@ refresh();
 })();</script>
 
 <script>
-/* Project Glass V2 tab shell: every v1 feature kept, one compact section at a time */
+/* Project Glass V2 beta 2: 3 key tabs per app, every feature kept */
 (function(){
 function ready(fn){document.readyState!=='loading'?fn():document.addEventListener('DOMContentLoaded',fn)}
-ready(function(){
- try{
-  var isHub=!location.pathname.match(/glass-[a-z]+\/?$/);
-  var badge=document.createElement('a');badge.className='v2-badge';badge.textContent='✨ V2 · compare V1';
-  badge.href=isHub?'../':'../../'+location.pathname.split('/').filter(Boolean).pop()+'/';
-  document.body.appendChild(badge);
-  var all=[].slice.call(document.querySelectorAll('main.card,section.card,div.card'));
-  var secs=all.filter(function(el){return !all.some(function(o){return o!==el&&o.contains(el)})});
-  if(secs.length<2)return;
-  function label(el,i){var h=el.querySelector('h1,h2,h3');var t=h?h.textContent.trim().replace(/\s+/g,' '):'Section '+(i+1);
-    t=t.replace(/^(🫧|📲|✨|🎯|♞|🖨️|🌙|🌊|📝|🎵|🔍|🧩|🎨|⭐|⚠️|📈|🏖️|🚶|🕐|📅|⚖️|🥾|☀️|🌕|🪐|🔭|⏱️|💾|💬|🧾|🏷️|🕘|🎵)\s*/,'');
-    if(/Project Glass/i.test(t))t='Apps'; if(/Install/i.test(t))t='Install';
-    return t.slice(0,18)}
-  function icon(t){var m=[[/home|project|apps/i,'🏠'],[/weather|sky|sun|moon/i,'🌤️'],[/chat|ai/i,'✨'],[/stat|chart|graph|analysis/i,'📊'],[/practice|puzzle|trainer/i,'🧩'],[/history|log|recent/i,'🕘'],[/install/i,'⬇️'],[/setting|theme/i,'⚙️'],[/note|task/i,'📝'],[/music|playlist|play/i,'🎵'],[/print|filament|spool|queue/i,'🖨️'],[/chess|game|move|pgn/i,'♞'],[/dart|match|checkout/i,'🎯'],[/coast|beach|walk|tide/i,'🌊'],[/data|backup|export/i,'💾'],[/spotlight|search/i,'🔍'],[/widget/i,'🧩'],[/wallpaper/i,'🎨'],[/favourite|favorite/i,'⭐'],[/hour|day|forecast/i,'📅'],[/planet|observation|iss/i,'🔭'],[/sleep|lyrics/i,'🌙'],[/focus|timer/i,'⏱️'],[/small print|about/i,'ℹ️']];
-    for(var i=0;i<m.length;i++)if(m[i][0].test(t))return m[i][1];return '•'}
-  var bar=document.createElement('nav');bar.className='v2-tabs';bar.setAttribute('aria-label','V2 sections');
-  var btns=[];
-  function show(i){secs.forEach(function(el,j){el.classList.toggle('v2-hidden',j!==i)});
-    btns.forEach(function(b,j){b.classList.toggle('on',j===i);if(j===i)b.scrollIntoView({inline:'center',block:'nearest',behavior:'smooth'})});
-    window.scrollTo({top:0,behavior:'instant'});setTimeout(function(){window.dispatchEvent(new Event('resize'))},60);
-    try{localStorage.setItem('pg-v2-tab:'+location.pathname,i)}catch(e){}}
-  secs.forEach(function(el,i){var t=i===0?'Home':label(el,i);var b=document.createElement('button');
-    b.innerHTML='<span>'+icon(t)+'</span>'+t.replace(/</g,'&lt;');b.title=label(el,i);
-    b.onclick=function(){show(i)};bar.appendChild(b);btns.push(b)});
-  document.body.appendChild(bar);
-  var saved=0;try{saved=+localStorage.getItem('pg-v2-tab:'+location.pathname)||0}catch(e){}
-  show(Math.min(saved,secs.length-1));
- }catch(e){console.warn('V2 shell',e)}
-});
+ready(function(){try{
+ var parts=location.pathname.split('/').filter(Boolean);
+ var slug=parts[parts.length-1]||'hub'; if(slug==='v2'||slug==='index.html')slug='hub';
+ var CFG={
+  'hub':[['🏠','Apps',/project glass/],['🕘','Recent',/recently/],['•••','More',/theme|what|install|small print/]],
+  'glass-weather':[['🌤️','Now',/set up|couldn|heads-up|favourite|--/],['📅','Forecast',/best sky|next 24|10-day|sky details|moon|sun/],['🗺️','Maps',/radar|air quality|install|settings/]],
+  'glass-darts':[['🎯','Play',/glass darts|new match/],['📊','Stats',/stats|leg history/],['🧩','Practice',/checkout|practice/]],
+  'glass-chess':[['♞','Play',/glass chess|new game|promote/],['🧩','Puzzles',/puzzle/],['📊','Analysis',/moves|pgn/]],
+  'glass-print':[['🖨️','Print',/glass print|my printers|queue|log a print|true cost/],['🧵','Filament',/low filament|ams|spool|add filament|temperature/],['⚙️','More',/backup|maintenance|quick/]],
+  'glass-ai':[['✨','Chat',/glass ai/],['💬','Chats',/chats/],['•••','More',/zzz-none/]],
+  'glass-sky':[['🌙','Tonight',/glass sky|best sky/],['☀️','Sun & Moon',/^☀️ sun|^🌕 moon|sun —|moon$/],['🔭','Explore',/planet|observation/]],
+  'glass-coast':[['🌊','Now',/glass coast|right now|next 12|next 5/],['🚶','Walks',/walk/],['⭐','Places',/favourite|eastbourne vs|tides/]],
+  'glass-notes':[['📝','Notes',/glass notes|new note/],['✅','Tasks',/new task|your data/],['⏱️','Focus',/focus/]],
+  'glass-music':[['🎵','Player',/glass music|nothing playing|add your music/],['🎧','Playlist',/playlist/],['🌙','Extras',/sleep/]],
+  'glass-os':[['🖥️','Desktop',/spotlight/],['🧩','Widgets',/widgets/],['🎨','Create',/quick note|wallpaper/]]
+ };
+ var cfg=CFG[slug]||[['🏠','Home',/.*/],['⭐','Key',/zzz/],['•••','More',/zzz/]];
+ var all=[].slice.call(document.querySelectorAll('main.card,section.card,div.card'));
+ var secs=all.filter(function(el){return !all.some(function(o){return o!==el&&o.contains(el)})});
+ if(secs.length<2)return;
+ function head(el){var h=el.querySelector('h1,h2,h3');return h?h.textContent.trim().replace(/\s+/g,' ').toLowerCase():''}
+ var groups=cfg.map(function(){return[]});
+ secs.forEach(function(el,i){var t=head(el),g=2;
+   for(var k=0;k<3;k++){if(cfg[k][2].test(t)){g=k;break}}
+   if(i===0&&g===2)g=0;
+   groups[g].push(el)});
+ var bar=document.createElement('nav');bar.className='v2-tabs';bar.setAttribute('aria-label','Key sections');
+ var btns=[];
+ function show(i){secs.forEach(function(el){el.classList.add('v2-hidden')});
+   var showEls=groups[i].length?groups[i]:secs;
+   showEls.forEach(function(el){el.classList.remove('v2-hidden')});
+   btns.forEach(function(b,j){b.classList.toggle('on',j===i)});
+   window.scrollTo({top:0,behavior:'instant'});
+   setTimeout(function(){window.dispatchEvent(new Event('resize'))},60);
+   try{localStorage.setItem('pg-v2beta2-tab:'+location.pathname,i)}catch(e){}}
+ cfg.forEach(function(c,i){var b=document.createElement('button');b.type='button';
+   b.innerHTML='<span>'+c[0]+'</span>'+c[1];b.onclick=function(){show(i)};
+   bar.appendChild(b);btns.push(b)});
+ document.body.appendChild(bar);
+ var saved=0;try{saved=+localStorage.getItem('pg-v2beta2-tab:'+location.pathname)||0}catch(e){}
+ show(Math.min(saved,2));
+}catch(e){console.warn('V2 beta2 shell',e)}});
 })();
 </script>
 </body>

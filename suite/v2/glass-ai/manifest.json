@@ -5,7 +5,7 @@
   "scope": ".",
   "display": "standalone",
   "background_color": "#dff1ff",
-  "theme_color": "#bcdfff",
+  "theme_color": "#9fd0ff",
   "description": "Glass AI - part of Project Glass, a separate installable Glass app by Fifty Pence Foundry.",
   "icons": [
     {
