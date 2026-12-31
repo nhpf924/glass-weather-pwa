@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Glass Weather · Project Glass</title>
 <meta name="description" content="Calm blue-and-white liquid glass weather PWA powered by Open-Meteo.">
-<meta name="theme-color" content="#bcdfff">
+<meta name="theme-color" content="#bcdfff"><!-- PG-THEME v1 --><script>(function(){try{var t=localStorage.getItem('pg-theme');if(t!=='dark'&&t!=='minimal')t='light';document.documentElement.dataset.pgTheme=t;document.documentElement.style.colorScheme=(t==='light'?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=(t==='light'?'#bcdfff':t==='dark'?'#0b1220':'#000000');}catch(e){document.documentElement.dataset.pgTheme='light'}})();</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -17,7 +17,80 @@
 <link rel="shortcut icon" type="image/png" sizes="180x180" href="../../icons/image.png">
 <style>html{background:#bcdfff}body{background:linear-gradient(180deg,#bcdfff 0,#dcefff 34%,#eef7ff 70%,#f7fbff 100%)}[hidden]{display:none!important}html,body{width:100%;max-width:100%;overflow-x:hidden;overflow-x:clip}*,*::before,*::after{box-sizing:border-box}.app{display:grid;grid-template-columns:minmax(0,1fr);width:100%;max-width:520px;margin:0 auto}.app>*{min-width:0;max-width:100%}img,svg{max-width:100%}</style>
 <link rel="stylesheet" href="styles.css?v=12">
-</head>
+<style id="pgThemeCss">
+/* Project Glass themes v1 + UI polish */
+html{-webkit-tap-highlight-color:transparent}
+body,.card,main.card,section.card,a.app,button,input,select,textarea,#pgNav,#pgNavBtn,#pgNavGrid a{transition:background-color .35s ease,color .35s ease,border-color .35s ease,box-shadow .35s ease}
+:focus-visible{outline:3px solid #1b7cff;outline-offset:2px;border-radius:8px}
+::selection{background:#1b7cff;color:#fff}
+/* Settings in nav drawer */
+#pgSettings{margin-top:14px;padding-top:14px;border-top:1px solid rgba(11,79,158,.18)}
+#pgSettings h3{margin:0 4px 10px;font:800 18px -apple-system,system-ui,sans-serif;color:#0b4f9e}
+#pgThemeRow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+#pgThemeRow button{appearance:none;border:1px solid rgba(255,255,255,.95);background:rgba(255,255,255,.65);color:#123a63;font:700 13px -apple-system,system-ui,sans-serif;border-radius:16px;padding:11px 6px;cursor:pointer;box-shadow:inset 0 1px 0 #fff;min-height:52px}
+#pgThemeRow button:active{transform:scale(.95)}
+#pgThemeRow button[aria-pressed="true"]{outline:2px solid #1b7cff;background:rgba(190,225,255,.95)}
+#pgSettings p{margin:9px 4px 0;font:500 12px -apple-system,system-ui,sans-serif;opacity:.75;color:#123a63}
+/* ---- Dark ---- */
+html[data-pg-theme="dark"]{background:#0b1220}
+html[data-pg-theme="dark"] body{background:linear-gradient(165deg,#0b1220,#12233f 55%,#0d1830)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] body::before{background:radial-gradient(circle at 35% 35%,#1d3a66,#0e2142 70%)!important}
+html[data-pg-theme="dark"] body::after{background:radial-gradient(circle at 40% 40%,#274a7d,#122a4d 75%)!important}
+html[data-pg-theme="dark"] h1,html[data-pg-theme="dark"] h2,html[data-pg-theme="dark"] h3,html[data-pg-theme="dark"] h4{color:#dbeafe!important;background:none!important;-webkit-text-fill-color:#dbeafe}
+html[data-pg-theme="dark"] p,html[data-pg-theme="dark"] li,html[data-pg-theme="dark"] label,html[data-pg-theme="dark"] td,html[data-pg-theme="dark"] th,html[data-pg-theme="dark"] .sub,html[data-pg-theme="dark"] .small,html[data-pg-theme="dark"] small,html[data-pg-theme="dark"] .muted,html[data-pg-theme="dark"] .meta{color:#b9cee8!important}
+html[data-pg-theme="dark"] b,html[data-pg-theme="dark"] strong{color:#eef6ff}
+html[data-pg-theme="dark"] a{color:#7cc0ff}
+html[data-pg-theme="dark"] .card,html[data-pg-theme="dark"] main.card,html[data-pg-theme="dark"] section.card,html[data-pg-theme="dark"] .box,html[data-pg-theme="dark"] .modal>*,html[data-pg-theme="dark"] .banner,html[data-pg-theme="dark"] .stat,html[data-pg-theme="dark"] .player,html[data-pg-theme="dark"] .msg,html[data-pg-theme="dark"] .hero,html[data-pg-theme="dark"] .panel{background:linear-gradient(155deg,rgba(30,48,80,.82),rgba(16,28,50,.78))!important;border-color:rgba(160,200,255,.22)!important;box-shadow:0 14px 34px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] a.app{background:linear-gradient(170deg,rgba(34,54,90,.9),rgba(18,32,58,.85))!important;border-color:rgba(160,200,255,.25)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] a.app small,html[data-pg-theme="dark"] a.app span{color:#b9cee8!important}
+html[data-pg-theme="dark"] button.ghost,html[data-pg-theme="dark"] button.secondary,html[data-pg-theme="dark"] .pill,html[data-pg-theme="dark"] .seg button{background:rgba(30,48,80,.85)!important;color:#dbeafe!important;border-color:rgba(160,200,255,.3)!important}
+html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-theme="dark"] textarea{background:rgba(10,20,38,.9)!important;color:#eef6ff!important;border-color:rgba(160,200,255,.35)!important}
+html[data-pg-theme="dark"] input::placeholder,html[data-pg-theme="dark"] textarea::placeholder{color:#7d97b8}
+html[data-pg-theme="dark"] table{color:#dbeafe}
+html[data-pg-theme="dark"] tr{border-color:rgba(160,200,255,.15)!important}
+html[data-pg-theme="dark"] nav.bottom,html[data-pg-theme="dark"] .bottomnav,html[data-pg-theme="dark"] .tabbar{background:rgba(13,24,45,.92)!important;border-color:rgba(160,200,255,.2)!important;color:#dbeafe!important}
+html[data-pg-theme="dark"] #pgNavBtn{background:rgba(20,36,64,.78)!important;color:#bfe0ff!important;border-color:rgba(160,200,255,.35)!important;box-shadow:0 10px 28px rgba(0,0,0,.5)}
+html[data-pg-theme="dark"] #pgNavBack{background:rgba(2,6,16,.55)}
+html[data-pg-theme="dark"] #pgNav{background:linear-gradient(160deg,rgba(24,40,70,.94),rgba(12,24,46,.94))!important;border-color:rgba(160,200,255,.3)!important;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+html[data-pg-theme="dark"] #pgNav h2,html[data-pg-theme="dark"] #pgSettings h3{color:#bfe0ff!important}
+html[data-pg-theme="dark"] #pgNavGrid a{background:rgba(30,48,80,.85)!important;border-color:rgba(160,200,255,.25)!important;color:#e8f2ff!important}
+html[data-pg-theme="dark"] #pgNavGrid a.pg-cur{background:rgba(27,80,160,.9)!important}
+html[data-pg-theme="dark"] #pgSettings{border-top-color:rgba(160,200,255,.25)}
+html[data-pg-theme="dark"] #pgThemeRow button{background:rgba(30,48,80,.85);color:#dbeafe;border-color:rgba(160,200,255,.3);box-shadow:none}
+html[data-pg-theme="dark"] #pgThemeRow button[aria-pressed="true"]{background:rgba(27,80,160,.95)}
+html[data-pg-theme="dark"] #pgSettings p{color:#b9cee8}
+/* ---- Minimalist Dark: inverted dot-matrix text aesthetic ---- */
+html[data-pg-theme="minimal"]{background:#000}
+html[data-pg-theme="minimal"] body{background:#000!important;background-image:radial-gradient(circle,#262626 1px,transparent 1.3px)!important;background-size:15px 15px!important;color:#fff!important;font-family:ui-monospace,"SF Mono",Menlo,"Courier New",monospace!important;letter-spacing:.02em}
+html[data-pg-theme="minimal"] body::before,html[data-pg-theme="minimal"] body::after{display:none!important}
+html[data-pg-theme="minimal"] *{font-family:ui-monospace,"SF Mono",Menlo,"Courier New",monospace!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+html[data-pg-theme="minimal"] h1,html[data-pg-theme="minimal"] h2,html[data-pg-theme="minimal"] h3,html[data-pg-theme="minimal"] h4{color:#fff!important;background:none!important;-webkit-text-fill-color:#fff;text-transform:uppercase;letter-spacing:.14em;font-weight:700}
+html[data-pg-theme="minimal"] p,html[data-pg-theme="minimal"] li,html[data-pg-theme="minimal"] label,html[data-pg-theme="minimal"] td,html[data-pg-theme="minimal"] th,html[data-pg-theme="minimal"] .sub,html[data-pg-theme="minimal"] .small,html[data-pg-theme="minimal"] small,html[data-pg-theme="minimal"] .muted,html[data-pg-theme="minimal"] .meta,html[data-pg-theme="minimal"] b,html[data-pg-theme="minimal"] strong,html[data-pg-theme="minimal"] span{color:#f2f2f2!important}
+html[data-pg-theme="minimal"] a{color:#fff;text-decoration:underline dotted}
+html[data-pg-theme="minimal"] .card,html[data-pg-theme="minimal"] main.card,html[data-pg-theme="minimal"] section.card,html[data-pg-theme="minimal"] .box,html[data-pg-theme="minimal"] .modal>*,html[data-pg-theme="minimal"] .banner,html[data-pg-theme="minimal"] .stat,html[data-pg-theme="minimal"] .player,html[data-pg-theme="minimal"] .msg,html[data-pg-theme="minimal"] .hero,html[data-pg-theme="minimal"] .panel{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;color:#fff!important;animation:none!important}
+html[data-pg-theme="minimal"] a.app{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;color:#fff!important;animation:none!important}
+html[data-pg-theme="minimal"] a.app img,html[data-pg-theme="minimal"] #pgNavGrid img{filter:grayscale(1) contrast(1.15);animation:none!important;border-radius:2px}
+html[data-pg-theme="minimal"] button{background:#000!important;color:#fff!important;border:1px solid #fff!important;border-radius:4px!important;box-shadow:none!important;text-transform:uppercase;letter-spacing:.08em}
+html[data-pg-theme="minimal"] button.primary,html[data-pg-theme="minimal"] .primary{background:#fff!important;color:#000!important}
+html[data-pg-theme="minimal"] input,html[data-pg-theme="minimal"] select,html[data-pg-theme="minimal"] textarea{background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:4px!important}
+html[data-pg-theme="minimal"] input::placeholder,html[data-pg-theme="minimal"] textarea::placeholder{color:#999}
+html[data-pg-theme="minimal"] .pill,html[data-pg-theme="minimal"] .seg button{background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:999px!important}
+html[data-pg-theme="minimal"] table{color:#fff}
+html[data-pg-theme="minimal"] tr{border-color:#444!important}
+html[data-pg-theme="minimal"] nav.bottom,html[data-pg-theme="minimal"] .bottomnav,html[data-pg-theme="minimal"] .tabbar{background:#000!important;border-top:1px dotted #fff!important;color:#fff!important}
+html[data-pg-theme="minimal"] #pgNavBtn{background:#000!important;color:#fff!important;border:1px solid #fff!important;border-radius:4px!important;box-shadow:none!important;animation:none!important;text-transform:uppercase}
+html[data-pg-theme="minimal"] #pgNavBack{background:rgba(0,0,0,.85)}
+html[data-pg-theme="minimal"] #pgNav{background:#000!important;background-image:radial-gradient(circle,#262626 1px,transparent 1.3px)!important;background-size:15px 15px!important;border:1px dotted #fff!important;border-radius:4px!important;box-shadow:none!important;animation:none!important}
+html[data-pg-theme="minimal"] #pgNav h2,html[data-pg-theme="minimal"] #pgSettings h3{color:#fff!important;text-transform:uppercase;letter-spacing:.14em}
+html[data-pg-theme="minimal"] #pgNavGrid a{background:#000!important;border:1px dotted #fff!important;border-radius:4px!important;color:#fff!important;box-shadow:none!important;animation:none!important;text-decoration:none}
+html[data-pg-theme="minimal"] #pgNavGrid a.pg-cur{outline:2px solid #fff;background:#1a1a1a!important}
+html[data-pg-theme="minimal"] #pgSettings{border-top:1px dotted #fff}
+html[data-pg-theme="minimal"] #pgThemeRow button{background:#000;color:#fff;border:1px dotted #fff;border-radius:4px;box-shadow:none}
+html[data-pg-theme="minimal"] #pgThemeRow button[aria-pressed="true"]{background:#fff;color:#000;outline:none}
+html[data-pg-theme="minimal"] #pgSettings p{color:#ccc}
+html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
+@media(prefers-reduced-motion:reduce){body,.card,a.app,button{transition:none}}
+</style></head>
 <body>
 <main class="app">
   <header class="topbar glass">
@@ -204,5 +277,22 @@
 <div id="pgNavWrap" role="dialog" aria-label="Project Glass apps"><div id="pgNavBack"></div><nav id="pgNav"><h2>🫧 Project Glass</h2><div id="pgNavGrid"><a href="../"><img src="../icon-192.png" alt="" onerror="this.remove()"><span>🏠 Project Glass</span></a><a href="./" aria-current="page" class="pg-cur"><img src="../../icons/image.png" alt="" onerror="this.remove()"><span>🌦️ Glass Weather</span></a><a href="../glass-darts/"><img src="../glass-darts/icon-192.png" alt="" onerror="this.remove()"><span>🎯 Glass Darts</span></a><a href="../glass-chess/"><img src="../glass-chess/icon-192.png" alt="" onerror="this.remove()"><span>♟️ Glass Chess</span></a><a href="../glass-print/"><img src="../glass-print/icon-192.png" alt="" onerror="this.remove()"><span>🖨️ Glass Print</span></a><a href="../glass-ai/"><img src="../glass-ai/icon-192.png" alt="" onerror="this.remove()"><span>✨ Glass AI</span></a><a href="../glass-sky/"><img src="../glass-sky/icon-192.png" alt="" onerror="this.remove()"><span>🌙 Glass Sky</span></a><a href="../glass-coast/"><img src="../glass-coast/icon-192.png" alt="" onerror="this.remove()"><span>🌊 Glass Coast</span></a><a href="../glass-notes/"><img src="../glass-notes/icon-192.png" alt="" onerror="this.remove()"><span>📝 Glass Notes</span></a><a href="../glass-music/"><img src="../glass-music/icon-192.png" alt="" onerror="this.remove()"><span>🎵 Glass Music</span></a><a href="../glass-os/"><img src="../glass-os/icon-192.png" alt="" onerror="this.remove()"><span>🖥️ Glass OS</span></a></div></nav></div>
 <script>(()=>{const w=document.getElementById('pgNavWrap'),b=document.getElementById('pgNavBtn');const t=o=>{w.classList.toggle('open',o);b.setAttribute('aria-expanded',o)};b.onclick=()=>t(!w.classList.contains('open'));document.getElementById('pgNavBack').onclick=()=>t(false);addEventListener('keydown',e=>{if(e.key==='Escape')t(false)});document.querySelectorAll('#pgNavGrid a').forEach((a,i)=>a.style.animationDelay=(i*35)+'ms')})();</script>
 
-</body>
+<script id="pgThemeJs">(function(){
+var KEY='pg-theme',META={light:'#bcdfff',dark:'#0b1220',minimal:'#000000'};
+function cur(){try{var t=localStorage.getItem(KEY);return (t==='dark'||t==='minimal')?t:'light'}catch(e){return document.documentElement.dataset.pgTheme||'light'}}
+function apply(t,save){document.documentElement.dataset.pgTheme=t;document.documentElement.style.colorScheme=(t==='light'?'light':'dark');var m=document.querySelector('meta[name="theme-color"]');if(m)m.content=META[t];if(save){try{localStorage.setItem(KEY,t)}catch(e){}}document.querySelectorAll('#pgThemeRow button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===t))});}
+var nav=document.getElementById('pgNav');
+if(nav&&!document.getElementById('pgSettings')){
+ var s=document.createElement('section');s.id='pgSettings';s.setAttribute('aria-label','Settings');
+ s.innerHTML='<h3>\u2699\uFE0F Settings</h3><div id="pgThemeRow" role="group" aria-label="Theme">'
+ +'<button type="button" data-theme="light" aria-pressed="false">\u2600\uFE0F<br>Light</button>'
+ +'<button type="button" data-theme="dark" aria-pressed="false">\uD83C\uDF19<br>Dark</button>'
+ +'<button type="button" data-theme="minimal" aria-pressed="false">\u26AB<br>Minimalist Dark</button></div>'
+ +'<p>Theme applies to every Project Glass app and is remembered on this device.</p>';
+ nav.appendChild(s);
+ s.querySelectorAll('button').forEach(function(b){b.addEventListener('click',function(){apply(b.dataset.theme,true)})});
+}
+apply(cur(),false);
+addEventListener('storage',function(e){if(e.key===KEY)apply(cur(),false)});
+})();</script></body>
 </html>
