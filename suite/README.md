@@ -1,5 +1,5 @@
 # Project Glass — real apps (formerly Glass Suite v2)
-Renamed to Project Glass on 31 Dec 2026 (board approved); individual Glass app names unchanged. Published to GitHub Pages suite/ with board approval 31 Dec 2026. Each app is a separate installable PWA (own manifest, PNG icons incl. apple-touch-icon, versioned service worker offline cache). Weather is the existing live Glass Weather.
+Renamed to Project Glass on 31 Dec 2026 (board approved); individual Glass app names unchanged. UI v6 (31 Dec 2026): same liquid-glass look as Glass Weather v12 - calm blue/white gradient sky, glass bubbles, spring/pop/bob animations (reduced-motion respected), full-screen iPhone-first layout, theme #bcdfff, service-worker caches v6. Published to GitHub Pages suite/ with board approval 31 Dec 2026. Each app is a separate installable PWA (own manifest, PNG icons incl. apple-touch-icon, versioned service worker offline cache). Weather is the existing live Glass Weather.
 
 - Glass Darts: 301/501/701, 1-4 players, legs/sets, visit or dart-by-dart entry, bust/double-out rules, checkout routes 170-2, persisted stats, practice modes.
 - Glass Chess: full legal moves (castling/en passant/promotion/draws), minimax alpha-beta bot depth 1-3, SAN, eval bar, 7 puzzles, saved game/stats. Perft verified 20/400/8902 and Kiwipete 48/2039/97862.

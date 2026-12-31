@@ -5,7 +5,7 @@
  "scope": ".",
  "display": "standalone",
  "background_color": "#dff1ff",
- "theme_color": "#a8d4ff",
+ "theme_color": "#bcdfff",
  "description": "Project Glass - hub for the separate installable Glass apps by Fifty Pence Foundry.",
  "icons": [
   {
