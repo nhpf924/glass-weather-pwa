@@ -12,21 +12,20 @@
 <section data-rc-page><h1>▦ Glass Codes</h1><div class="card"><label>Text / link / Wi-Fi…</label><input id="txt" placeholder="https://… or any text">
 <div class="row" style="margin-top:8px"><button class="primary" id="qrBtn">Make QR</button><button id="barBtn">Make barcode (Code 39)</button></div>
 <div id="out" style="text-align:center;margin-top:12px"></div><div class="row"><button id="saveImg">⬇ Save image</button></div>
-<p class="muted"><small>QR generated on-device (library from CDN first time). Barcode drawn locally, works offline.</small></p></div></section>
+<p class="muted"><small>QR and barcode are made on this device — works offline, no internet needed.</small></p></div></section>
 <section data-rc-page><h1>📷 Scan</h1><div class="card"><video id="vid" playsinline style="width:100%;border-radius:16px;background:#111"></video>
 <div class="row"><button class="primary" id="scanGo">Start camera scan</button><button id="scanStop">Stop</button></div><p id="scanOut" class="muted">Uses BarcodeDetector where the browser supports it.</p></div></section>
 <section data-rc-page><h1>History</h1><div class="card"><div id="hist"></div><button id="clearH">Clear</button></div></section>
 
 <p class="muted" style="text-align:center"><small>Glass Codes · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
-<script src="../glass-rc.js"></script><script>
+<script src="../glass-rc.js"></script><script src="qrcode.js"></script><script>
 function $(i){return document.getElementById(i)}
 var hist=RC.get('pg-codes-hist',[]);
 function renderH(){$('hist').innerHTML=hist.map(function(h){return '<div class="item"><span>'+RC.esc(h)+'</span></div>'}).join('')||'<p class="muted">None yet.</p>'}
 function remember(t){hist.unshift(t);hist=hist.slice(0,30);RC.set('pg-codes-hist',hist);renderH()}
-$('qrBtn').onclick=function(){var t=$('txt').value.trim();if(!t)return;remember(t);
- var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js';
- sc.onload=function(){QRCode.toCanvas(t,{width:280,margin:2},function(e,c){if(e)return RC.toast('Too much text for QR');c.id='codeCanvas';$('out').innerHTML='';$('out').appendChild(c)})};
- sc.onerror=function(){RC.toast('QR needs internet first time')};document.body.appendChild(sc)};
+$('qrBtn').onclick=function(){var t=$('txt').value.trim();if(!t)return RC.toast('Type something first');
+ try{var c=GlassQR.toCanvas(t,{width:280,margin:2});c.id='codeCanvas';$('out').innerHTML='';$('out').appendChild(c);remember(t)}
+ catch(e){RC.toast(e.message||'Too much text for QR')}};
 var C39={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn','A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn','F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn','K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn','P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn','U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn','Z':'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','*':'nwnnwnwnn'};
 $('barBtn').onclick=function(){var t=($('txt').value.trim()||'GLASS').toUpperCase().replace(/[^0-9A-Z\-. ]/g,'');remember(t);
  var s='*'+t+'*',cv=document.createElement('canvas');cv.id='codeCanvas';cv.width=s.length*16+20;cv.height=130;

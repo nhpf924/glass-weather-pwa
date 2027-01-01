@@ -202,68 +202,16 @@ a.app small{display:none!important}
 </style><script id="pgAlpha1SystemTheme">try{var _t=localStorage.getItem('pg-theme');if(_t==='system'){var _d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=_d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system';}}catch(e){}</script></head><body>
 <main class="card">
 <h1>✨ Glass AI</h1>
-<p class="sub">Muse's own Glass AI chat, powered by free third-party AI APIs — no key needed, nothing to pay. Online chat sends your text to the provider you pick.</p>
-<div class="row" role="tablist">
-<button id="tab-local" class="on" onclick="setMode('local')">🔒 Local tools</button>
-<button id="tab-free" class="ghost" onclick="setMode('free')">🌐 Glass AI chat</button>
-<button id="tab-byok" class="ghost" onclick="setMode('byok')">🔑 Your key</button>
+<p class="sub">Just chat. Ask anything.</p>
+<div id="chat" aria-live="polite"></div>
+<label for="input">Message</label>
+<textarea id="input" rows="3" placeholder="Type here… (Ctrl/⌘ + Enter to send)"></textarea>
+<div class="row" style="margin-top:9px">
+<button id="sendBtn" onclick="send()">Send</button>
+<button id="stopBtn" class="ghost hidden" onclick="stopSend()">⏹ Stop</button>
 </div>
-<p id="modeInfo"></p>
-
-<div id="panel-local">
-<label for="tool">Local tool — runs entirely on this device, <b>not</b> a language model</label>
-<select id="tool">
-<option value="summarise">Summarise (extractive — picks key sentences)</option>
-<option value="checklist">Checklist generator</option>
-<option value="calc">Calculator (e.g. 12.5 * (3+4) ^ 2)</option>
-<option value="convert">Unit converter (e.g. 5 km to miles, 72 f to c)</option>
-<option value="polite">Rewrite: polite template</option>
-<option value="concise">Rewrite: concise template</option>
-<option value="bullets">Rewrite: bullet points</option>
-<option value="words">Word count &amp; reading time</option>
-</select>
-<p><small>No data collection in this mode: nothing is sent anywhere, and it works offline. It also can't really “chat” — it's tools, labelled as tools. Local-tool messages are never sent as context to online providers.</small></p>
-</div>
-
-<div id="panel-free" class="hidden">
-<div class="warn"><b>Free online chat — read this bit.</b> Your messages <b>leave this device</b> and are seen by the third-party provider (and possibly the model company behind it). We make <b>no “no data collection” claim</b> for online chat — each provider has its own privacy policy, so don't send anything private, and replies can be wrong. No API key is built into this app and nothing is spent: these are free, rate-limited tiers that can slow down, hit limits, change models, or end at any time.<br><br>
-<b>Pollinations</b> is the verified one (tested working with no key, streaming included, on 31 Dec 2026): roughly <b>one request every 45 seconds</b> per network, with a daily cap. <b>LLM7</b> and <b>OVHcloud AI Endpoints</b> are <b>experimental fallbacks</b>: their endpoints and browser (CORS) access responded in testing, but their free quota/rate limit was already exhausted on the test network, so they may or may not answer for you. <b>Auto</b> tries Pollinations first, then LLM7, then OVH with a short timeout — meaning if the first fails, the same message may be sent to the next provider too.</div>
-<label for="provider">Provider</label>
-<select id="provider">
-<option value="auto">Auto — Pollinations first, then experimental fallbacks</option>
-<option value="pollinations">Pollinations (verified free, no key)</option>
-<option value="llm7">LLM7 (experimental fallback)</option>
-<option value="ovh">OVHcloud AI Endpoints (experimental fallback)</option>
-</select>
-<label for="freeModel">Model</label>
-<select id="freeModel"></select>
-<p><small id="providerNote"></small></p>
-<label style="display:flex;gap:8px;align-items:center"><input id="freeStream" type="checkbox" checked style="width:auto;min-height:0"> Stream replies as they arrive (falls back to a single reply if unsupported)</label>
-</div>
-
-<div id="panel-byok" class="hidden">
-<div class="warn"><b>Bring your own key.</b> Your messages and key are sent only to the endpoint below. If you tick “remember”, the key is stored in this browser's localStorage on this device — anyone with access to this browser profile could read it. Use a key with a spending limit, and tap “Forget key” when done. Some providers block browser calls (CORS); if yours does, this mode can't reach it. Costs, limits and data handling are your provider's.</div>
-<label for="byokPreset">Preset</label>
-<select id="byokPreset">
-<option value="custom">Custom endpoint…</option>
-<option value="deepseek">DeepSeek (official API — needs your own key &amp; balance)</option>
-<option value="openai">OpenAI (needs your own key)</option>
-</select>
-<p><small id="presetNote"></small></p>
-<label for="endpoint">Endpoint (OpenAI-compatible chat completions URL)</label>
-<input id="endpoint" type="url" placeholder="https://api.openai.com/v1/chat/completions">
-<label for="model">Model name (exactly as your provider lists it)</label>
-<input id="model" type="text" placeholder="e.g. gpt-4o-mini" autocomplete="off">
-<div id="presetModelWrap" class="hidden">
-<label for="presetModel">Preset models</label>
-<select id="presetModel"></select>
-</div>
-<label for="apikey">API key</label>
-<input id="apikey" type="password" placeholder="Paste your key — never shared with Glass" autocomplete="off">
-<label style="display:flex;gap:8px;align-items:center"><input id="remember" type="checkbox" style="width:auto;min-height:0"> Remember key on this device (localStorage)</label>
-<label style="display:flex;gap:8px;align-items:center"><input id="stream" type="checkbox" checked style="width:auto;min-height:0"> Stream replies if the provider supports it</label>
-<div class="row"><button class="ghost" onclick="saveByok()">Save settings</button><button class="ghost" onclick="forgetKey()">Forget key</button></div>
-</div>
+<p id="status" role="status"></p>
+<p><small>Messages are sent to a free third-party AI service to get a reply — don't send private stuff, and replies can be wrong. Chats are saved on this device only.</small></p>
 </main>
 
 <main class="card">
@@ -271,567 +219,174 @@ a.app small{display:none!important}
 <div id="chatList" class="chatlist" role="listbox" aria-label="Saved chats"></div>
 <div class="row" style="margin-top:9px">
 <button class="ghost" onclick="newChat()">＋ New chat</button>
-<button class="ghost" onclick="renameChat()">✏️ Rename</button>
 <button class="ghost" onclick="deleteChat()">🗑️ Delete chat</button>
 </div>
-<p><small>Chats are saved in this browser on this device only. Online messages in a chat are sent as context to whichever provider you use next — start a new chat for a fresh topic.</small></p>
-</main>
-
-<main class="card">
-<label for="persona">Persona (system prompt for online chat)</label>
-<select id="persona">
-<option value="glass">✨ Glass assistant — friendly, clear, honest</option>
-<option value="coder">💻 Coder — code first, explained briefly</option>
-<option value="tutor">🎓 Tutor — step by step, checks understanding</option>
-<option value="helper">🎯 Glass helper — darts, chess &amp; 3D printing</option>
-<option value="custom">✍️ Custom — write your own below</option>
-</select>
-<div id="customWrap" class="hidden">
-<label for="customPrompt">Your system prompt</label>
-<textarea id="customPrompt" rows="3" placeholder="e.g. You are a pirate who answers in rhyme…"></textarea>
-</div>
-<div id="chat" aria-live="polite" style="margin-top:10px"></div>
-<label for="input">Message / text to process</label>
-<textarea id="input" rows="3" placeholder="Type here… (Ctrl/⌘ + Enter to send)"></textarea>
-<div class="row" style="margin-top:9px">
-<button id="sendBtn" onclick="send()">Send</button>
-<button id="stopBtn" class="ghost hidden" onclick="stopSend()">⏹ Stop</button>
-<button class="ghost" onclick="clearChat()">Clear messages</button>
-</div>
-<p><span class="pill" id="usage"></span> <span class="pill">History saved on this device only</span></p>
-<p id="status" role="status"></p>
 </main>
 
 <main class="card"><p><small><a href="../">← Project Glass hub</a> · <a href="../glass-os/">Glass OS</a><br>
-Install on its own: Safari Share → Add to Home Screen. Local tools work offline; online chat needs internet. No API key is built into this app and Glass AI itself collects nothing — but online providers see what you send them.</small></p></main>
+Install on its own: Safari Share → Add to Home Screen. Chat needs internet; it's a free service, so replies can be slow or hit limits.</small></p></main>
 
 <script>
 "use strict";
+/* Glass AI — just a chat. A free provider is picked automatically
+   behind the scenes; there is nothing to select or set up. */
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
-let mode=localStorage.getItem("glassAiMode")||"local";
-let usage={};try{usage=JSON.parse(localStorage.getItem("glassAiUsage")||"{}")}catch(e){}
-let busy=false,aborter=null;
-
-/* ---- Providers: free, no key. Only Pollinations was verified end-to-end
-   (31 Dec 2026, incl. streaming + CORS). LLM7 / OVH endpoints + CORS
-   responded but free quota/rate-limit was exhausted on the test network,
-   so they are labelled experimental and given a short timeout. ---- */
-const PROVIDERS={
-  pollinations:{name:"Pollinations",url:"https://text.pollinations.ai/openai",timeout:90000,experimental:false,
-    models:["openai-fast"],
-    note:"Verified working with no key on 31 Dec 2026 (streaming too). Anonymous tier currently lists one model, openai-fast. Roughly 1 request per 45s per network plus a daily cap — Glass AI enforces the spacing so you don't burn the limit."},
-  llm7:{name:"LLM7",url:"https://api.llm7.io/v1/chat/completions",timeout:20000,experimental:true,
-    models:["default","gpt-oss:20b","gemma4:31b","mistral-Nemo-Instruct-2407"],
-    note:"Experimental: endpoint and browser access responded in testing, but the free quota was already exhausted on the test network (HTTP 429), so this is unverified end-to-end and may fail. Short timeout so Auto doesn't hang."},
-  ovh:{name:"OVHcloud AI Endpoints",url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",timeout:20000,experimental:true,
-    models:["gpt-oss-20b","Meta-Llama-3_3-70B-Instruct","Mistral-Small-3.2-24B-Instruct-2506","Qwen3.5-9B","DeepSeek-V4.1-Flash-1017"],
-    note:"Experimental: model list and browser access responded in testing, but anonymous chat was rate-limited (HTTP 429) on the test network, so this is unverified end-to-end and may fail. Its catalogue lists a DeepSeek model — that is not a verified free DeepSeek. Short timeout so Auto doesn't hang."}
-};
-const AUTO_ORDER=["pollinations","llm7","ovh"];
-const PERSONAS={
-  glass:"You are Glass AI, a friendly assistant inside Project Glass, a small suite of glassy web apps. Be clear, warm and concise. Be honest about uncertainty and about being an AI model run by a third-party provider. Use simple formatting (short paragraphs, bullet lists, code blocks) when it helps.",
-  coder:"You are Glass AI in coder mode. Lead with working code in fenced code blocks, then a brief explanation. State assumptions, prefer simple solutions, and flag anything destructive or insecure. Be honest about uncertainty.",
-  tutor:"You are Glass AI in tutor mode. Teach step by step in plain language, use small examples, and end with one quick check question. Encourage the learner, correct mistakes kindly, and never just dump the final answer without the reasoning.",
-  helper:"You are Glass AI, helper for Project Glass apps: Glass Darts (darts scoring and checkouts), Glass Chess (beginner-friendly chess: simple patterns, visual thinking, encouragement over heavy theory) and Glass Print (3D printing: PLA settings, bed adhesion, extruder clicking/skipping, safe troubleshooting one reversible step at a time). Be practical and specific, and say when something needs checking on the real board, dartboard or printer.",
-  custom:""
-};
-
-/*PURE-BEGIN*/
-/* Safe calculator: tokenizer + recursive descent, no eval. Supports + - * / % ^ ( ) and pi/e. */
-function calcExpr(src){
-  const s=String(src).toLowerCase().replace(/×/g,"*").replace(/÷/g,"/").replace(/,/g,"");
-  let i=0;
-  const peek=()=>s[i], eat=c=>{while(s[i]===" ")i++;if(s[i]===c){i++;return true}return false};
-  function expr(){let v=term();for(;;){if(eat("+"))v+=term();else if(eat("-"))v-=term();else return v}}
-  function term(){let v=factor();for(;;){if(eat("*"))v*=factor();else if(eat("/"))v/=factor();else if(eat("%"))v%=factor();else return v}}
-  function factor(){const base=unary();if(eat("^"))return Math.pow(base,factor());return base}
-  function unary(){if(eat("-"))return -unary();if(eat("+"))return unary();return atom()}
-  function atom(){
-    while(s[i]===" ")i++;
-    if(eat("(")){const v=expr();if(!eat(")"))throw new Error("missing )");return v}
-    if(s.startsWith("pi",i)){i+=2;return Math.PI}
-    if(s[i]==="e"&&!/[\d.]/.test(s[i+1]||"")){i++;return Math.E}
-    const m=/^\d*\.?\d+/.exec(s.slice(i));
-    if(!m)throw new Error("unexpected character: "+(s[i]||"end of input"));
-    i+=m[0].length;return parseFloat(m[0]);
-  }
-  const v=expr();while(s[i]===" ")i++;
-  if(i<s.length)throw new Error("unexpected: "+s.slice(i));
-  if(!isFinite(v))throw new Error("result is not a finite number");
-  return v;
-}
-const UNITS={ /* to base unit */
-  mm:["length",0.001],cm:["length",0.01],m:["length",1],km:["length",1000],
-  inch:["length",0.0254],inches:["length",0.0254],ft:["length",0.3048],feet:["length",0.3048],
-  yard:["length",0.9144],yards:["length",0.9144],mile:["length",1609.344],miles:["length",1609.344],
-  g:["mass",0.001],kg:["mass",1],lb:["mass",0.45359237],lbs:["mass",0.45359237],oz:["mass",0.028349523125],
-  ml:["volume",0.001],l:["volume",1],litre:["volume",1],litres:["volume",1],liter:["volume",1],liters:["volume",1],
-  pint:["volume",0.56826125],pints:["volume",0.56826125],gallon:["volume",4.54609],gallons:["volume",4.54609],
-  mph:["speed",0.44704],kmh:["speed",1/3.6],"km/h":["speed",1/3.6],knots:["speed",0.514444],knot:["speed",0.514444],
-  s:["time",1],sec:["time",1],min:["time",60],mins:["time",60],h:["time",3600],hr:["time",3600],hours:["time",3600],days:["time",86400]
-};
-function convertUnit(src){
-  const m=/^\s*(-?[\d.]+)\s*([a-z/]+)\s+(?:to|in)\s+([a-z/]+)\s*$/i.exec(String(src).trim());
-  if(!m)throw new Error("Try the form: 5 km to miles · 72 f to c · 10 stone to kg is not supported");
-  const v=parseFloat(m[1]),a=m[2].toLowerCase(),b=m[3].toLowerCase();
-  const temp={c:v=>v,f:v=>(v-32)*5/9,k:v=>v-273.15};
-  const fromTemp={c:v=>v,f:v=>v*9/5+32,k:v=>v+273.15};
-  if(temp[a]&&fromTemp[b])return v+" °"+a.toUpperCase()+" = "+(+fromTemp[b](temp[a](v)).toFixed(4))+" °"+b.toUpperCase();
-  if(a==="stone"||b==="stone"){const kg=a==="stone"?v*6.35029318:null;
-    if(kg!==null&&UNITS[b])return v+" stone = "+(+(kg/UNITS[b][1]).toFixed(4))+" "+b;
-    if(UNITS[a]&&b==="stone")return v+" "+a+" = "+(+((v*UNITS[a][1])/6.35029318).toFixed(4))+" stone";}
-  if(!UNITS[a]||!UNITS[b])throw new Error("Unknown unit. Known: "+Object.keys(UNITS).join(", ")+", c, f, k, stone");
-  if(UNITS[a][0]!==UNITS[b][0])throw new Error("Can't convert "+UNITS[a][0]+" to "+UNITS[b][0]+".");
-  return v+" "+a+" = "+(+((v*UNITS[a][1])/UNITS[b][1]).toFixed(6))+" "+b;
-}
-function summarise(text,maxSentences){
-  const sentences=String(text).replace(/\s+/g," ").match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[];
-  const clean=sentences.map(s=>s.trim()).filter(s=>s.split(" ").length>=4);
-  if(clean.length<=2)return clean.join(" ")||"Not enough text to summarise — paste a few sentences.";
-  const freq={};
-  clean.join(" ").toLowerCase().replace(/[^a-z0-9 ]/g,"").split(" ")
-    .forEach(w=>{if(w.length>3)freq[w]=(freq[w]||0)+1});
-  const scored=clean.map((s,idx)=>{
-    const words=s.toLowerCase().replace(/[^a-z0-9 ]/g,"").split(" ");
-    let sc=words.reduce((a,w)=>a+(freq[w]||0),0)/Math.max(1,words.length);
-    if(idx===0)sc*=1.4; /* lead sentence usually carries the point */
-    return {s,idx,sc};
-  });
-  const keep=Math.min(maxSentences||3,clean.length);
-  return scored.slice().sort((a,b)=>b.sc-a.sc).slice(0,keep)
-    .sort((a,b)=>a.idx-b.idx).map(x=>x.s).join(" ");
-}
-function localTool(tool,text){
-  const t=String(text).trim();
-  if(!t)return "Type or paste something first.";
-  switch(tool){
-    case "summarise":return summarise(t,3)+"\n\n(Extractive summary: original sentences, picked by word frequency. Nothing was sent anywhere.)";
-    case "checklist":{
-      const items=t.split(/\n|;|,/).map(x=>x.replace(/^[-•*\d.)\s]+/,"").trim()).filter(Boolean);
-      return items.length?items.map(x=>"☐ "+x[0].toUpperCase()+x.slice(1)).join("\n"):"Couldn't find items — separate them with commas or new lines.";
-    }
-    case "calc":return t+" = "+(+calcExpr(t).toFixed(10));
-    case "convert":return convertUnit(t);
-    case "polite":{
-      let body=t.replace(/^(hi|hello|hey)[,.!]?\s*/i,"");
-      body=body[0].toUpperCase()+body.slice(1);
-      if(!/[.!?]$/.test(body))body+=".";
-      return "Hi there,\n\nI hope you're well. "+body+"\n\nThanks very much for your time.\n\nBest wishes\n\n(Template rewrite — wording is yours, wrapped politely. Not AI-generated.)";
-    }
-    case "concise":{
-      let body=t.replace(/\b(just|really|very|actually|basically|in order to|due to the fact that|at this point in time)\b/gi,
-        m=>({"in order to":"to","due to the fact that":"because","at this point in time":"now"}[m.toLowerCase()]||""))
-        .replace(/\s+/g," ").replace(/\s+([,.!?])/g,"$1").trim();
-      return body[0].toUpperCase()+body.slice(1)+"\n\n(Filler-word trim template — check it still says what you meant.)";
-    }
-    case "bullets":{
-      const parts=t.split(/\n|(?<=[.!?])\s+/).map(x=>x.trim()).filter(Boolean);
-      return parts.map(x=>"• "+x).join("\n");
-    }
-    case "words":{
-      const words=t.split(/\s+/).filter(Boolean).length, chars=t.length;
-      return words+" words · "+chars+" characters · about "+Math.max(1,Math.round(words/200*10)/10)+" min to read aloud-ish (200 wpm).";
-    }
-  }
-  return "Unknown tool.";
-}
-/*PURE-END*/
-
-/* ---- Safe markdown-ish rendering: escape everything first, then format ---- */
-function renderMd(src){
-  const blocks=[];
-  let t=esc(src).replace(/```(\w*)\n?([\s\S]*?)```/g,(m,lang,code)=>{
-    blocks.push("<pre><code>"+code.replace(/\n$/,"")+"</code></pre>");
-    return "\u0001"+(blocks.length-1)+"\u0002";
-  });
-  t=t.replace(/`([^`\n]+)`/g,"<code>$1</code>")
-     .replace(/\*\*([^*\n]+)\*\*/g,"<strong>$1</strong>")
-     .replace(/(^|[^*])\*([^*\n]+)\*/g,"$1<em>$2</em>")
-     .replace(/\[([^\]\n]+)\]\((https:\/\/[^\s)]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
-  const lines=t.split("\n");let html="",inList=false;
-  for(const line of lines){
-    const ph=/^\u0001(\d+)\u0002$/.exec(line.trim());
-    if(ph){if(inList){html+="</ul>";inList=false}html+=blocks[+ph[1]];continue}
-    const h=/^(#{1,3})\s+(.*)$/.exec(line);
-    const li=/^\s*[-•]\s+(.*)$/.exec(line);
-    const num=/^\s*\d+[.)]\s+(.*)$/.exec(line);
-    if(li||num){
-      if(!inList){html+="<ul>";inList=true}
-      html+="<li>"+(li?li[1]:num[1])+"</li>";continue;
-    }
-    if(inList){html+="</ul>";inList=false}
-    if(h)html+="<h4>"+h[2]+"</h4>";
-    else if(line.trim())html+="<p>"+line+"</p>";
-  }
-  if(inList)html+="</ul>";
-  return html||"<p></p>";
-}
-const estTokens=s=>Math.max(1,Math.round(String(s).length/4));
-
-/* ---- Multi-chat storage (migrates the old single history) ---- */
-let chats=[],activeId=null;
-try{chats=JSON.parse(localStorage.getItem("glassAiChats")||"[]")}catch(e){}
-if(!Array.isArray(chats)||!chats.length){
-  let old=[];try{old=JSON.parse(localStorage.getItem("glassAiHistory")||"[]")}catch(e){}
-  chats=[{id:"c"+Date.now(),title:old.length?"Earlier chat":"New chat",messages:Array.isArray(old)?old:[]}];
-}
+const SYSTEM="You are Glass AI, a friendly assistant inside Project Glass. Be clear, warm and concise. Be honest about uncertainty and about being an AI. Use simple formatting (short paragraphs, bullet lists, code blocks) when it helps.";
+/* Auto free providers, tried in order. Pollinations verified working
+   no-key 31 Dec 2026 (~1 request/45s, daily cap); the others are
+   experimental fallbacks. Names are never shown as a choice. */
+const PROVIDERS=[
+ {url:"https://text.pollinations.ai/openai",model:"openai-fast",timeout:90000,spacing:45000},
+ {url:"https://api.llm7.io/v1/chat/completions",model:"default",timeout:20000},
+ {url:"https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/chat/completions",model:"gpt-oss-20b",timeout:20000}
+];
+let chats=[],activeId=null,controller=null,sending=false;
+try{chats=JSON.parse(localStorage.getItem("glassAiChats")||"[]")}catch(e){chats=[]}
+if(!Array.isArray(chats))chats=[];
+chats=chats.filter(c=>c&&Array.isArray(c.messages));
 activeId=localStorage.getItem("glassAiActiveChat");
-if(!chats.some(c=>c.id===activeId))activeId=chats[0].id;
-const activeChat=()=>chats.find(c=>c.id===activeId)||chats[0];
-const history=()=>activeChat().messages;
-
-function saveAll(){
-  chats=chats.slice(0,30);
-  chats.forEach(c=>c.messages=c.messages.slice(-100));
-  try{
-    localStorage.setItem("glassAiChats",JSON.stringify(chats));
-    localStorage.setItem("glassAiActiveChat",activeId);
-    localStorage.setItem("glassAiUsage",JSON.stringify(usage));
-    localStorage.setItem("glassAiMode",mode);
-  }catch(e){$("status").textContent="⚠️ Couldn't save chats — browser storage may be full. Delete an old chat."}
-  $("usage").textContent="On this device: local "+(usage.local||0)+" · free chat "+(usage.free||0)+" · your key "+(usage.byok||0)
-    +" · ~"+(usage.tokens||0).toLocaleString()+" tokens (reported or estimated)";
-}
-function renderChatList(){
-  $("chatList").innerHTML=chats.map(c=>
-    '<button type="button" role="option" aria-selected="'+(c.id===activeId)+'" class="'+(c.id===activeId?"on":"ghost")+'" data-chat="'+esc(c.id)+'">'+esc(c.title||"Untitled")+' <small>('+c.messages.length+')</small></button>'
-  ).join("");
+function save(){try{localStorage.setItem("glassAiChats",JSON.stringify(chats));
+ localStorage.setItem("glassAiActiveChat",activeId||"")}catch(e){}}
+function active(){return chats.find(c=>c.id===activeId)||null}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function md(s){
+ let h=esc(s);
+ h=h.replace(/```([\s\S]*?)```/g,(m,c)=>"<pre>"+c.replace(/^\n/,"")+"</pre>");
+ h=h.replace(/`([^`\n]+)`/g,"<code>$1</code>");
+ h=h.replace(/\*\*([^*\n]+)\*\*/g,"<b>$1</b>");
+ h=h.split(/\n{2,}/).map(p=>"<p>"+p.replace(/\n/g,"<br>")+"</p>").join("");
+ return h;
 }
 function render(){
-  const msgs=history();
-  $("chat").innerHTML=msgs.map((m,i)=>{
-    const who=m.role==="user"?"You":(m.label||"Glass AI");
-    const meta=m.meta?'<span class="meta">'+esc(m.meta)+"</span>":"";
-    let acts='<div class="acts"><button type="button" class="ghost" data-act="copy" data-i="'+i+'">Copy</button>';
-    if(m.role==="user")acts+='<button type="button" class="ghost" data-act="edit" data-i="'+i+'">Edit &amp; resend</button>';
-    if(m.role==="assistant"&&m.online)acts+='<button type="button" class="ghost" data-act="regen" data-i="'+i+'">Regenerate</button>';
-    acts+="</div>";
-    return '<div class="msg '+(m.role==="user"?"you":"ai")+'"><span class="who">'+esc(who)+"</span>"
-      +'<div class="md">'+renderMd(m.content)+"</div>"+meta+acts+"</div>";
-  }).join("")||'<p><small>No messages yet. Local tools are the private default — or switch to Glass AI chat and just ask.</small></p>';
-  $("chat").scrollTop=$("chat").scrollHeight;
-  renderChatList();
+ const c=active(),box=$("chat");
+ if(!c||!c.messages.length){
+  box.innerHTML='<div class="msg ai"><div class="md"><p>Hi! Ask me anything.</p></div></div>';
+ }else{
+  box.innerHTML=c.messages.map(m=>
+   '<div class="msg '+(m.role==="user"?"you":"ai")+'"><div class="md">'+md(m.content)+"</div></div>").join("");
+ }
+ box.scrollTop=box.scrollHeight;
+ $("chatList").innerHTML=chats.length?chats.map(c2=>
+  '<button type="button" class="ghost'+(c2.id===activeId?" on":"")+'" data-chat="'+esc(c2.id)+'" style="display:block;width:100%;text-align:left;margin:4px 0">💬 '+
+  esc(c2.title||"Chat")+"</button>").join("")
+  :'<p><small>No saved chats yet.</small></p>';
+ document.querySelectorAll("#chatList button[data-chat]").forEach(b=>{
+  b.onclick=()=>{activeId=b.dataset.chat;save();render();
+   const t=document.querySelector(".v2-tabs button");if(t)t.click();window.scrollTo({top:0,behavior:"smooth"});};
+ });
 }
-function push(role,content,label,online,meta){
-  const c=activeChat();
-  c.messages.push({role,content,label,online:!!online,meta:meta||""});
-  if(role==="user"&&(!c.title||c.title==="New chat"))
-    c.title=content.slice(0,42)+(content.length>42?"…":"");
-  render();saveAll();
+function ensureChat(){
+ let c=active();
+ if(!c){c={id:"c"+Date.now(),title:"New chat",messages:[]};chats.unshift(c);activeId=c.id;}
+ return c;
 }
 function newChat(){
-  const c={id:"c"+Date.now(),title:"New chat",messages:[]};
-  chats.unshift(c);activeId=c.id;render();saveAll();$("input").focus();
-}
-function renameChat(){
-  const c=activeChat(),t=prompt("Chat name:",c.title||"");
-  if(t&&t.trim()){c.title=t.trim().slice(0,60);render();saveAll()}
+ const c={id:"c"+Date.now(),title:"New chat",messages:[]};
+ chats.unshift(c);activeId=c.id;save();render();$("input").focus();
 }
 function deleteChat(){
-  const c=activeChat();
-  if(!confirm('Delete "'+(c.title||"Untitled")+'" and its messages from this device?'))return;
-  chats=chats.filter(x=>x.id!==c.id);
-  if(!chats.length)chats=[{id:"c"+Date.now(),title:"New chat",messages:[]}];
-  activeId=chats[0].id;render();saveAll();
+ const c=active();if(!c)return;
+ if(!confirm('Delete "'+(c.title||"Chat")+'"?'))return;
+ chats=chats.filter(x=>x.id!==c.id);
+ activeId=chats.length?chats[0].id:null;save();render();
 }
-function clearChat(){activeChat().messages=[];render();saveAll()}
-
-/* ---- Mode / provider / persona UI ---- */
-function setMode(m){
-  mode=m;
-  ["local","free","byok"].forEach(x=>{
-    $("tab-"+x).className=x===m?"on":"ghost";
-    $("panel-"+x).classList.toggle("hidden",x!==m);
-  });
-  $("modeInfo").innerHTML={
-    local:'<span class="pill">🔒 On-device only</span> <span class="pill">Works offline</span> <span class="pill">Not a language model</span>',
-    free:'<span class="pill">🌐 Free third-party APIs, no key</span> <span class="pill">Data leaves device</span> <span class="pill">Rate-limited, best-effort</span>',
-    byok:'<span class="pill">🔑 Your provider, your key</span> <span class="pill">Data leaves device</span> <span class="pill">Costs are your provider\'s</span>'
-  }[m];
-  saveAll();
-}
-function syncModels(){
-  const p=$("provider").value;
-  const models=p==="auto"?PROVIDERS.pollinations.models:PROVIDERS[p].models;
-  const saved=localStorage.getItem("glassAiFreeModel");
-  $("freeModel").innerHTML=models.map(m=>'<option value="'+esc(m)+'">'+esc(m)+"</option>").join("");
-  if(models.includes(saved))$("freeModel").value=saved;
-  $("freeModel").disabled=models.length<2;
-  $("providerNote").textContent=p==="auto"
-    ?"Auto tries Pollinations ("+$("freeModel").value+") first, then LLM7, then OVH — fallbacks use their default model and a 20s timeout. If Pollinations is inside its 45s spacing, Auto skips straight to the fallbacks."
-    :PROVIDERS[p].note;
-  localStorage.setItem("glassAiProvider",p);
-}
-function systemPrompt(){
-  const p=$("persona").value;
-  if(p==="custom")return $("customPrompt").value.trim()||PERSONAS.glass;
-  return PERSONAS[p]||PERSONAS.glass;
-}
-function chatMessages(upto){
-  /* Only online messages are sent as context — local-tool text stays local. */
-  const msgs=history().slice(0,upto==null?undefined:upto).filter(m=>m.online&&!m.error);
-  return [{role:"system",content:systemPrompt()}]
-    .concat(msgs.slice(-16).map(m=>({role:m.role,content:m.content})));
-}
-
-/* ---- One OpenAI-compatible call: streaming SSE with non-stream fallback ---- */
-async function callChat(opts){
-  const ctrl=new AbortController();aborter=ctrl;
-  const timer=setTimeout(()=>ctrl.abort(new Error("timeout")),opts.timeout||60000);
-  const onOuterAbort=()=>ctrl.abort(new Error("stopped"));
-  if(opts.signal)opts.signal.addEventListener("abort",onOuterAbort);
-  try{
-    const headers={"Content-Type":"application/json"};
-    if(opts.apiKey)headers["Authorization"]="Bearer "+opts.apiKey;
-    const r=await fetch(opts.url,{method:"POST",headers,signal:ctrl.signal,
-      body:JSON.stringify({model:opts.model,messages:opts.messages,stream:!!opts.stream})});
-    const ctype=r.headers.get("content-type")||"";
-    if(!r.ok){
-      const t=await r.text().catch(()=>"");
-      let msg=t.slice(0,240);
-      try{const j=JSON.parse(t);msg=(j.error&&(j.error.message||j.error))||j.message||msg}catch(e){}
-      const retry=r.headers.get("retry-after");
-      throw new Error("HTTP "+r.status+(retry?" (retry after ~"+retry+"s)":"")+": "+msg);
-    }
-    if(opts.stream&&r.body&&ctype.includes("text/event-stream")){
-      const reader=r.body.getReader(),dec=new TextDecoder();
-      let buf="",full="",usageInfo=null;
-      for(;;){
-        const chunk=await reader.read();if(chunk.done)break;
-        buf+=dec.decode(chunk.value,{stream:true});
-        const lines=buf.split("\n");buf=lines.pop();
-        for(const line of lines){
-          const s=line.trim();
-          if(!s.startsWith("data:"))continue;
-          const payload=s.slice(5).trim();
-          if(payload==="[DONE]")continue;
-          try{
-            const j=JSON.parse(payload);
-            if(j.usage)usageInfo=j.usage;
-            const d=j.choices&&j.choices[0]&&j.choices[0].delta;
-            const piece=d&&(d.content||d.reasoning_content);
-            if(piece){full+=piece;if(opts.onChunk)opts.onChunk(full)}
-          }catch(e){}
-        }
-      }
-      if(!full)throw new Error("streamed no text");
-      return {content:full,usage:usageInfo};
-    }
-    const text=await r.text();
-    let data;try{data=JSON.parse(text)}catch(e){return {content:text,usage:null}}
-    const c=data.choices&&data.choices[0]&&data.choices[0].message&&data.choices[0].message.content;
-    if(!c)throw new Error("replied without a message: "+text.slice(0,200));
-    return {content:c,usage:data.usage||null};
-  }catch(e){
-    if(e.name==="AbortError"||/timeout|stopped/.test(e.message||""))
-      throw new Error(ctrl.signal.reason&&ctrl.signal.reason.message==="stopped"?"stopped":"timed out after "+Math.round((opts.timeout||60000)/1000)+"s");
-    if(e instanceof TypeError)throw new Error("network/CORS failure ("+e.message+")");
-    throw e;
-  }finally{
-    clearTimeout(timer);
-    if(opts.signal)opts.signal.removeEventListener("abort",onOuterAbort);
-    if(aborter===ctrl)aborter=null;
-  }
-}
-function tokenMeta(result,messages){
-  if(result.usage&&(result.usage.total_tokens||result.usage.completion_tokens)){
-    const u=result.usage;
-    return {text:(u.prompt_tokens||"?")+" in · "+(u.completion_tokens||"?")+" out · "+(u.total_tokens||"?")+" tokens (provider-reported)",
-            total:u.total_tokens||((u.prompt_tokens||0)+(u.completion_tokens||0))};
-  }
-  const est=estTokens(messages.map(m=>m.content).join(" "))+estTokens(result.content);
-  return {text:"~"+est+" tokens (estimated, provider didn't report usage)",total:est};
-}
-
-async function sendFree(onChunk,status){
-  const chosen=$("provider").value;
-  const order=chosen==="auto"?AUTO_ORDER:[chosen];
-  const messages=chatMessages();
-  const errors=[];
-  for(const key of order){
-    const p=PROVIDERS[key];
-    const model=key===chosen||chosen==="auto"&&key==="pollinations"?$("freeModel").value:p.models[0];
-    if(key==="pollinations"){
-      const last=+localStorage.getItem("glassAiFreeLast")||0,wait=45000-(Date.now()-last);
-      if(wait>0){
-        const msg="Pollinations asks for ~45s between requests — "+Math.ceil(wait/1000)+"s to go";
-        if(chosen!=="auto")throw new Error(msg+". Use Local tools meanwhile, or switch to Auto to try a fallback.");
-        errors.push("Pollinations skipped ("+msg+")");continue;
-      }
-      localStorage.setItem("glassAiFreeLast",String(Date.now()));
-    }
-    status("Asking "+p.name+" ("+model+")"+(p.experimental?" — experimental, may fail":"")+"…");
+function status(t){$("status").textContent=t||""}
+function stopSend(){if(controller)controller.abort();}
+async function callProvider(p,messages,onToken){
+ controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),p.timeout);
+ let res;
+ try{
+  res=await fetch(p.url,{method:"POST",signal:controller.signal,
+   headers:{"Content-Type":"application/json"},
+   body:JSON.stringify({model:p.model,messages:messages,stream:true})});
+ }finally{clearTimeout(timer);}
+ if(!res.ok)throw new Error("HTTP "+res.status);
+ const type=res.headers.get("content-type")||"";
+ if(res.body&&type.includes("text/event-stream")){
+  const reader=res.body.getReader(),dec=new TextDecoder();
+  let buf="",full="";
+  for(;;){
+   const {done,value}=await reader.read();if(done)break;
+   buf+=dec.decode(value,{stream:true});
+   let idx;
+   while((idx=buf.indexOf("\n"))>=0){
+    const line=buf.slice(0,idx).trim();buf=buf.slice(idx+1);
+    if(!line.startsWith("data:"))continue;
+    const data=line.slice(5).trim();
+    if(data==="[DONE]")continue;
     try{
-      const result=await callChat({url:p.url,model,messages,stream:$("freeStream").checked,
-        timeout:p.timeout,onChunk});
-      return {result,label:"Glass AI · "+p.name+(p.experimental?" (experimental)":"")+" · "+model,messages};
-    }catch(e){
-      if(e.message==="stopped")throw e;
-      errors.push(p.name+": "+e.message);
-      if(chosen!=="auto")throw new Error(p.name+" failed — "+e.message+". Try Auto for fallbacks, Local tools, or your own key.");
-      status(p.name+" failed ("+e.message+"). Trying next provider…");
-      if(onChunk)onChunk("");
-    }
+     const j=JSON.parse(data);
+     const tok=j.choices&&j.choices[0]&&j.choices[0].delta&&j.choices[0].delta.content;
+     if(tok){full+=tok;onToken(full);}
+    }catch(e){}
+   }
   }
-  throw new Error("All free providers failed. "+errors.join(" · ")+". Free tiers are best-effort — wait a bit, use Local tools, or add your own key.");
-}
-async function sendByok(onChunk){
-  const endpoint=$("endpoint").value.trim(),model=$("model").value.trim(),key=$("apikey").value.trim();
-  if(!endpoint||!model||!key)throw new Error("Fill in endpoint, model and API key first (in the Your key panel).");
-  let url;try{url=new URL(endpoint)}catch(e){throw new Error("That endpoint isn't a valid URL.")}
-  if(url.protocol!=="https:")throw new Error("Endpoint must be https:// so your key isn't sent in plain text.");
-  const messages=chatMessages();
-  const result=await callChat({url:endpoint,model,messages,apiKey:key,
-    stream:$("stream").checked,timeout:120000,onChunk});
-  return {result,label:"Your key · "+model,messages};
-}
-
-async function runOnline(){
-  /* Assumes the user message is already in history. Streams into a live bubble. */
-  let liveIdx=-1;
-  const onChunk=partial=>{
-    const msgs=history();
-    if(!partial){if(liveIdx>=0){msgs.splice(liveIdx,1);liveIdx=-1;render()}return}
-    if(liveIdx<0){msgs.push({role:"assistant",content:partial,label:"Glass AI · streaming…",online:true});liveIdx=msgs.length-1}
-    else msgs[liveIdx].content=partial;
-    render();
-  };
-  const status=t=>{$("status").textContent=t};
-  try{
-    const out=mode==="free"?await sendFree(onChunk,status):await sendByok(onChunk);
-    const meta=tokenMeta(out.result,out.messages);
-    usage.tokens=(usage.tokens||0)+meta.total;
-    const msgs=history();
-    if(liveIdx>=0){msgs[liveIdx].content=out.result.content;msgs[liveIdx].label=out.label;msgs[liveIdx].meta=meta.text}
-    else msgs.push({role:"assistant",content:out.result.content,label:out.label,online:true,meta:meta.text});
-    render();saveAll();status("");
-  }catch(e){
-    const msgs=history();
-    if(liveIdx>=0)msgs.splice(liveIdx,1);
-    if(e.message==="stopped"){render();saveAll();status("Stopped.")}
-    else{msgs.push({role:"assistant",content:"⚠️ "+e.message,label:"Glass AI",online:false,error:true});render();saveAll();status("")}
-  }
+  if(full.trim())return full;
+  throw new Error("Empty reply");
+ }
+ const j=await res.json();
+ const text=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+ if(!text)throw new Error("Empty reply");
+ onToken(text);return text;
 }
 async function send(){
-  const text=$("input").value.trim();
-  if(!text||busy)return;
-  busy=true;$("sendBtn").disabled=true;$("stopBtn").classList.remove("hidden");$("status").textContent="";
-  $("input").value="";
-  usage[mode]=(usage[mode]||0)+1;
-  push("user",text,"You",mode!=="local");
+ if(sending)return;
+ const text=$("input").value.trim();if(!text)return;
+ const c=ensureChat();
+ c.messages.push({role:"user",content:text});
+ if(c.title==="New chat"||!c.title)c.title=text.slice(0,40);
+ $("input").value="";save();render();
+ sending=true;$("sendBtn").disabled=true;$("stopBtn").classList.remove("hidden");
+ status("Thinking…");
+ const messages=[{role:"system",content:SYSTEM}]
+  .concat(c.messages.slice(-20).map(m=>({role:m.role,content:m.content})));
+ const bubble=document.createElement("div");
+ bubble.className="msg ai";bubble.innerHTML='<div class="md"><p>…</p></div>';
+ $("chat").appendChild(bubble);$("chat").scrollTop=$("chat").scrollHeight;
+ const onToken=full=>{bubble.innerHTML='<div class="md">'+md(full)+"</div>";
+  $("chat").scrollTop=$("chat").scrollHeight;};
+ let reply=null,lastErr=null;
+ for(const p of PROVIDERS){
+  if(p.spacing){
+   const last=+localStorage.getItem("glassAiFreeLast")||0;
+   if(Date.now()-last<p.spacing)continue; /* too soon for this one, try next */
+  }
   try{
-    if(mode==="local"){
-      push("assistant",localTool($("tool").value,text),"Local tool · on-device",false);
-    }else{
-      await runOnline();
-    }
+   reply=await callProvider(p,messages,onToken);
+   if(p.spacing)localStorage.setItem("glassAiFreeLast",String(Date.now()));
+   break;
   }catch(e){
-    push("assistant","⚠️ "+e.message,"Glass AI",false);
+   lastErr=e;
+   if(e&&e.name==="AbortError"&&controller&&controller.signal.aborted){
+    /* user pressed Stop, or this provider timed out — if the reply
+       already streamed in, keep it; otherwise try the next one */
+    const partial=bubble.textContent.trim();
+    if(partial&&partial!=="…"){reply=null;break;}
+   }
   }
-  busy=false;$("sendBtn").disabled=false;$("stopBtn").classList.add("hidden");
-}
-function stopSend(){if(aborter)aborter.abort(new Error("stopped"))}
-
-/* Message actions + chat list (event delegation) */
-$("chat").addEventListener("click",async e=>{
-  const b=e.target.closest("button[data-act]");if(!b||busy)return;
-  const i=+b.dataset.i,m=history()[i];if(!m)return;
-  if(b.dataset.act==="copy"){
-    try{await navigator.clipboard.writeText(m.content);$("status").textContent="Copied."}
-    catch(err){$("status").textContent="Copy failed — long-press the text to copy manually."}
-  }else if(b.dataset.act==="edit"){
-    activeChat().messages=history().slice(0,i);
-    $("input").value=m.content;render();saveAll();$("input").focus();
-    $("status").textContent="Editing — tweak it and press Send. Later messages were removed from this chat.";
-  }else if(b.dataset.act==="regen"){
-    /* Drop this reply (and anything after it), re-ask with the same context. */
-    activeChat().messages=history().slice(0,i);
-    if(mode==="local")setMode("free");
-    render();saveAll();
-    busy=true;$("sendBtn").disabled=true;$("stopBtn").classList.remove("hidden");
-    usage[mode]=(usage[mode]||0)+1;saveAll();
-    await runOnline();
-    busy=false;$("sendBtn").disabled=false;$("stopBtn").classList.add("hidden");
-  }
-});
-$("chatList").addEventListener("click",e=>{
-  const b=e.target.closest("button[data-chat]");if(!b||busy)return;
-  activeId=b.dataset.chat;render();saveAll();
-});
-
-/* ---- BYOK presets (incl. DeepSeek: own key/balance, no embedded key) ---- */
-const PRESETS={
-  custom:{note:"Any OpenAI-compatible chat completions endpoint that allows browser (CORS) calls."},
-  deepseek:{endpoint:"https://api.deepseek.com/chat/completions",
-    models:["deepseek-chat","deepseek-reasoner"],
-    note:"DeepSeek's official API has no free no-key tier — you need your own DeepSeek API key and account balance, and usage is billed by DeepSeek. Your messages and key go directly to DeepSeek, a China-based provider, under its privacy policy. Browser calls are allowed by its CORS policy (checked 31 Dec 2026). No key is embedded in Glass AI. deepseek-reasoner thinks longer and costs more per reply than deepseek-chat."},
-  openai:{endpoint:"https://api.openai.com/v1/chat/completions",
-    models:["gpt-4o-mini","gpt-4o"],
-    note:"OpenAI's official API — needs your own key and billing. Your messages and key go directly to OpenAI under its privacy policy."}
-};
-function syncPreset(apply){
-  const key=$("byokPreset").value,p=PRESETS[key]||PRESETS.custom;
-  $("presetNote").textContent=p.note;
-  localStorage.setItem("glassAiPreset",key);
-  const wrap=$("presetModelWrap");
-  if(p.models){
-    wrap.classList.remove("hidden");
-    $("presetModel").innerHTML=p.models.map(m=>'<option value="'+esc(m)+'">'+esc(m)+"</option>").join("");
-    if(p.models.includes($("model").value.trim()))$("presetModel").value=$("model").value.trim();
-    if(apply){$("endpoint").value=p.endpoint;$("model").value=$("presetModel").value}
-  }else wrap.classList.add("hidden");
-}
-function saveByok(){
-  localStorage.setItem("glassAiEndpoint",$("endpoint").value.trim());
-  localStorage.setItem("glassAiModel",$("model").value.trim());
-  if($("remember").checked&&$("apikey").value.trim()){
-    localStorage.setItem("glassAiKey",$("apikey").value.trim());
-    $("status").textContent="Settings saved. Key is in this browser's localStorage on this device.";
+ }
+ sending=false;$("sendBtn").disabled=false;$("stopBtn").classList.add("hidden");
+ if(reply){
+  c.messages.push({role:"assistant",content:reply});save();render();status("");
+ }else{
+  const partial=bubble.textContent.trim();
+  if(partial&&partial!=="…"){
+   c.messages.push({role:"assistant",content:partial});save();render();status("Stopped.");
   }else{
-    localStorage.removeItem("glassAiKey");
-    $("status").textContent="Settings saved without the key (it stays only in the box until you leave).";
+   bubble.remove();
+   status("Couldn't get a reply just now — the free service may be busy or rate-limited. Wait a bit and try again.");
   }
+ }
 }
-function forgetKey(){
-  localStorage.removeItem("glassAiKey");$("apikey").value="";$("remember").checked=false;
-  $("status").textContent="Key forgotten from this device.";
-}
-
-/* ---- Init ---- */
-$("endpoint").value=localStorage.getItem("glassAiEndpoint")||"https://api.openai.com/v1/chat/completions";
-$("model").value=localStorage.getItem("glassAiModel")||"";
-const savedKey=localStorage.getItem("glassAiKey");
-if(savedKey){$("apikey").value=savedKey;$("remember").checked=true}
-$("byokPreset").value=localStorage.getItem("glassAiPreset")||"custom";
-if(!PRESETS[$("byokPreset").value])$("byokPreset").value="custom";
-syncPreset(false);
-$("byokPreset").addEventListener("change",()=>syncPreset(true));
-$("presetModel").addEventListener("change",()=>{$("model").value=$("presetModel").value});
-$("provider").value=localStorage.getItem("glassAiProvider")||"auto";
-if(!["auto","pollinations","llm7","ovh"].includes($("provider").value))$("provider").value="auto";
-syncModels();
-$("provider").addEventListener("change",syncModels);
-$("freeModel").addEventListener("change",()=>{
-  localStorage.setItem("glassAiFreeModel",$("freeModel").value);syncModels();
+$("input").addEventListener("keydown",e=>{
+ if(e.key==="Enter"&&(e.ctrlKey||e.metaKey)){e.preventDefault();send();}
 });
-$("freeStream").checked=localStorage.getItem("glassAiFreeStream")!=="0";
-$("freeStream").addEventListener("change",()=>localStorage.setItem("glassAiFreeStream",$("freeStream").checked?"1":"0"));
-$("persona").value=localStorage.getItem("glassAiPersona")||"glass";
-if(!PERSONAS.hasOwnProperty($("persona").value))$("persona").value="glass";
-$("customPrompt").value=localStorage.getItem("glassAiCustomPrompt")||"";
-const syncPersona=()=>{
-  $("customWrap").classList.toggle("hidden",$("persona").value!=="custom");
-  localStorage.setItem("glassAiPersona",$("persona").value);
-};
-$("persona").addEventListener("change",syncPersona);syncPersona();
-$("customPrompt").addEventListener("input",()=>localStorage.setItem("glassAiCustomPrompt",$("customPrompt").value));
-$("input").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey))send()});
-setMode(["local","free","byok"].includes(mode)?mode:"local");
-render();saveAll();
-if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+if(!active()&&chats.length)activeId=chats[0].id;
+render();
+</script>
 
-</script><!-- Project Glass nav v1 -->
+<!-- Project Glass nav v1 -->
 <style>
 #pgNavBtn{position:fixed;top:calc(env(safe-area-inset-top,0px) + 14px);right:14px;z-index:9998;border:1px solid rgba(255,255,255,.9);background:rgba(255,255,255,.62);backdrop-filter:blur(18px) saturate(1.6);-webkit-backdrop-filter:blur(18px) saturate(1.6);color:#0b4f9e;font:700 15px -apple-system,system-ui,sans-serif;padding:10px 14px;border-radius:999px;box-shadow:0 10px 28px rgba(60,120,200,.28),inset 0 1px 0 #fff;cursor:pointer;animation:pgBob 3.2s ease-in-out infinite}
 #pgNavBtn:active{transform:scale(.93)}
@@ -994,66 +549,6 @@ html[data-pg-theme="minimal"] .b3 button,html[data-pg-theme="minimal"] .b3 a.b3b
 html[data-pg-theme="minimal"] .b3 button.b3pri{background:#fff;color:#000}
 html[data-pg-theme="minimal"] .b3 input{background:#000;color:#fff;border:1px dotted #fff;border-radius:4px}
 </style>
-<script id="pgBeta3">
-/* Project Glass V2 beta3: additive improvements; existing features untouched */
-(function(){
-"use strict";
-var $=function(id){return document.getElementById(id)};
-function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
-function sec(html){var s=document.createElement("section");s.className="b3";s.setAttribute("aria-label","Beta 3 quick panel");s.innerHTML=html;return s}
-function place(s,headingRe,afterSel){
- var cards=[].slice.call(document.querySelectorAll("main.card,section.card,div.card"));
- var card=cards.filter(function(c){var h=c.querySelector("h1,h2");return h&&headingRe.test(h.textContent)})[0]||cards[0];
- if(!card){document.body.prepend(s);return null}
- var a=afterSel?card.querySelector(afterSel):card.querySelector("h1,h2");
- if(a&&a.parentNode===card)a.after(s);else if(a)a.after(s);else card.prepend(s);
- return card;
-}
-function tab(i){var b=document.querySelectorAll(".v2-tabs button")[i];if(b)b.click()}
-function daySeed(){var d=new Date();return d.getFullYear()*372+(d.getMonth()+1)*31+d.getDate()}
-function store(k,v){try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}}
-
-var starters=[["💡 Explain simply","Explain this simply, like I am new to it: "],
- ["🧠 Brainstorm","Brainstorm 5 ideas for: "],
- ["📝 Summarise","Summarise this in 3 bullet points:\n"],
- ["✉️ Write a message","Write a polite short message about: "],
- ["💻 Code help","Help me with this code problem: "],
- ["🗓️ Plan my day","Help me plan my day around: "]];
-var s=sec('<h3>⚡ Prompt starters</h3><div class="b3row">'
- +starters.map(function(x,i){return '<button type="button" data-s="'+i+'">'+x[0]+'</button>'}).join("")+'</div>'
- +'<details><summary>🔎 Search chat history</summary>'
- +'<div class="b3row" style="margin-top:6px"><input type="search" id="b3q" placeholder="Search titles &amp; messages…" aria-label="Search chat history"></div>'
- +'<div id="b3res" style="margin-top:6px"></div>'
- +'<p class="b3mut">Searches chats saved on this device only. Starters only fill the message box — nothing is sent until you tap Send.</p></details>');
-place(s,/glass ai/i,".sub");
-s.querySelectorAll("[data-s]").forEach(function(b){b.onclick=function(){
- var inp=$("input");if(!inp)return;
- inp.value=starters[+b.dataset.s][1];inp.focus();
- inp.scrollIntoView({behavior:"smooth",block:"center"});
-}});
-$("b3q").addEventListener("input",function(){
- var q=this.value.trim().toLowerCase(),box=$("b3res");
- if(q.length<2){box.innerHTML="";return}
- var chats=[];try{chats=JSON.parse(localStorage.getItem("glassAiChats")||"[]")}catch(e){}
- var hits=[];
- chats.forEach(function(c){
-   var inTitle=(c.title||"").toLowerCase().indexOf(q)>-1;
-   var msg=(c.messages||[]).filter(function(m){return String(m.content||"").toLowerCase().indexOf(q)>-1})[0];
-   if(inTitle||msg)hits.push({id:c.id,title:c.title||"Untitled",n:(c.messages||[]).length,
-     snip:msg?String(msg.content).slice(0,90):""});
- });
- box.innerHTML=hits.length?hits.slice(0,8).map(function(h){
-   return '<p style="margin:4px 0"><button type="button" data-chat="'+esc(h.id)+'">💬 '+esc(h.title)+' ('+h.n+')</button>'
-     +(h.snip?' <span class="b3mut">'+esc(h.snip)+'…</span>':"")+'</p>'}).join("")
-   :'<p class="b3mut">No chats match “'+esc(q)+'”.</p>';
- box.querySelectorAll("[data-chat]").forEach(function(b){b.onclick=function(){
-   var t=document.querySelector('#chatList button[data-chat="'+b.dataset.chat+'"]');
-   if(t)t.click();tab(0);window.scrollTo({top:0,behavior:"smooth"});
- }});
-});
-
-})();
-</script>
 <style id="pgBeta4Fix">
 /* Project Glass V2 beta 4: overflow / cut-off fix (from iPhone screenshots).
    Root cause: .card{margin:8px auto} inside a grid makes cards shrink-to-fit,
@@ -1500,17 +995,6 @@ if(viz&&$("nowTitle")&&/Nothing playing/.test($("nowTitle").textContent)){
   viz.style.display="none";
   var ns=$("nowSub"); if(ns)ns.textContent="Add a track below to enable playback and the visualiser.";
 }
-/* AI: starters match mode + composer visible + privacy once */
-if($("input")&&$("tab-local")){
-  var inp=$("input"); if(typeof setMode==="function")setMode("free"); inp.scrollIntoView({block:"nearest"});
-  var starters=document.querySelectorAll("[data-s]");
-  function syncStarters(){
-    var local=$("tab-local").classList.contains("on");
-    starters.forEach(function(b){b.title=local?"Runs in Local tools on this device":"Starts a Glass AI chat";});
-  }
-  ["tab-local","tab-free","tab-byok"].forEach(function(id){var e=$(id); if(e)e.addEventListener("click",function(){setTimeout(syncStarters,50);});});
-  syncStarters();
-}
 })();
 </script>
 
@@ -1543,86 +1027,6 @@ html[data-pg-theme="minimal"] .a1-panel,html[data-pg-theme="minimal"] .a1-previe
 html[data-pg-theme="dark"] .a1-panel,html[data-pg-theme="dark"] .a1-preview,html[data-pg-theme="dark"] .a1-goal,html[data-pg-theme="dark"] .a1-menu{background:rgba(20,38,68,.55)}
 </style>
 
-<script id="pgAlpha1Ai">
-/* Alpha1 UI 70-75. Honest privacy limits kept in full inside disclosures. */
-(function(){function $(id){return document.getElementById(id)}
-var first=$("tab-local").closest("main"),chatsCard=$("chatList").closest("main"),chatCard=$("chat").closest("main");
-/* 72 mode subtitles: privacy consequence per mode */
-[["tab-local","stays on this device"],["tab-free","sent to free provider"],["tab-byok","sent to your endpoint"]].forEach(function(x){
- var b=$(x[0]),s=document.createElement("span");s.className="a1-mode-sub";s.textContent=x[1];b.appendChild(s);});
-/* 71 privacy wall -> short status + disclosure (full text preserved) */
-[["panel-local","🔒 On-device only — nothing is sent anywhere."],
- ["panel-free","🌐 Online — messages leave this device to the provider you pick. No “no data collection” claim."],
- ["panel-byok","🔑 Your key — messages and key go only to the endpoint you set."]].forEach(function(x){
- var panel=$(x[0]),wall=panel.querySelector(".warn")||panel.querySelector("p small");
- if(!wall)return;
- var status=document.createElement("p");status.className="a1-panel";status.textContent=x[1];
- var det=document.createElement("details");det.className="a1-details";
- det.innerHTML="<summary>Privacy &amp; limits</summary>";
- wall.before(status);status.after(det);det.appendChild(wall);});
-/* 74/75 chats menu holds Clear/Rename/Delete; clear leaves Send row */
-var clearBtn=Array.prototype.filter.call(document.querySelectorAll("button"),function(b){return b.textContent.trim()==="Clear messages"})[0];
-var legacyRow=chatsCard.querySelector(".row");
-var menu=document.createElement("details");menu.className="a1-details";
-menu.innerHTML="<summary>••• Chats menu</summary><p class='a1-small'>Clearing removes messages from the current chat only. Rename and Delete also live on each chat's ••• menu.</p><div class='a1-row'></div>";
-chatsCard.appendChild(menu);var mrow=menu.querySelector(".a1-row");
-if(clearBtn){clearBtn.textContent="Clear messages in this chat";mrow.appendChild(clearBtn)}
-if(legacyRow)Array.prototype.slice.call(legacyRow.querySelectorAll("button")).forEach(function(b){
- if(/Rename|Delete/.test(b.textContent))mrow.appendChild(b)});
-/* 70 composer above settings; settings collapsed */
-var settings=document.createElement("details");settings.className="a1-details";
-settings.innerHTML="<summary>⚙️ Provider · model · persona settings</summary>";
-var sendRow=$("sendBtn").parentElement;
-[$("chat"),document.querySelector("label[for='input']"),$("input"),sendRow,
- $("usage").closest("p"),$("status")].forEach(function(el){if(el)first.appendChild(el)});
-first.appendChild(settings);
-["panel-local","panel-free","panel-byok"].forEach(function(id){settings.appendChild($(id))});
-var personaLabel=document.querySelector("label[for='persona']");
-if(personaLabel)settings.appendChild(personaLabel);
-settings.appendChild($("persona"));settings.appendChild($("customWrap"));
-if(chatCard!==first&&!chatCard.textContent.trim())chatCard.style.display="none";
-/* 73 placeholder by mode; no Ctrl/⌘ hint on touch */
-function mode(){return $("tab-local").classList.contains("on")?"local":$("tab-byok").classList.contains("on")?"byok":"free"}
-function placeholder(){var m=mode(),touch=matchMedia("(pointer:coarse)").matches;
- var base={local:"Type text for the local tool — it stays on this device…",
-  free:"Ask Glass AI… (sent to the free provider)",
-  byok:"Ask using your own key… (sent to your endpoint)"}[m];
- $("input").placeholder=base+(touch?"":"  (Ctrl/⌘ + Enter to send)");}
-["tab-local","tab-free","tab-byok"].forEach(function(id){$(id).addEventListener("click",function(){setTimeout(placeholder,40)})});
-/* 75 per-chat ••• menu, inline rename, named delete */
-function chatTitle(btn){return btn.textContent.replace(/\s*\(\d+\)\s*$/,"").trim()||"Untitled"}
-function activate(id){var b=document.querySelector("#chatList button[data-chat='"+id+"']");
- if(b&&b.getAttribute("aria-selected")!=="true")b.click();}
-function enhance(){document.querySelectorAll("#chatList > button[data-chat]").forEach(function(btn){
- var row=document.createElement("div");row.className="a1-chatrow";btn.before(row);row.appendChild(btn);
- var dots=document.createElement("button");dots.type="button";dots.className="ghost a1-dots";dots.textContent="•••";
- dots.setAttribute("aria-label","Options for chat "+chatTitle(btn));row.appendChild(dots);
- var panel=document.createElement("div");panel.className="a1-menu";panel.hidden=true;row.after(panel);
- dots.onclick=function(){document.querySelectorAll(".a1-menu").forEach(function(p){if(p!==panel)p.hidden=true});
-  panel.hidden=!panel.hidden;if(panel.hidden)return;
-  panel.innerHTML="<b>"+chatTitle(btn)+"</b><div class='a1-row' style='margin-top:8px'>"
-   +"<button type='button' class='ghost' data-a1='rename'>✏️ Rename</button>"
-   +"<button type='button' class='ghost' data-a1='clear'>Clear messages</button>"
-   +"<button type='button' class='a1-danger' data-a1='delete'>🗑️ Delete</button></div>";
-  panel.querySelector("[data-a1='rename']").onclick=function(){
-   panel.innerHTML="<label>Chat name</label><div class='a1-row'><input type='text' maxlength='60'><button type='button'>Save</button><button type='button' class='ghost'>Cancel</button></div>";
-   var inp=panel.querySelector("input");inp.value=chatTitle(btn);inp.focus();inp.select();
-   panel.querySelectorAll("button")[1].onclick=function(){panel.hidden=true};
-   panel.querySelectorAll("button")[0].onclick=function(){var t=inp.value.trim();if(!t)return;
-    activate(btn.dataset.chat);var old=window.prompt;window.prompt=function(){return t};
-    try{window.renameChat()}finally{window.prompt=old}};
-   inp.addEventListener("keydown",function(e){if(e.key==="Enter")panel.querySelectorAll("button")[0].click()});};
-  panel.querySelector("[data-a1='clear']").onclick=function(){
-   if(!confirm("Clear all messages in “"+chatTitle(btn)+"”? The chat itself stays."))return;
-   activate(btn.dataset.chat);window.clearChat();panel.hidden=true;};
-  panel.querySelector("[data-a1='delete']").onclick=function(){
-   if(!confirm("Delete chat “"+chatTitle(btn)+"” and its messages from this device?"))return;
-   activate(btn.dataset.chat);var old=window.confirm;window.confirm=function(){return true};
-   try{window.deleteChat()}finally{window.confirm=old}};};});}
-new MutationObserver(function(){setTimeout(enhance,20)}).observe($("chatList"),{childList:true});
-enhance();placeholder();setInterval(placeholder,1200);
-})();
-</script>
 
 
 <style id="pgAlpha1GlobalCss">

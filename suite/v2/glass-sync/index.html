@@ -11,7 +11,7 @@
 </head><body><main data-rc-tabs="Export|Import|More">
 <section data-rc-page><h1>🔄 Glass Sync</h1><p class="sub">Move your Project Glass data between devices — no account, no server. You carry the file/code.</p>
 <div class="card"><p id="summary"></p><div class="row"><button class="primary" id="dl">⬇ Download backup (.json)</button><button id="copy">Copy code</button><button id="qrBtn">Show QR</button></div>
-<div id="qr" style="text-align:center;margin-top:10px"></div><p class="muted"><small>QR only fits small backups; big ones need the file. QR is generated on-device (library loads from CDN first time, needs internet once).</small></p></div></section>
+<div id="qr" style="text-align:center;margin-top:10px"></div><p class="muted"><small>QR only fits tiny backups (about 200 characters); bigger ones need the file. QR is made on this device, offline.</small></p></div></section>
 <section data-rc-page><h1>Import</h1><div class="card"><input type="file" id="file" accept=".json,application/json">
 <label>…or paste a sync code</label><textarea id="paste" placeholder="Paste backup JSON…"></textarea>
 <div class="row"><button class="primary" id="imp">Import (replace matching data)</button></div><p id="msg" class="muted"></p>
@@ -20,7 +20,7 @@
 <button class="danger" id="wipeAll">Erase all Project Glass data on this device</button></div></section>
 
 <p class="muted" style="text-align:center"><small>Glass Sync · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
-<script src="../glass-rc.js"></script><script>
+<script src="../glass-rc.js"></script><script src="../glass-codes/qrcode.js"></script><script>
 function $(i){return document.getElementById(i)}
 function bundle(){var o={app:'Project Glass',version:'V1 RC',exported:new Date().toISOString(),data:{}};
  for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k.indexOf('pg-')===0)o.data[k]=localStorage.getItem(k)}return o}
@@ -29,10 +29,9 @@ function render(){var b=bundle(),n=Object.keys(b.data).length,bytes=JSON.stringi
  $('keys').innerHTML=Object.keys(b.data).sort().map(function(k){return '<div class="item"><span>'+RC.esc(k)+'</span><small>'+b.data[k].length+' chars</small></div>'}).join('')||'<p class="muted">No data yet.</p>'}
 $('dl').onclick=function(){RC.download('project-glass-backup.json',new Blob([JSON.stringify(bundle(),null,1)],{type:'application/json'}))};
 $('copy').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText(JSON.stringify(bundle())).then(function(){RC.toast('Sync code copied')})};
-$('qrBtn').onclick=function(){var s=JSON.stringify(bundle());if(s.length>1800){RC.toast('Too big for QR — use the file');return}
- var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js';
- sc.onload=function(){QRCode.toCanvas(s,{width:260},function(e,c){if(!e){$('qr').innerHTML='';$('qr').appendChild(c)}})};
- sc.onerror=function(){RC.toast('QR library needs internet first time')};document.body.appendChild(sc)};
+$('qrBtn').onclick=function(){var s=JSON.stringify(bundle());
+ try{var c=GlassQR.toCanvas(s,{width:260,margin:2});$('qr').innerHTML='';$('qr').appendChild(c)}
+ catch(e){RC.toast('Too big for QR — use the file')}};
 function doImport(text){try{var b=JSON.parse(text);if(!b.data)throw 0;var n=0;
  Object.keys(b.data).forEach(function(k){if(k.indexOf('pg-')===0){localStorage.setItem(k,b.data[k]);n++}});
  $('msg').textContent='Imported '+n+' items ✓ Reopen apps to see them.';RC.applyTheme();render()}catch(e){$('msg').textContent='That backup could not be read.'}}
