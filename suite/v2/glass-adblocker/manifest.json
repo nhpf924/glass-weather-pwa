@@ -1,0 +1,25 @@
+{
+ "name": "Glass Ad Blocker \u00b7 Project Glass V2",
+ "short_name": "Glass Ad Blocker",
+ "id": ".",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "background_color": "#bfe3ff",
+ "theme_color": "#9fd0ff",
+ "lang": "en-GB",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "192x192 512x512",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "../../apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

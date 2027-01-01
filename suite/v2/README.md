@@ -1,3 +1,4 @@
+Beta 7: true transparent Liquid Glass (floating clear capsules, neutral tint, specular rims; Light+Dark, Poster/Minimalist kept) + 2 new apps: Glass Browser (address/search, tabs, history/bookmarks, reader, honest iframe limits) and Glass Ad Blocker (lists/rules/test, integrated into Glass Browser; cannot block system Safari without a native content-blocker extension).
 # Project Glass V2
 
 Complete UI overhaul alongside V1. V1 stays at ../ for comparison. Every V1 feature transferred; compact tabbed sections, bottom nav, Light/Dark/Minimalist Dark, install, icons reference V1 PNGs.
