@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>💷 Glass Budget · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Budget">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Budget|Add|More">
+<section data-rc-page><h1>💷 Glass Budget</h1><div class="grid2"><div class="tile"><small>In (month)</small><div class="big" id="tin" style="font-size:24px">£0</div></div>
+<div class="tile"><small>Out (month)</small><div class="big" id="tout" style="font-size:24px">£0</div></div></div>
+<div class="card"><h2>By category</h2><div id="cats"></div></div><div class="card"><h2>Recent</h2><div id="list"></div></div></section>
+<section data-rc-page><h1>Add</h1><div class="card"><label>Type</label><select id="kind"><option value="out">Spending</option><option value="in">Income</option></select>
+<label>What</label><input id="what" placeholder="Filament, wages…"><label>Category</label><select id="cat"><option>Food</option><option>Tech</option><option>Printing</option><option>Travel</option><option>Bills</option><option>Fun</option><option>Income</option><option>Other</option></select>
+<label>Amount £</label><input id="amt" type="number" step="any"><label>Date</label><input id="date" type="date">
+<button class="primary" id="add" style="margin-top:8px">Add</button></div></section>
+<section data-rc-page><h1>More</h1><div class="card"><p id="net"></p><button id="csv">⬇ Export CSV</button>
+<p class="muted"><small>On-device only. FPF scoreboard lives with the board — this is your personal budget.</small></p></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Budget · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var tx=RC.get('pg-budget-v1',[]);$('date').value=new Date().toISOString().slice(0,10);
+function render(){var mk=new Date().toISOString().slice(0,7),month=tx.filter(function(t){return t.date.slice(0,7)===mk});
+ var tin=month.filter(function(t){return t.kind==='in'}).reduce(function(s,t){return s+t.amt},0);
+ var tout=month.filter(function(t){return t.kind==='out'}).reduce(function(s,t){return s+t.amt},0);
+ $('tin').textContent=RC.money(tin);$('tout').textContent=RC.money(tout);
+ $('net').innerHTML='Net this month: <b>'+RC.money(tin-tout)+'</b>';
+ var cats={};month.filter(function(t){return t.kind==='out'}).forEach(function(t){cats[t.cat]=(cats[t.cat]||0)+t.amt});
+ $('cats').innerHTML=Object.keys(cats).sort(function(a,b){return cats[b]-cats[a]}).map(function(c){
+  var pct=tout?Math.round(cats[c]/tout*100):0;
+  return '<div class="item"><span>'+RC.esc(c)+'</span><span><b>'+RC.money(cats[c])+'</b> <small>'+pct+'%</small></span></div>'}).join('')||'<p class="muted">No spending this month.</p>';
+ $('list').innerHTML=tx.slice(0,25).map(function(t,i){return '<div class="item"><span>'+(t.kind==='in'?'＋':'−')+' <b>'+RC.esc(t.what)+'</b><br><small>'+t.date+' · '+RC.esc(t.cat)+'</small></span><span><b>'+RC.money(t.amt)+'</b> <button data-del="'+i+'">✕</button></span></div>'}).join('')||'<p class="muted">Nothing yet — Add tab.</p>';
+ document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){tx.splice(+b.dataset.del,1);RC.set('pg-budget-v1',tx);render()}})}
+$('add').onclick=function(){var a=parseFloat($('amt').value);if(!$('what').value||!a)return RC.toast('What + amount needed');
+ tx.unshift({kind:$('kind').value,what:$('what').value,cat:$('cat').value,amt:a,date:$('date').value});RC.set('pg-budget-v1',tx);render();RC.toast('Added')};
+$('csv').onclick=function(){var s='date,kind,what,category,amount\n'+tx.map(function(t){return [t.date,t.kind,'"'+t.what.replace(/"/g,'""')+'"',t.cat,t.amt].join(',')}).join('\n');
+ RC.download('glass-budget.csv',new Blob([s],{type:'text/csv'}))};
+render();
+</script></body></html>

@@ -1,0 +1,33 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🔔 Glass Reminders · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Reminders">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Reminders|Add|More">
+<section data-rc-page><h1>🔔 Glass Reminders</h1><div class="card"><div id="list"></div></div></section>
+<section data-rc-page><h1>Add reminder</h1><div class="card"><label>What</label><input id="txt" placeholder="Water plants, check print…">
+<label>When</label><input id="when" type="datetime-local"><div class="row" style="margin-top:8px"><button class="primary" id="add">Add reminder</button><button id="perm">Enable notifications</button><button id="test">Test notification</button></div>
+<p class="muted" id="permMsg"></p></div></section>
+<section data-rc-page><h1>More</h1><div class="card"><p class="muted"><small>Honest limit: web apps can't guarantee background push without a server/native app. Reminders fire while Project Glass is open (or recently open), and always show here. For can't-miss alarms use the iPhone Clock app too.</small></p></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Reminders · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var rems=RC.get('pg-reminders-v1',[]);
+function render(){$('list').innerHTML=rems.sort(function(a,b){return a.at-b.at}).map(function(r){
+ return '<div class="item"><span><b>'+RC.esc(r.text)+'</b><br><small>'+new Date(r.at).toLocaleString('en-GB')+(r.at<Date.now()?' · due':'')+'</small></span><button data-del="'+r.id+'">✕</button></div>'}).join('')||'<p class="muted">No reminders.</p>';
+ document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){rems=rems.filter(function(r){return r.id!==b.dataset.del});RC.set('pg-reminders-v1',rems);render()}})}
+function notify(t){if('Notification' in window&&Notification.permission==='granted')new Notification('🔔 Glass Reminder',{body:t});RC.toast('🔔 '+t)}
+function check(){var now=Date.now();rems.forEach(function(r){if(!r.fired&&r.at<=now){r.fired=true;notify(r.text)}});RC.set('pg-reminders-v1',rems);render()}
+$('add').onclick=function(){if(!$('txt').value.trim()||!$('when').value)return RC.toast('Add text and time');
+ rems.push({id:RC.uid(),text:$('txt').value.trim(),at:new Date($('when').value).getTime(),fired:false});RC.set('pg-reminders-v1',rems);$('txt').value='';render();RC.toast('Reminder set')};
+$('perm').onclick=function(){if(!('Notification' in window)){$('permMsg').textContent='Notifications not supported here — install the app first.';return}
+ Notification.requestPermission().then(function(p){$('permMsg').textContent='Permission: '+p})};
+$('test').onclick=function(){notify('Test reminder works ✓')};
+render();check();setInterval(check,20000);
+</script></body></html>

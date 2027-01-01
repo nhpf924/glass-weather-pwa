@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>✉️ Glass Email · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Email">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Compose|Templates|Drafts">
+<section data-rc-page><h1>✉️ Glass Email</h1><div class="card"><label>To</label><input id="to" type="email" placeholder="name@example.com">
+<label>Subject</label><input id="subj"><label>Message</label><textarea id="body" style="min-height:160px"></textarea>
+<div class="row"><button class="primary" id="send">Open in Mail app</button><button id="copy">Copy</button><button id="draft">Save draft</button></div>
+<p class="muted"><small>Glass Email composes — sending happens in your mail app. Nothing is sent from here.</small></p></div></section>
+<section data-rc-page><h1>Templates</h1><div class="card"><div id="temps"></div>
+<label>New template name</label><input id="tName"><label>Text (use {name})</label><textarea id="tText"></textarea>
+<button class="primary" id="addT" style="margin-top:8px">Add template</button></div></section>
+<section data-rc-page><h1>Drafts</h1><div class="card"><div id="drafts"></div></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Email · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var temps=RC.get('pg-email-templates',[{name:'Thank you',text:'Hi {name},\n\nThank you so much for your help.\n\nBest wishes'},
+{name:'Chase reply',text:'Hi {name},\n\nJust checking in on this — any update when you get a moment?\n\nThanks'},
+{name:'Printer company',text:'Hello,\n\nMy printer has developed a fault (extruder clicking/skipping). It was bought recently. Please advise on repair or replacement. I can send a video.\n\nThank you'}]);
+var drafts=RC.get('pg-email-drafts',[]);
+function render(){$('temps').innerHTML=temps.map(function(t,i){return '<div class="item"><span><b>'+RC.esc(t.name)+'</b></span><span><button data-use="'+i+'">Use</button> <button data-del="'+i+'">✕</button></span></div>'}).join('');
+ document.querySelectorAll('[data-use]').forEach(function(b){b.onclick=function(){$('body').value=temps[+b.dataset.use].text;RC.toast('Template loaded — Compose tab')}});
+ document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){temps.splice(+b.dataset.del,1);RC.set('pg-email-templates',temps);render()}});
+ $('drafts').innerHTML=drafts.map(function(d,i){return '<div class="item"><span><b>'+RC.esc(d.subj||'(no subject)')+'</b><br><small>'+RC.esc(d.to)+'</small></span><span><button data-open="'+i+'">Open</button> <button data-dd="'+i+'">✕</button></span></div>'}).join('')||'<p class="muted">No drafts.</p>';
+ document.querySelectorAll('[data-open]').forEach(function(b){b.onclick=function(){var d=drafts[+b.dataset.open];$('to').value=d.to;$('subj').value=d.subj;$('body').value=d.body;RC.toast('Draft loaded')}});
+ document.querySelectorAll('[data-dd]').forEach(function(b){b.onclick=function(){drafts.splice(+b.dataset.dd,1);RC.set('pg-email-drafts',drafts);render()}})}
+$('send').onclick=function(){location.href='mailto:'+encodeURIComponent($('to').value)+'?subject='+encodeURIComponent($('subj').value)+'&body='+encodeURIComponent($('body').value)};
+$('copy').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText($('subj').value+'\n\n'+$('body').value).then(function(){RC.toast('Copied')})};
+$('draft').onclick=function(){drafts.unshift({to:$('to').value,subj:$('subj').value,body:$('body').value});RC.set('pg-email-drafts',drafts);render();RC.toast('Draft saved')};
+$('addT').onclick=function(){if(!$('tName').value)return;temps.push({name:$('tName').value,text:$('tText').value});RC.set('pg-email-templates',temps);render()};
+render();
+</script></body></html>

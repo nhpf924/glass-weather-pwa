@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🌍 Glass Translate · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Translate">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Translate|Phrases|More">
+<section data-rc-page><h1>🌍 Glass Translate</h1><div class="card"><label>Text</label><textarea id="inp" placeholder="Hello, thank you…"></textarea>
+<label>To</label><select id="lang"><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option><option value="it">Italian</option><option value="pt">Portuguese</option><option value="nl">Dutch</option></select>
+<div class="row" style="margin-top:8px"><button class="primary" id="go">Translate online</button><button id="speak">🔊 Speak result</button></div>
+<p class="big" id="out" style="font-size:22px"></p><p class="muted"><small>Online uses MyMemory free API — your text goes to that service. Phrasebook tab works fully offline.</small></p></div></section>
+<section data-rc-page><h1>📖 Offline phrasebook</h1><div class="card"><select id="plang"><option value="es">Spanish</option><option value="fr">French</option><option value="de">German</option></select><div id="phrases"></div></div></section>
+<section data-rc-page><h1>History</h1><div class="card"><div id="hist"></div><button id="clearH">Clear</button></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Translate · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var PH={es:[['Hello','Hola'],['Thank you','Gracias'],['Please','Por favor'],['Yes / No','Sí / No'],['Where is…?','¿Dónde está…?'],['How much?','¿Cuánto cuesta?'],['Help!','¡Ayuda!'],['Goodbye','Adiós']],
+fr:[['Hello','Bonjour'],['Thank you','Merci'],['Please',"S'il vous plaît"],['Yes / No','Oui / Non'],['Where is…?','Où est…?'],['How much?','Combien ?'],['Help!','Au secours !'],['Goodbye','Au revoir']],
+de:[['Hello','Hallo'],['Thank you','Danke'],['Please','Bitte'],['Yes / No','Ja / Nein'],['Where is…?','Wo ist…?'],['How much?','Wie viel?'],['Help!','Hilfe!'],['Goodbye','Auf Wiedersehen']]};
+function phrases(){$('phrases').innerHTML=PH[$('plang').value].map(function(p){return '<div class="item"><span>'+p[0]+'</span><b>'+p[1]+'</b></div>'}).join('')}
+$('plang').onchange=phrases;phrases();
+var hist=RC.get('pg-translate-hist',[]);
+function renderH(){$('hist').innerHTML=hist.map(function(h){return '<div class="item"><span>'+RC.esc(h)+'</span></div>'}).join('')||'<p class="muted">None yet.</p>'}
+$('go').onclick=function(){var q=$('inp').value.trim();if(!q)return;$('out').textContent='Translating…';
+ fetch('https://api.mymemory.translated.net/get?q='+encodeURIComponent(q)+'&langpair=en|'+$('lang').value).then(function(r){return r.json()})
+ .then(function(j){var t=j.responseData.translatedText;$('out').textContent=t;hist.unshift(q+' → '+t);hist=hist.slice(0,30);RC.set('pg-translate-hist',hist);renderH()})
+ .catch(function(){$('out').textContent='Online failed — try the offline phrasebook.'})};
+$('speak').onclick=function(){var u=new SpeechSynthesisUtterance($('out').textContent);u.lang=$('lang').value;speechSynthesis.speak(u)};
+$('clearH').onclick=function(){hist=[];RC.set('pg-translate-hist',hist);renderH()};renderH();
+</script></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🗂️ Glass Files · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Files">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Files|Vault|More">
+<section data-rc-page><h1>🗂️ Glass Files</h1><p class="sub">Pick files to preview on this device. Nothing is uploaded.</p>
+<div class="card"><input type="file" id="pick" multiple><div id="list"></div></div>
+<div class="card"><h2>Preview</h2><div id="prev" class="muted">Choose a text or image file.</div></div></section>
+<section data-rc-page><h1>🔐 Vault</h1><p class="sub">AES-GCM encrypted notes with your passphrase (WebCrypto, on-device). <b>Not a password manager.</b> Forget the passphrase and it's gone.</p>
+<div class="card"><label>Passphrase</label><input type="password" id="pass" autocomplete="off"><label>Secret note</label><textarea id="secret" placeholder="Private note…"></textarea>
+<div class="row"><button class="primary" id="lock">Lock into vault</button><button id="unlock">Unlock</button><button class="danger" id="wipe">Wipe vault</button></div><p id="vmsg" class="muted"></p></div></section>
+<section data-rc-page><h1>More</h1><div class="card"><h2>Saved file list</h2><div id="saved"></div><button id="clearSaved">Clear list</button>
+<p class="muted"><small>Browser security means Glass Files can't browse your whole phone — you pick each file. Only names/sizes are remembered, not contents.</small></p></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Files · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+var saved=RC.get('pg-files-v1',[]);
+function renderSaved(){$('saved').innerHTML=saved.map(function(f,i){return '<div class="item"><span><b>'+RC.esc(f.name)+'</b><br><small>'+f.size+' · '+RC.esc(f.type||'file')+'</small></span><button data-del="'+i+'">✕</button></div>'}).join('')||'<p class="muted">No files yet.</p>';
+ document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){saved.splice(+b.dataset.del,1);RC.set('pg-files-v1',saved);renderSaved()}})}
+function $(i){return document.getElementById(i)}
+$('pick').onchange=function(){var fs=[].slice.call(this.files);$('list').innerHTML=fs.map(function(f){return '<div class="item"><span><b>'+RC.esc(f.name)+'</b><br><small>'+(f.size/1024).toFixed(1)+' KB</small></span></div>'}).join('');
+ fs.forEach(function(f){saved.unshift({name:f.name,size:(f.size/1024).toFixed(1)+' KB',type:f.type})});saved=saved.slice(0,50);RC.set('pg-files-v1',saved);renderSaved();
+ var f=fs[0];if(!f)return;if(f.type.indexOf('image')===0){var u=URL.createObjectURL(f);$('prev').innerHTML='<img class="resp" src="'+u+'">'}
+ else if(f.type.indexOf('text')===0||/\.(md|json|csv|txt)$/i.test(f.name)){f.text().then(function(t){$('prev').innerHTML='<pre style="white-space:pre-wrap">'+RC.esc(t.slice(0,8000))+'</pre>'})}
+ else $('prev').textContent='No preview for this type — '+f.name};
+$('clearSaved').onclick=function(){saved=[];RC.set('pg-files-v1',saved);renderSaved()};
+async function key(pass,salt){var km=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+ return crypto.subtle.deriveKey({name:'PBKDF2',salt:salt,iterations:120000,hash:'SHA-256'},km,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+function b64(buf){return btoa(String.fromCharCode.apply(null,new Uint8Array(buf)))}
+function unb64(s){return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+$('lock').onclick=async function(){if(!$('pass').value)return RC.toast('Set a passphrase');
+ var salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ var k=await key($('pass').value,salt);var ct=await crypto.subtle.encrypt({name:'AES-GCM',iv:iv},k,new TextEncoder().encode($('secret').value));
+ localStorage.setItem('pg-vault-v1',JSON.stringify({salt:b64(salt),iv:b64(iv),ct:b64(ct)}));$('secret').value='';$('vmsg').textContent='Locked ✓ Encrypted on this device.'};
+$('unlock').onclick=async function(){try{var v=JSON.parse(localStorage.getItem('pg-vault-v1'));var k=await key($('pass').value,unb64(v.salt));
+ var pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(v.iv)},k,unb64(v.ct));$('secret').value=new TextDecoder().decode(pt);$('vmsg').textContent='Unlocked ✓'}
+ catch(e){$('vmsg').textContent='Wrong passphrase or empty vault.'}};
+$('wipe').onclick=function(){localStorage.removeItem('pg-vault-v1');$('secret').value='';$('vmsg').textContent='Vault wiped.'};
+renderSaved();
+</script></body></html>

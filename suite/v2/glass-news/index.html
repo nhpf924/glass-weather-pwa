@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>📰 Glass News · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass News">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Headlines|Feeds|Saved">
+<section data-rc-page><h1>📰 Glass News</h1><div class="card"><div class="row"><select id="feed" class="grow"></select><button class="primary" id="load">Load</button></div><div id="items"><p class="muted">Pick a feed and tap Load.</p></div>
+<p class="muted"><small>Feeds fetched via a public RSS-to-JSON proxy (third-party sees the feed URL). Headlines link to the publisher.</small></p></div></section>
+<section data-rc-page><h1>Feeds</h1><div class="card"><div id="feedList"></div><label>Add RSS feed URL</label><input id="newFeed" placeholder="https://…/rss.xml"><label>Name</label><input id="newName" placeholder="My feed">
+<button class="primary" id="addFeed" style="margin-top:8px">Add feed</button></div></section>
+<section data-rc-page><h1>Saved</h1><div class="card"><div id="saved"></div></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass News · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var feeds=RC.get('pg-news-feeds',[{name:'BBC News',url:'https://feeds.bbci.co.uk/news/rss.xml'},
+{name:'BBC Sport',url:'https://feeds.bbci.co.uk/sport/rss.xml'},{name:'The Guardian',url:'https://www.theguardian.com/uk/rss'}]);
+var saved=RC.get('pg-news-saved',[]);
+function renderFeeds(){$('feed').innerHTML=feeds.map(function(f,i){return '<option value="'+i+'">'+RC.esc(f.name)+'</option>'}).join('');
+ $('feedList').innerHTML=feeds.map(function(f,i){return '<div class="item"><span><b>'+RC.esc(f.name)+'</b><br><small>'+RC.esc(f.url)+'</small></span><button data-del="'+i+'">✕</button></div>'}).join('');
+ document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){feeds.splice(+b.dataset.del,1);RC.set('pg-news-feeds',feeds);renderFeeds()}});
+ $('saved').innerHTML=saved.map(function(s){return '<div class="item"><a href="'+RC.esc(s.link)+'" target="_blank" rel="noopener">'+RC.esc(s.title)+'</a></div>'}).join('')||'<p class="muted">Tap ☆ on a headline to save it.</p>'}
+$('addFeed').onclick=function(){if(!$('newFeed').value)return;feeds.push({name:$('newName').value||'Feed',url:$('newFeed').value});RC.set('pg-news-feeds',feeds);renderFeeds();RC.toast('Feed added')};
+$('load').onclick=function(){var f=feeds[+$('feed').value];if(!f)return;$('items').innerHTML='<p class="muted">Loading…</p>';
+ fetch('https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(f.url)).then(function(r){return r.json()})
+ .then(function(j){if(!j.items)throw 0;$('items').innerHTML=j.items.slice(0,20).map(function(it,i){
+   return '<div class="item"><span><a href="'+RC.esc(it.link)+'" target="_blank" rel="noopener"><b>'+RC.esc(it.title)+'</b></a><br><small>'+RC.esc((it.pubDate||'').slice(0,16))+'</small></span><button data-save="'+i+'">☆</button></div>'}).join('');
+  document.querySelectorAll('[data-save]').forEach(function(b){b.onclick=function(){var it=j.items[+b.dataset.save];
+   saved.unshift({title:it.title,link:it.link});RC.set('pg-news-saved',saved);renderFeeds();RC.toast('Saved')}})})
+ .catch(function(){$('items').innerHTML='<p class="muted">Feed failed to load (proxy/offline).</p>'})};
+renderFeeds();
+</script></body></html>

@@ -1,0 +1,26 @@
+{
+ "name": "Glass Draw \u00b7 Project Glass",
+ "short_name": "Glass Draw",
+ "id": ".",
+ "start_url": ".",
+ "scope": ".",
+ "display": "standalone",
+ "background_color": "#bfe3ff",
+ "theme_color": "#9fd0ff",
+ "lang": "en-GB",
+ "description": "Drawing & whiteboard",
+ "icons": [
+  {
+   "src": "icon.svg",
+   "sizes": "192x192 512x512",
+   "type": "image/svg+xml",
+   "purpose": "any"
+  },
+  {
+   "src": "../apple-touch-icon.png",
+   "sizes": "180x180",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}

@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>😴 Glass Sleep · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Sleep">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Sounds|Timer|Log">
+<section data-rc-page><h1>😴 Glass Sleep</h1><p class="sub">Generated on-device — no downloads, works offline.</p>
+<div class="grid2" id="sounds"></div><div class="card"><label>Volume</label><input type="range" id="vol" min="0" max="100" value="50">
+<button id="stop" style="margin-top:6px">⏹ Stop</button> <span class="pill" id="now"></span></div></section>
+<section data-rc-page><h1>Sleep timer</h1><div class="card"><label>Fade out after (minutes)</label><input id="mins" type="number" value="30">
+<button class="primary" id="timerBtn" style="margin-top:8px">Start timer</button><p id="timerMsg" class="muted"></p>
+<p class="muted"><small>Keep the app open / screen dimmed. iOS may pause web audio when locked — honest limit.</small></p></div></section>
+<section data-rc-page><h1>Sleep log</h1><div class="card"><div class="row"><span class="grow"><label>Bed</label><input id="bed" type="time"></span><span class="grow"><label>Wake</label><input id="wake" type="time"></span></div>
+<button class="primary" id="logBtn" style="margin-top:8px">Log night</button><div id="log"></div></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Sleep · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var ctx=null,gain=null,nodes=[];
+function stopAll(){nodes.forEach(function(n){try{n.stop()}catch(e){}});nodes=[];$('now').textContent=''}
+function noiseBuffer(brown){var len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0),last=0;
+ for(var i=0;i<len;i++){var w=Math.random()*2-1;if(brown){last=(last+.02*w)/1.02;d[i]=last*3.5}else d[i]=w*.5}return buf}
+function play(kind){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();gain=ctx.createGain();gain.connect(ctx.destination)}
+ ctx.resume();stopAll();gain.gain.value=$('vol').value/100*.6;$('now').textContent='Playing: '+kind;
+ if(kind==='Tone 432Hz'){var o=ctx.createOscillator();o.frequency.value=432;o.connect(gain);o.start();nodes.push(o);return}
+ var src=ctx.createBufferSource();src.buffer=noiseBuffer(kind==='Brown noise'||kind==='Rain');src.loop=true;
+ var f=ctx.createBiquadFilter();f.type='lowpass';f.frequency.value=kind==='Rain'?900:kind==='Ocean'?500:kind==='White noise'?8000:400;
+ src.connect(f);f.connect(gain);src.start();nodes.push(src);
+ if(kind==='Ocean'){var lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=.08;lg.gain.value=260;lfo.connect(lg);lg.connect(f.frequency);lfo.start();nodes.push(lfo)}}
+['Rain','Ocean','Brown noise','White noise','Tone 432Hz'].forEach(function(k){
+ var b=document.createElement('button');b.className='tile';b.style.minHeight='74px';b.innerHTML='<b>'+k+'</b>';b.onclick=function(){play(k)};$('sounds').appendChild(b)});
+$('vol').oninput=function(){if(gain)gain.gain.value=this.value/100*.6};
+$('stop').onclick=stopAll;
+var fadeT=null;
+$('timerBtn').onclick=function(){var m=+$('mins').value||30;$('timerMsg').textContent='Fading out in '+m+' min…';
+ clearTimeout(fadeT);fadeT=setTimeout(function(){if(gain)gain.gain.linearRampToValueAtTime(0,ctx.currentTime+20);
+  setTimeout(stopAll,21000);$('timerMsg').textContent='Sleep well 🌙'},m*60000)};
+var log=RC.get('pg-sleep-log',[]);
+function render(){$('log').innerHTML=log.slice(0,14).map(function(l){return '<div class="item"><span>'+l.date+'</span><b>'+l.hours+' h</b></div>'}).join('')||'<p class="muted">No nights logged.</p>'}
+$('logBtn').onclick=function(){if(!$('bed').value||!$('wake').value)return;
+ var b=$('bed').value.split(':'),w=$('wake').value.split(':');var mins=(+w[0]*60+ +w[1])-(+b[0]*60+ +b[1]);if(mins<=0)mins+=1440;
+ log.unshift({date:new Date().toISOString().slice(0,10),hours:(mins/60).toFixed(1)});RC.set('pg-sleep-log',log);render()};
+render();
+</script></body></html>

@@ -1,0 +1,35 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🎨 Glass Themes · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Themes">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Store|Custom|More">
+<section data-rc-page><h1>🎨 Glass Themes</h1><p class="sub">Free theme store — every theme, £0, forever. Applies across Project Glass.</p><div class="grid2" id="store"></div></section>
+<section data-rc-page><h1>Custom accent</h1><div class="card"><label>Accent colour</label><input type="color" id="acc" value="#0a84ff" style="height:56px;padding:4px">
+<div class="row" style="margin-top:8px"><button class="primary" id="applyAcc">Apply accent</button><button id="resetAcc">Reset</button></div>
+<p class="muted"><small>Accent recolours buttons and the active tab in Glass apps.</small></p></div></section>
+<section data-rc-page><h1>More</h1><div class="card"><p id="cur"></p><a class="btn" href="../settings/">⚙️ Settings</a>
+<p class="muted"><small>System theme follows your iPhone's light/dark setting.</small></p></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Themes · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var THEMES=[['light','☀️ Light','Clear transparent glass','linear-gradient(160deg,#bcdfff,#f7fbff)'],
+['dark','🌙 Dark','Deep clear glass','linear-gradient(160deg,#0b1220,#274a7d)'],
+['minimal','⚫ Minimalist Dark','Dot-matrix mono','#000'],
+['poster','🎨 Poster','Cream, ink & yellow','linear-gradient(135deg,#ffd23f 55%,#ff5d47 55%)'],
+['system','📱 System','Follows iPhone','linear-gradient(90deg,#eaf6ff 50%,#0b1220 50%)']];
+function render(){var cur=localStorage.getItem('pg-theme')||'light';
+ $('store').innerHTML=THEMES.map(function(t){return '<div class="card" style="margin:0"><div style="height:64px;border-radius:14px;background:'+t[3]+';border:1px solid var(--line)"></div><h3>'+t[1]+'</h3><p class="muted"><small>'+t[2]+'</small></p><button class="'+(cur===t[0]?'primary':'')+'" data-th="'+t[0]+'">'+(cur===t[0]?'✓ Current':'Apply · Free')+'</button></div>'}).join('');
+ document.querySelectorAll('[data-th]').forEach(function(b){b.onclick=function(){localStorage.setItem('pg-theme',b.dataset.th);RC.applyTheme();render();RC.toast('Theme applied') }});
+ $('cur').textContent='Current theme: '+cur}
+$('applyAcc').onclick=function(){localStorage.setItem('pg-accent',$('acc').value);RC.applyTheme();RC.toast('Accent applied')};
+$('resetAcc').onclick=function(){localStorage.removeItem('pg-accent');document.documentElement.style.removeProperty('--acc');RC.toast('Accent reset')};
+if(localStorage.getItem('pg-accent'))$('acc').value=localStorage.getItem('pg-accent');
+render();
+</script></body></html>

@@ -1,0 +1,42 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>📅 Glass Calendar · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Calendar">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Calendar|Tasks|More">
+<section data-rc-page><h1>📅 Glass Calendar</h1><div class="card"><div class="row" style="justify-content:space-between"><button id="prevM">‹</button><b id="mTitle"></b><button id="nextM">›</button></div><div class="grid" id="cal" style="grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px"></div></div>
+<div class="card"><h2 id="dayTitle">Events</h2><div id="events"></div><label>New event</label><input id="evTitle" placeholder="Dentist, match, print…"><div class="row"><input id="evDate" type="date" class="grow"><input id="evTime" type="time" class="grow"></div><button class="primary" id="addEv" style="margin-top:8px">Add event</button></div></section>
+<section data-rc-page><h1>✅ Tasks</h1><div class="card"><div class="row"><input id="taskIn" class="grow" placeholder="New task…"><button class="primary" id="addTask">Add</button></div><div id="tasks"></div></div></section>
+<section data-rc-page><h1>More</h1><div class="card"><button id="ics">⬇ Export events (.ics)</button><p class="muted"><small>Stored only on this device. Use Glass Sync to move them. Reminders live in Glass Reminders.</small></p><div id="upcoming"></div></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Calendar · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var evs=RC.get('pg-calendar-v1',[]),tasks=RC.get('pg-cal-tasks',[]),view=new Date();view.setDate(1);
+var sel=new Date().toISOString().slice(0,10);$('evDate').value=sel;
+function render(){var y=view.getFullYear(),m=view.getMonth();$('mTitle').textContent=view.toLocaleString('en-GB',{month:'long',year:'numeric'});
+ var first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),h='MTWTFSS'.split('').map(function(d){return '<div style="text-align:center" class="muted"><small>'+d+'</small></div>'}).join('');
+ for(var i=0;i<first;i++)h+='<div></div>';
+ for(var d=1;d<=days;d++){var iso=y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  var has=evs.some(function(e){return e.date===iso});
+  h+='<button data-day="'+iso+'" style="min-height:42px;padding:2px;'+(iso===sel?'background:var(--acc);color:#fff':'')+'">'+d+(has?'<br>•':'')+'</button>'}
+ $('cal').innerHTML=h;document.querySelectorAll('[data-day]').forEach(function(b){b.onclick=function(){sel=b.dataset.day;$('evDate').value=sel;render()}});
+ $('dayTitle').textContent='Events · '+sel;
+ $('events').innerHTML=evs.filter(function(e){return e.date===sel}).map(function(e){return '<div class="item"><span><b>'+RC.esc(e.title)+'</b> <small>'+RC.esc(e.time||'')+'</small></span><button data-ev="'+e.id+'">✕</button></div>'}).join('')||'<p class="muted">Nothing this day.</p>';
+ document.querySelectorAll('[data-ev]').forEach(function(b){b.onclick=function(){evs=evs.filter(function(e){return e.id!==b.dataset.ev});RC.set('pg-calendar-v1',evs);render()}});
+ $('upcoming').innerHTML='<h3>Upcoming</h3>'+evs.filter(function(e){return e.date>=new Date().toISOString().slice(0,10)}).sort(function(a,b){return a.date<b.date?-1:1}).slice(0,8).map(function(e){return '<div class="item"><span>'+RC.esc(e.date)+' · <b>'+RC.esc(e.title)+'</b></span></div>'}).join('');
+ $('tasks').innerHTML=tasks.map(function(t,i){return '<div class="item"><label style="margin:0"><input type="checkbox" data-t="'+i+'" '+(t.done?'checked':'')+' style="width:auto;min-height:0"> <span style="'+(t.done?'text-decoration:line-through':'')+'">'+RC.esc(t.text)+'</span></label><button data-td="'+i+'">✕</button></div>'}).join('')||'<p class="muted">No tasks.</p>';
+ document.querySelectorAll('[data-t]').forEach(function(c){c.onchange=function(){tasks[+c.dataset.t].done=c.checked;RC.set('pg-cal-tasks',tasks);render()}});
+ document.querySelectorAll('[data-td]').forEach(function(b){b.onclick=function(){tasks.splice(+b.dataset.td,1);RC.set('pg-cal-tasks',tasks);render()}})}
+$('prevM').onclick=function(){view.setMonth(view.getMonth()-1);render()};$('nextM').onclick=function(){view.setMonth(view.getMonth()+1);render()};
+$('addEv').onclick=function(){if(!$('evTitle').value.trim())return;evs.push({id:RC.uid(),title:$('evTitle').value.trim(),date:$('evDate').value,time:$('evTime').value});RC.set('pg-calendar-v1',evs);$('evTitle').value='';sel=$('evDate').value;render();RC.toast('Event added')};
+$('addTask').onclick=function(){if(!$('taskIn').value.trim())return;tasks.unshift({text:$('taskIn').value.trim(),done:false});RC.set('pg-cal-tasks',tasks);$('taskIn').value='';render()};
+$('ics').onclick=function(){var s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\n'+evs.map(function(e){return 'BEGIN:VEVENT\r\nUID:'+e.id+'@projectglass\r\nDTSTART:'+e.date.replace(/-/g,'')+'T'+(e.time||'09:00').replace(':','')+'00\r\nSUMMARY:'+e.title+'\r\nEND:VEVENT'}).join('\r\n')+'\r\nEND:VCALENDAR';
+ RC.download('glass-calendar.ics',new Blob([s],{type:'text/calendar'}))};
+render();
+</script></body></html>

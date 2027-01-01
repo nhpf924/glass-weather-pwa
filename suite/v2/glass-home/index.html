@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🏠 Glass Home · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Home">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Inventory|Add|More">
+<section data-rc-page><h1>🏠 Glass Home</h1><div class="card"><input id="q" type="search" placeholder="Search items, rooms…"><div id="list"></div></div></section>
+<section data-rc-page><h1>Add item</h1><div class="card"><label>Item</label><input id="name" placeholder="Bambu A1, monitor…">
+<label>Room / setup</label><input id="room" placeholder="Office, bedroom, mini setup…">
+<div class="row"><span class="grow"><label>Value £</label><input id="val" type="number" step="any"></span><span class="grow"><label>Warranty until</label><input id="war" type="date"></span></div>
+<label>Notes</label><input id="notes" placeholder="Serial location, mods…">
+<button class="primary" id="add" style="margin-top:8px">Add item</button></div></section>
+<section data-rc-page><h1>More</h1><div class="card"><p id="summary"></p><button id="export">⬇ Export inventory</button>
+<p class="muted"><small>On-device only. Don't store passwords here — Glass has no password app on purpose.</small></p></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Home · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var items=RC.get('pg-home-v1',[]);
+function render(){var q=$('q').value.toLowerCase();
+ var hits=items.filter(function(it){return !q||(it.name+' '+it.room).toLowerCase().indexOf(q)>-1});
+ $('list').innerHTML=hits.map(function(it){var i=items.indexOf(it);
+  return '<div class="item"><span><b>'+RC.esc(it.name)+'</b><br><small>'+RC.esc(it.room)+(it.val?' · '+RC.money(it.val):'')+(it.war?' · warranty '+it.war:'')+(it.notes?'<br>'+RC.esc(it.notes):'')+'</small></span><button data-del="'+i+'">✕</button></div>'}).join('')||'<p class="muted">No items — Add tab.</p>';
+ document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){items.splice(+b.dataset.del,1);RC.set('pg-home-v1',items);render()}});
+ $('summary').innerHTML=items.length+' items · total value <b>'+RC.money(items.reduce(function(s,i){return s+(+i.val||0)},0))+'</b>'}
+$('q').oninput=render;
+$('add').onclick=function(){if(!$('name').value)return;
+ items.unshift({name:$('name').value,room:$('room').value,val:parseFloat($('val').value)||0,war:$('war').value,notes:$('notes').value});
+ RC.set('pg-home-v1',items);render();RC.toast('Added')};
+$('export').onclick=function(){RC.download('glass-home.json',new Blob([JSON.stringify(items,null,1)],{type:'application/json'}))};
+render();
+</script></body></html>

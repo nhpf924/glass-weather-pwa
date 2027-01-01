@@ -1,0 +1,41 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🗺️ Glass Maps · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Maps">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Map|Places|More">
+<section data-rc-page><h1>🗺️ Glass Maps</h1><div class="card"><div class="row"><input id="q" class="grow" placeholder="Search place…"><button class="primary" id="go">Search</button></div>
+<div id="results"></div><iframe class="frame" id="map" title="Map" src="https://www.openstreetmap.org/export/embed.html?bbox=-0.83%2C51.19%2C-0.76%2C51.24&layer=mapnik"></iframe>
+<p class="muted"><small>OpenStreetMap tiles/search need internet. Saved places work offline as a list.</small></p></div></section>
+<section data-rc-page><h1>📍 Saved places</h1><div class="card"><div id="places"></div>
+<label>Name</label><input id="pName" placeholder="Home, harbour…"><div class="row"><input id="pLat" class="grow" placeholder="Lat"><input id="pLon" class="grow" placeholder="Lon"></div>
+<div class="row" style="margin-top:8px"><button class="primary" id="addPlace">Save place</button><button id="gps">📍 Use my location</button></div></div></section>
+<section data-rc-page><h1>More</h1><div class="card"><p id="sel" class="muted">Search or tap a saved place.</p><div class="row"><a class="btn" id="dirLink" target="_blank" rel="noopener">Directions ↗</a><a class="btn" id="osmLink" target="_blank" rel="noopener">Open in OSM ↗</a></div></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Maps · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var places=RC.get('pg-maps-places',[{name:'Farnham',lat:51.215,lon:-0.798},{name:'Eastbourne harbour',lat:50.795,lon:0.331}]);
+function show(lat,lon,name){var d=.03;$('map').src='https://www.openstreetmap.org/export/embed.html?bbox='+(lon-d)+'%2C'+(lat-d)+'%2C'+(lon+d)+'%2C'+(lat+d)+'&layer=mapnik&marker='+lat+'%2C'+lon;
+ $('sel').textContent=name+' · '+lat+', '+lon;$('dirLink').href='https://www.openstreetmap.org/directions?to='+lat+'%2C'+lon;
+ $('osmLink').href='https://www.openstreetmap.org/?mlat='+lat+'&mlon='+lon+'#map=14/'+lat+'/'+lon}
+function render(){$('places').innerHTML=places.map(function(p,i){return '<div class="item"><button data-p="'+i+'" style="border:0;background:none;text-align:left">📍 <b>'+RC.esc(p.name)+'</b><br><small>'+p.lat+', '+p.lon+'</small></button><button data-del="'+i+'">✕</button></div>'}).join('')||'<p class="muted">None saved.</p>';
+ document.querySelectorAll('[data-p]').forEach(function(b){b.onclick=function(){var p=places[+b.dataset.p];show(p.lat,p.lon,p.name);RC.toast(p.name)}});
+ document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){places.splice(+b.dataset.del,1);RC.set('pg-maps-places',places);render()}})}
+$('go').onclick=function(){var q=$('q').value.trim();if(!q)return;$('results').innerHTML='<p class="muted">Searching…</p>';
+ fetch('https://nominatim.openstreetmap.org/search?format=json&limit=5&q='+encodeURIComponent(q)).then(function(r){return r.json()})
+ .then(function(j){$('results').innerHTML=j.map(function(r,i){return '<div class="item"><button data-r="'+i+'" style="border:0;background:none;text-align:left">'+RC.esc(r.display_name)+'</button></div>'}).join('')||'<p class="muted">No results.</p>';
+  document.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){var r=j[+b.dataset.r];show(+r.lat,+r.lon,r.display_name.split(',')[0])}})})
+ .catch(function(){$('results').innerHTML='<p class="muted">Search failed (offline?).</p>'})};
+$('addPlace').onclick=function(){var la=parseFloat($('pLat').value),lo=parseFloat($('pLon').value);
+ if(!$('pName').value||isNaN(la)||isNaN(lo))return RC.toast('Name + lat/lon needed');
+ places.unshift({name:$('pName').value,lat:la,lon:lo});RC.set('pg-maps-places',places);render()};
+$('gps').onclick=function(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(function(p){
+ $('pLat').value=p.coords.latitude.toFixed(5);$('pLon').value=p.coords.longitude.toFixed(5);show(p.coords.latitude,p.coords.longitude,'You')},function(){RC.toast('Location denied')})};
+render();
+</script></body></html>

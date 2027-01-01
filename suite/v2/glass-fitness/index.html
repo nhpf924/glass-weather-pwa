@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🏃 Glass Fitness · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Fitness">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Workout|Log|More">
+<section data-rc-page><h1>🏃 Glass Fitness</h1><div class="card"><h2>⏱️ Interval timer</h2><div class="big" id="timer" style="text-align:center">00:00</div>
+<div class="row"><span class="grow"><label>Work (sec)</label><input id="work" type="number" value="40"></span><span class="grow"><label>Rest (sec)</label><input id="rest" type="number" value="20"></span><span class="grow"><label>Rounds</label><input id="rounds" type="number" value="8"></span></div>
+<div class="row" style="margin-top:8px"><button class="primary" id="start">Start</button><button id="stop">Stop</button><span class="pill" id="phase"></span></div></div>
+<div class="card"><h2>Quick workout</h2><div id="plan"></div><button id="shuffle">🔀 Shuffle plan</button></div></section>
+<section data-rc-page><h1>Log</h1><div class="card"><label>Activity</label><input id="act" placeholder="Walk, press-ups…"><label>Minutes</label><input id="mins" type="number">
+<button class="primary" id="logBtn" style="margin-top:8px">Log it</button><div id="log"></div></div></section>
+<section data-rc-page><h1>More</h1><div class="card"><h2>BMI</h2><div class="row"><span class="grow"><label>Height cm</label><input id="h" type="number"></span><span class="grow"><label>Weight kg</label><input id="w" type="number"></span></div>
+<p class="big" id="bmi" style="font-size:24px"></p><p class="muted"><small>Stored on-device. Not medical advice.</small></p><p id="streak"></p></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Fitness · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var EX=['Press-ups ×10','Squats ×15','Plank 30s','Star jumps ×20','Lunges ×10 each','Wall sit 40s','Mountain climbers ×20','Glute bridge ×15'];
+function plan(){$('plan').innerHTML=EX.slice().sort(function(){return Math.random()-.5}).slice(0,5).map(function(e){return '<div class="item"><span>'+e+'</span></div>'}).join('')}
+$('shuffle').onclick=plan;plan();
+var tInt=null;
+$('start').onclick=function(){clearInterval(tInt);var phases=[];for(var i=0;i<+$('rounds').value;i++){phases.push(['WORK',+$('work').value]);phases.push(['REST',+$('rest').value])}
+ var pi=0,left=phases[0][1];
+ function show(){$('timer').textContent=String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0');$('phase').textContent=phases[pi]?phases[pi][0]+' · round '+(Math.floor(pi/2)+1):'Done 🎉'}
+ show();tInt=setInterval(function(){left--;if(left<0){pi++;if(pi>=phases.length){clearInterval(tInt);$('phase').textContent='Done 🎉';navigator.vibrate&&navigator.vibrate(300);return}left=phases[pi][1];navigator.vibrate&&navigator.vibrate(120)}show()},1000)};
+$('stop').onclick=function(){clearInterval(tInt);$('phase').textContent='Stopped'};
+var log=RC.get('pg-fitness-log',[]);
+function render(){$('log').innerHTML=log.slice(0,20).map(function(l){return '<div class="item"><span><b>'+RC.esc(l.act)+'</b> · '+l.mins+' min</span><small>'+l.date+'</small></div>'}).join('')||'<p class="muted">No workouts logged.</p>';
+ var days={};log.forEach(function(l){days[l.date]=1});$('streak').textContent='Active days logged: '+Object.keys(days).length+' · total '+log.reduce(function(s,l){return s+(+l.mins||0)},0)+' min'}
+$('logBtn').onclick=function(){if(!$('act').value)return;log.unshift({act:$('act').value,mins:+$('mins').value||0,date:new Date().toISOString().slice(0,10)});RC.set('pg-fitness-log',log);render();RC.toast('Logged 💪')};
+function bmi(){var h=+$('h').value/100,w=+$('w').value;$('bmi').textContent=h&&w?('BMI '+(w/(h*h)).toFixed(1)):''}
+$('h').oninput=bmi;$('w').oninput=bmi;render();
+</script></body></html>

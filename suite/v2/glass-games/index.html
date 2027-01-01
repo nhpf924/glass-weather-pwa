@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🎮 Glass Games · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Games">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Play|Scores|More">
+<section data-rc-page><h1>🎮 Glass Games</h1><div class="card"><h2>🐍 Snake</h2><canvas id="snake" width="320" height="320" style="width:100%;background:#0b2b1d"></canvas>
+<div class="row"><button class="primary" id="snakeGo">Start</button><span class="pill" id="snakeScore">Score 0</span></div>
+<div class="grid" style="margin-top:8px"><span></span><button data-dir="up">↑</button><span></span><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button></div></div>
+<div class="card"><h2>🧠 Memory pairs</h2><div class="grid" id="mem" style="grid-template-columns:repeat(4,1fr)"></div><button id="memNew">New game</button> <span class="pill" id="memMsg"></span></div></section>
+<section data-rc-page><h1>🏆 Scores</h1><div class="card"><div id="scores"></div></div>
+<div class="card"><h2>⚡ Reaction test</h2><button id="react" style="width:100%;min-height:90px">Tap Start, wait for green…</button></div></section>
+<section data-rc-page><h1>More games</h1><div class="card"><h2>🎲 Dice & coin</h2><p class="big" id="dice">🎲</p><div class="row"><button id="roll">Roll dice</button><button id="coin">Flip coin</button></div></div>
+<div class="card"><p class="muted">Also in Project Glass: <a href="../glass-chess/">♟️ Chess</a> · <a href="../glass-darts/">🎯 Darts practice</a></p></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Games · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var best=RC.get('pg-games-best',{snake:0,reaction:null,memory:null});
+function renderScores(){$('scores').innerHTML='<div class="item"><span>🐍 Snake best</span><b>'+best.snake+'</b></div><div class="item"><span>⚡ Reaction best</span><b>'+(best.reaction?best.reaction+' ms':'—')+'</b></div><div class="item"><span>🧠 Memory best (moves)</span><b>'+(best.memory||'—')+'</b></div>'}
+var sn,dir,food,timer,score;
+function cell(x,y,c){var g=$('snake').getContext('2d');g.fillStyle=c;g.fillRect(x*16+1,y*16+1,14,14)}
+function drawSnake(){var g=$('snake').getContext('2d');g.fillStyle='#0b2b1d';g.fillRect(0,0,320,320);cell(food[0],food[1],'#ff5d47');sn.forEach(function(p,i){cell(p[0],p[1],i?'#7ee787':'#c6f24e')})}
+$('snakeGo').onclick=function(){sn=[[10,10],[9,10],[8,10]];dir=[1,0];food=[15,10];score=0;clearInterval(timer);
+ timer=setInterval(function(){var h=[sn[0][0]+dir[0],sn[0][1]+dir[1]];
+  if(h[0]<0||h[1]<0||h[0]>19||h[1]>19||sn.some(function(p){return p[0]===h[0]&&p[1]===h[1]})){clearInterval(timer);if(score>best.snake){best.snake=score;RC.set('pg-games-best',best);renderScores()}RC.toast('Game over · '+score);return}
+  sn.unshift(h);if(h[0]===food[0]&&h[1]===food[1]){score++;food=[Math.floor(Math.random()*20),Math.floor(Math.random()*20)]}else sn.pop();
+  $('snakeScore').textContent='Score '+score;drawSnake()},150);drawSnake()};
+var DIRS={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
+document.querySelectorAll('[data-dir]').forEach(function(b){b.onclick=function(){dir=DIRS[b.dataset.dir]}});
+document.addEventListener('keydown',function(e){var m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};if(m[e.key]&&dir)dir=DIRS[m[e.key]]});
+var memOpen=[],memDone=0,memMoves=0;
+function newMem(){var icons=['🍎','🚀','🎯','🐙','🌙','🎸','⚽','🍩'];var deck=icons.concat(icons).sort(function(){return Math.random()-.5});
+ memOpen=[];memDone=0;memMoves=0;$('memMsg').textContent='Find the pairs';
+ $('mem').innerHTML=deck.map(function(ic,i){return '<button data-m="'+i+'" data-ic="'+ic+'" style="min-height:56px;font-size:22px">?</button>'}).join('');
+ document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){if(b.disabled||memOpen.length===2)return;b.textContent=b.dataset.ic;memOpen.push(b);
+  if(memOpen.length===2){memMoves++;if(memOpen[0].dataset.ic===memOpen[1].dataset.ic){memOpen.forEach(function(x){x.disabled=true});memDone++;memOpen=[];
+    if(memDone===8){$('memMsg').textContent='Done in '+memMoves+' moves!';if(!best.memory||memMoves<best.memory){best.memory=memMoves;RC.set('pg-games-best',best);renderScores()}}}
+   else setTimeout(function(){memOpen.forEach(function(x){x.textContent='?'});memOpen=[]},650)}}})}
+$('memNew').onclick=newMem;newMem();
+var rState=0,rT=0,rTimer;
+$('react').onclick=function(){if(rState===0){rState=1;this.textContent='Wait for green…';this.style.background='#ff5d47';
+  rTimer=setTimeout(function(){rState=2;rT=Date.now();$('react').textContent='TAP!';$('react').style.background='#34c759'},800+Math.random()*2200)}
+ else if(rState===1){clearTimeout(rTimer);rState=0;this.textContent='Too soon! Tap to retry';this.style.background=''}
+ else{var ms=Date.now()-rT;rState=0;this.textContent=ms+' ms — tap to retry';this.style.background='';
+  if(!best.reaction||ms<best.reaction){best.reaction=ms;RC.set('pg-games-best',best);renderScores()}}};
+$('roll').onclick=function(){$('dice').textContent='🎲 '+(1+Math.floor(Math.random()*6))+' + '+(1+Math.floor(Math.random()*6))};
+$('coin').onclick=function(){$('dice').textContent=Math.random()<.5?'🪙 Heads':'🪙 Tails'};
+renderScores();
+</script></body></html>

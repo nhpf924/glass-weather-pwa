@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🧩 Glass Today · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Today">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Today|Widgets|More">
+<section data-rc-page><h1>🧩 Glass Today</h1><div class="card"><div class="big" id="clock">--:--</div><p class="sub" id="date"></p><p id="greet"></p></div>
+<div class="grid2"><div class="tile"><small>🌦️ Weather (Farnham)</small><div class="big" id="wx" style="font-size:24px">…</div><small id="wxSub"></small></div>
+<div class="tile"><small>✅ Tasks left</small><div class="big" id="taskN" style="font-size:24px">–</div><small><a href="../glass-calendar/">Open Calendar</a></small></div>
+<div class="tile"><small>📅 Next event</small><div id="nextEv" style="font-weight:800">–</div><small><a href="../glass-calendar/">Calendar</a></small></div>
+<div class="tile"><small>💷 Budget this month</small><div class="big" id="bud" style="font-size:24px">–</div><small><a href="../glass-budget/">Open Budget</a></small></div></div></section>
+<section data-rc-page><h1>Widgets</h1><div class="card"><h2>Quick open</h2><div class="grid" id="quick"></div>
+<p class="muted"><small>Real iOS Home Screen widgets need a native app — this is the in-Project-Glass widget page. Add Glass Today itself to your Home Screen for one-tap access.</small></p></div>
+<div class="card"><h2>🔔 Next reminder</h2><p id="nextRem">–</p><a class="btn" href="../glass-reminders/">Glass Reminders</a></div></section>
+<section data-rc-page><h1>More</h1><div class="card"><h2>Recently opened</h2><div id="recent"></div></div>
+<div class="card"><button id="gps">📍 Use my location for weather</button><p class="muted"><small>Weather: Open-Meteo. Location only used for this forecast.</small></p></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Today · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+function tick(){var n=new Date();$('clock').textContent=n.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+ $('date').textContent=n.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+ var h=n.getHours();$('greet').textContent=h<12?'Good morning ☀️':h<18?'Good afternoon 👋':'Good evening 🌙'}
+tick();setInterval(tick,20000);
+var tasks=RC.get('pg-cal-tasks',[]);$('taskN').textContent=tasks.filter(function(t){return !t.done}).length;
+var evs=RC.get('pg-calendar-v1',[]).filter(function(e){return e.date>=new Date().toISOString().slice(0,10)}).sort(function(a,b){return a.date<b.date?-1:1});
+$('nextEv').textContent=evs[0]?evs[0].title+' · '+evs[0].date:'Nothing coming up';
+var tx=RC.get('pg-budget-v1',[]),mk=new Date().toISOString().slice(0,7);
+var net=tx.filter(function(t){return t.date.slice(0,7)===mk}).reduce(function(s,t){return s+(t.kind==='in'?t.amt:-t.amt)},0);
+$('bud').textContent=RC.money(net);
+var rems=RC.get('pg-reminders-v1',[]).filter(function(r){return r.at>Date.now()}).sort(function(a,b){return a.at-b.at});
+$('nextRem').textContent=rems[0]?rems[0].text+' · '+new Date(rems[0].at).toLocaleString('en-GB'):'No reminders set';
+$('quick').innerHTML=RC.APPS.slice(1,13).map(function(a){return '<a class="tile" style="text-decoration:none;color:inherit" href="../'+a[0]+'"><b>'+RC.esc(a[1])+'</b></a>'}).join('');
+$('recent').innerHTML=RC.get('pg-recent-apps-v1',[]).map(function(r){return '<div class="item"><a href="../'+RC.esc(r.href)+'">'+RC.esc(r.name)+'</a></div>'}).join('')||'<p class="muted">Open some apps first.</p>';
+function wx(lat,lon,label){fetch('https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+'&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=1')
+ .then(function(r){return r.json()}).then(function(j){$('wx').textContent=Math.round(j.current.temperature_2m)+'°C';
+  $('wxSub').textContent=label+' · H '+Math.round(j.daily.temperature_2m_max[0])+'° L '+Math.round(j.daily.temperature_2m_min[0])+'°'})
+ .catch(function(){$('wx').textContent='Offline';$('wxSub').textContent='No forecast right now'})}
+wx(51.215,-0.798,'Farnham');
+$('gps').onclick=function(){navigator.geolocation&&navigator.geolocation.getCurrentPosition(function(p){wx(p.coords.latitude,p.coords.longitude,'Your location')},function(){RC.toast('Location denied')})};
+</script></body></html>

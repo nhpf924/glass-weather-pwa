@@ -1,3 +1,7 @@
+# Project Glass V1 Release Candidate (in suite/v2/)
+
+23 new separate installable PWAs added 2027-01-01: Files/Vault, Calculator+Converter, Calendar/Tasks, Photos, Translate, Games, Today widgets, Sync export/QR, Themes store (free), Spotlight (app + everywhere), Reminders, Codes QR/barcode/scanner, PDF signer, Maps, News RSS, Email composer, Shop tracker, Fitness, Sleep, Draw, Voice, Budget, Home inventory. NO passwords app (risky, deliberate). Shared clear Liquid Glass shell glass-rc.css/js, 3 tabs each, hub/nav/OS/Settings wired. Main suite/ NOT overwritten until Noah final go.
+
 Beta 7: true transparent Liquid Glass (floating clear capsules, neutral tint, specular rims; Light+Dark, Poster/Minimalist kept) + 2 new apps: Glass Browser (address/search, tabs, history/bookmarks, reader, honest iframe limits) and Glass Ad Blocker (lists/rules/test, integrated into Glass Browser; cannot block system Safari without a native content-blocker extension).
 # Project Glass V2
 

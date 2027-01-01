@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🔍 Glass Spotlight · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Spotlight">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Search|Recent|More">
+<section data-rc-page><h1>🔍 Glass Spotlight</h1><div class="card"><input id="q" type="search" placeholder="Search apps, try “qr”, “budget”, “sleep”…" autofocus><div id="res"></div></div></section>
+<section data-rc-page><h1>Recent</h1><div class="card"><div id="recent"></div></div></section>
+<section data-rc-page><h1>More</h1><div class="card"><p>Spotlight is everywhere: tap 🔍 in any Glass app, or press <b>⌘K</b> / <b>Ctrl-K</b> with a keyboard.</p>
+<button class="primary" id="openSpot">Open Spotlight overlay</button></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Spotlight · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+function render(){var v=$('q').value.toLowerCase();
+ var hits=RC.APPS.filter(function(a){return !v||(a[1]+' '+a[2]).toLowerCase().indexOf(v)>-1});
+ $('res').innerHTML=hits.map(function(a){return '<a class="item" style="text-decoration:none;color:inherit" href="../'+a[0]+'"><span><b>'+RC.esc(a[1])+'</b><br><small>'+RC.esc(a[2])+'</small></span><span>›</span></a>'}).join('')||'<p class="muted">No matches.</p>'}
+$('q').oninput=render;$('q').onkeydown=function(e){if(e.key==='Enter'){var f=document.querySelector('#res a');f&&f.click()}};render();
+$('recent').innerHTML=RC.get('pg-recent-apps-v1',[]).map(function(r){return '<div class="item"><a href="../'+RC.esc(r.href)+'">'+RC.esc(r.name)+'</a></div>'}).join('')||'<p class="muted">Nothing yet.</p>';
+$('openSpot').onclick=function(){RC.openSpot()};
+</script></body></html>

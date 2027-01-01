@@ -264,7 +264,8 @@ const APPS=[
  {name:"Project Glass",desc:"Hub — all apps + install help",href:"../",icon:"../icon-192.png"}
 ,
   {name:"Glass Browser",desc:"Web browser",href:"../glass-browser/",icon:"../glass-browser/icon.svg"},
-  {name:"Glass Ad Blocker",desc:"Shield for Glass Browser",href:"../glass-adblocker/",icon:"../glass-adblocker/icon.svg"}
+  {name:"Glass Ad Blocker",desc:"Shield for Glass Browser",href:"../glass-adblocker/",icon:"../glass-adblocker/icon.svg"},
+{name:"Glass Files",desc:"Files & encrypted vault",href:"../glass-files/",icon:"../glass-files/icon.svg"},{name:"Glass Calculator",desc:"Calc & converter",href:"../glass-calculator/",icon:"../glass-calculator/icon.svg"},{name:"Glass Calendar",desc:"Events & tasks",href:"../glass-calendar/",icon:"../glass-calendar/icon.svg"},{name:"Glass Photos",desc:"Viewer & editor",href:"../glass-photos/",icon:"../glass-photos/icon.svg"},{name:"Glass Translate",desc:"Phrasebook + online",href:"../glass-translate/",icon:"../glass-translate/icon.svg"},{name:"Glass Games",desc:"Snake, memory, reaction",href:"../glass-games/",icon:"../glass-games/icon.svg"},{name:"Glass Today",desc:"Widgets dashboard",href:"../glass-today/",icon:"../glass-today/icon.svg"},{name:"Glass Sync",desc:"Backup export & QR",href:"../glass-sync/",icon:"../glass-sync/icon.svg"},{name:"Glass Themes",desc:"Free theme store",href:"../glass-themes/",icon:"../glass-themes/icon.svg"},{name:"Glass Spotlight",desc:"Search everything",href:"../glass-spotlight/",icon:"../glass-spotlight/icon.svg"},{name:"Glass Reminders",desc:"Notifications",href:"../glass-reminders/",icon:"../glass-reminders/icon.svg"},{name:"Glass Codes",desc:"QR & barcode",href:"../glass-codes/",icon:"../glass-codes/icon.svg"},{name:"Glass PDF",desc:"PDF signer",href:"../glass-pdf/",icon:"../glass-pdf/icon.svg"},{name:"Glass Maps",desc:"Places",href:"../glass-maps/",icon:"../glass-maps/icon.svg"},{name:"Glass News",desc:"RSS headlines",href:"../glass-news/",icon:"../glass-news/icon.svg"},{name:"Glass Email",desc:"Composer & templates",href:"../glass-email/",icon:"../glass-email/icon.svg"},{name:"Glass Shop",desc:"Price tracker",href:"../glass-shop/",icon:"../glass-shop/icon.svg"},{name:"Glass Fitness",desc:"Workouts",href:"../glass-fitness/",icon:"../glass-fitness/icon.svg"},{name:"Glass Sleep",desc:"Sleep sounds",href:"../glass-sleep/",icon:"../glass-sleep/icon.svg"},{name:"Glass Draw",desc:"Whiteboard",href:"../glass-draw/",icon:"../glass-draw/icon.svg"},{name:"Glass Voice",desc:"Recorder & dictation",href:"../glass-voice/",icon:"../glass-voice/icon.svg"},{name:"Glass Budget",desc:"Spending",href:"../glass-budget/",icon:"../glass-budget/icon.svg"},{name:"Glass Home",desc:"Inventory",href:"../glass-home/",icon:"../glass-home/icon.svg"}
 ];
 $("grid").innerHTML=APPS.map((a,i)=>
  `<button class="app" onclick="openWin(${i})"><img src="${a.icon}" alt="" onerror="this.style.display='none'"><b>${a.name}</b><small>${a.desc}</small></button>`).join("");
@@ -1418,4 +1419,4 @@ ready(function(){
 });
 })();
 </script>
-</body></html>
+<script src="../glass-rc.js"></script></body></html>

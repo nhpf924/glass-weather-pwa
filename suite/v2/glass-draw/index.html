@@ -1,0 +1,37 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🎨 Glass Draw · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Draw">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Draw|Gallery|More">
+<section data-rc-page><h1>🎨 Glass Draw</h1><div class="card"><canvas id="cv" width="800" height="800" style="width:100%;background:#fff;touch-action:none;border:1px solid var(--line)"></canvas>
+<div class="row"><input type="color" id="col" value="#102a43" style="width:56px;padding:2px"><span class="grow"><label>Brush</label><input type="range" id="size" min="1" max="40" value="6"></span></div>
+<div class="row"><button id="undo">↩ Undo</button><button id="clear">Clear</button><button id="saveGal">Save to gallery</button><button class="primary" id="dl">⬇ Download PNG</button></div></div></section>
+<section data-rc-page><h1>Gallery</h1><div class="card"><div class="grid2" id="gal"></div></div></section>
+<section data-rc-page><h1>More</h1><div class="card"><p class="muted">Drawings save on this device (small copies). Download for full size.</p></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Draw · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var cv=$('cv'),x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,800,800);x.lineCap='round';
+var drawing=false,undoStack=[];
+function pos(e){var r=cv.getBoundingClientRect();return[(e.clientX-r.left)*800/r.width,(e.clientY-r.top)*800/r.height]}
+cv.addEventListener('pointerdown',function(e){undoStack.push(cv.toDataURL());if(undoStack.length>20)undoStack.shift();
+ drawing=true;var p=pos(e);x.strokeStyle=$('col').value;x.lineWidth=+$('size').value;x.beginPath();x.moveTo(p[0],p[1])});
+cv.addEventListener('pointermove',function(e){if(!drawing)return;var p=pos(e);x.lineTo(p[0],p[1]);x.stroke()});
+cv.addEventListener('pointerup',function(){drawing=false});
+$('undo').onclick=function(){var u=undoStack.pop();if(!u)return;var im=new Image();im.onload=function(){x.drawImage(im,0,0)};im.src=u};
+$('clear').onclick=function(){undoStack.push(cv.toDataURL());x.fillStyle='#fff';x.fillRect(0,0,800,800)};
+var gal=RC.get('pg-draw-gallery',[]);
+function render(){$('gal').innerHTML=gal.map(function(g,i){return '<div><img class="resp" src="'+g+'"><button data-del="'+i+'">✕ Delete</button></div>'}).join('')||'<p class="muted">No saved drawings.</p>';
+ document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){gal.splice(+b.dataset.del,1);RC.set('pg-draw-gallery',gal);render()}})}
+$('saveGal').onclick=function(){var t=document.createElement('canvas');t.width=t.height=300;t.getContext('2d').drawImage(cv,0,0,300,300);
+ gal.unshift(t.toDataURL('image/jpeg',.8));gal=gal.slice(0,12);RC.set('pg-draw-gallery',gal);render();RC.toast('Saved to gallery')};
+$('dl').onclick=function(){cv.toBlob(function(b){RC.download('glass-draw.png',b)})};
+render();
+</script></body></html>

@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>▦ Glass Codes · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Codes">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Make|Scan|History">
+<section data-rc-page><h1>▦ Glass Codes</h1><div class="card"><label>Text / link / Wi-Fi…</label><input id="txt" placeholder="https://… or any text">
+<div class="row" style="margin-top:8px"><button class="primary" id="qrBtn">Make QR</button><button id="barBtn">Make barcode (Code 39)</button></div>
+<div id="out" style="text-align:center;margin-top:12px"></div><div class="row"><button id="saveImg">⬇ Save image</button></div>
+<p class="muted"><small>QR generated on-device (library from CDN first time). Barcode drawn locally, works offline.</small></p></div></section>
+<section data-rc-page><h1>📷 Scan</h1><div class="card"><video id="vid" playsinline style="width:100%;border-radius:16px;background:#111"></video>
+<div class="row"><button class="primary" id="scanGo">Start camera scan</button><button id="scanStop">Stop</button></div><p id="scanOut" class="muted">Uses BarcodeDetector where the browser supports it.</p></div></section>
+<section data-rc-page><h1>History</h1><div class="card"><div id="hist"></div><button id="clearH">Clear</button></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Codes · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var hist=RC.get('pg-codes-hist',[]);
+function renderH(){$('hist').innerHTML=hist.map(function(h){return '<div class="item"><span>'+RC.esc(h)+'</span></div>'}).join('')||'<p class="muted">None yet.</p>'}
+function remember(t){hist.unshift(t);hist=hist.slice(0,30);RC.set('pg-codes-hist',hist);renderH()}
+$('qrBtn').onclick=function(){var t=$('txt').value.trim();if(!t)return;remember(t);
+ var sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js';
+ sc.onload=function(){QRCode.toCanvas(t,{width:280,margin:2},function(e,c){if(e)return RC.toast('Too much text for QR');c.id='codeCanvas';$('out').innerHTML='';$('out').appendChild(c)})};
+ sc.onerror=function(){RC.toast('QR needs internet first time')};document.body.appendChild(sc)};
+var C39={'0':'nnnwwnwnn','1':'wnnwnnnnw','2':'nnwwnnnnw','3':'wnwwnnnnn','4':'nnnwwnnnw','5':'wnnwwnnnn','6':'nnwwwnnnn','7':'nnnwnnwnw','8':'wnnwnnwnn','9':'nnwwnnwnn','A':'wnnnnwnnw','B':'nnwnnwnnw','C':'wnwnnwnnn','D':'nnnnwwnnw','E':'wnnnwwnnn','F':'nnwnwwnnn','G':'nnnnnwwnw','H':'wnnnnwwnn','I':'nnwnnwwnn','J':'nnnnwwwnn','K':'wnnnnnnww','L':'nnwnnnnww','M':'wnwnnnnwn','N':'nnnnwnnww','O':'wnnnwnnwn','P':'nnwnwnnwn','Q':'nnnnnnwww','R':'wnnnnnwwn','S':'nnwnnnwwn','T':'nnnnwnwwn','U':'wwnnnnnnw','V':'nwwnnnnnw','W':'wwwnnnnnn','X':'nwnnwnnnw','Y':'wwnnwnnnn','Z':'nwwnwnnnn','-':'nwnnnnwnw','.':'wwnnnnwnn',' ':'nwwnnnwnn','*':'nwnnwnwnn'};
+$('barBtn').onclick=function(){var t=($('txt').value.trim()||'GLASS').toUpperCase().replace(/[^0-9A-Z\-. ]/g,'');remember(t);
+ var s='*'+t+'*',cv=document.createElement('canvas');cv.id='codeCanvas';cv.width=s.length*16+20;cv.height=130;
+ var x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,130);x.fillStyle='#000';var px=10;
+ s.split('').forEach(function(ch){var pat=C39[ch]||C39[' '];pat.split('').forEach(function(b,i){var w=b==='w'?3:1;if(i%2===0)x.fillRect(px,10,w,90);px+=w});px+=2});
+ x.font='16px monospace';x.textAlign='center';x.fillText(t,cv.width/2,122);$('out').innerHTML='';$('out').appendChild(cv)};
+$('saveImg').onclick=function(){var c=$('codeCanvas');if(!c)return RC.toast('Make a code first');c.toBlob(function(b){RC.download('glass-code.png',b)})};
+var stream=null,scanning=false;
+$('scanGo').onclick=async function(){if(!('BarcodeDetector' in window)){$('scanOut').textContent='This browser has no BarcodeDetector — scanning unavailable here. Try Chrome/Android or type the code.';return}
+ try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});$('vid').srcObject=stream;await $('vid').play();scanning=true;
+  var det=new BarcodeDetector();(async function loop(){while(scanning){try{var codes=await det.detect($('vid'));
+    if(codes.length){$('scanOut').innerHTML='<b>'+RC.esc(codes[0].rawValue)+'</b>';remember(codes[0].rawValue);scanning=false;break}}catch(e){}
+   await new Promise(function(r){setTimeout(r,350)})}})()}
+ catch(e){$('scanOut').textContent='Camera denied or unavailable.'}};
+$('scanStop').onclick=function(){scanning=false;if(stream)stream.getTracks().forEach(function(t){t.stop()})};
+$('clearH').onclick=function(){hist=[];RC.set('pg-codes-hist',hist);renderH()};renderH();
+</script></body></html>

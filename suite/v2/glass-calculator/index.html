@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🧮 Glass Calculator · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Calculator">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Calc|Convert|History">
+<section data-rc-page><h1>🧮 Glass Calculator</h1><div class="card"><div class="big" id="disp" style="text-align:right;word-break:break-all">0</div><div class="muted" id="expr" style="text-align:right;min-height:20px"></div>
+<div class="grid" id="pad"></div></div></section>
+<section data-rc-page><h1>🔁 Converter</h1><div class="card"><label>Amount</label><input id="amt" type="number" value="1">
+<label>From</label><select id="from"></select><label>To</label><select id="to"></select><p class="big" id="convOut"></p>
+<p class="muted"><small>Length, mass, temperature, data, speed. Currency uses your own rate below — no live rates claimed.</small></p>
+<label>£1 = ? (your rate)</label><input id="rate" type="number" step="any" placeholder="e.g. 1.27"><p id="curOut"></p></div></section>
+<section data-rc-page><h1>History</h1><div class="card"><div id="hist"></div><button id="clearHist">Clear history</button></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Calculator · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}var cur='',hist=RC.get('pg-calc-hist',[]);
+function parse(s){var i=0;function expr(){var v=term();while(s[i]==='+'||s[i]==='-'){var o=s[i++];var r=term();v=o==='+'?v+r:v-r}return v}
+ function term(){var v=fact();while(s[i]==='×'||s[i]==='÷'||s[i]==='%'){var o=s[i++];var r=fact();v=o==='×'?v*r:o==='÷'?v/r:v%r}return v}
+ function fact(){if(s[i]==='-'){i++;return -fact()}if(s[i]==='('){i++;var v=expr();i++;return v}
+  var m=/^[0-9]*\.?[0-9]+/.exec(s.slice(i));if(!m)throw 0;i+=m[0].length;var v=parseFloat(m[0]);
+  if(s[i]==='^'){i++;v=Math.pow(v,fact())}return v}
+ var v=expr();if(i<s.length)throw 0;return v}
+var keys=['C','(',')','÷','7','8','9','×','4','5','6','-','1','2','3','+','0','.','^','='];
+$('pad').innerHTML=keys.map(function(k){return '<button data-k="'+k+'" class="'+(k==='='?'primary':'')+'" style="min-height:56px;font-size:19px">'+k+'</button>'}).join('');
+document.querySelectorAll('[data-k]').forEach(function(b){b.onclick=function(){var k=b.dataset.k;
+ if(k==='C'){cur=''}else if(k==='='){try{var v=parse(cur);hist.unshift(cur+' = '+v);hist=hist.slice(0,40);RC.set('pg-calc-hist',hist);$('expr').textContent=cur+' =';cur=String(Math.round(v*1e10)/1e10);renderHist()}catch(e){RC.toast('Check the sum')}}
+ else cur+=k;$('disp').textContent=cur||'0'}});
+function renderHist(){$('hist').innerHTML=hist.map(function(h){return '<div class="item"><span>'+RC.esc(h)+'</span></div>'}).join('')||'<p class="muted">No sums yet.</p>'}
+$('clearHist').onclick=function(){hist=[];RC.set('pg-calc-hist',hist);renderHist()};renderHist();
+var U={'m':1,'km':1000,'cm':.01,'mm':.001,'mi':1609.344,'yd':.9144,'ft':.3048,'in':.0254,'kg':1,'g':.001,'lb':.453592,'oz':.02835,'MB':1,'GB':1024,'KB':1/1024,'TB':1048576,'km/h':1,'mph':1.60934,'m/s':3.6,'°C':'C','°F':'F','K':'K'};
+Object.keys(U).forEach(function(u){$('from').innerHTML+='<option>'+u+'</option>';$('to').innerHTML+='<option>'+u+'</option>'});$('to').value='km';
+function conv(){var a=parseFloat($('amt').value)||0,f=$('from').value,t=$('to').value,out;
+ if(U[f]==='C'||U[f]==='F'||U[f]==='K'){var c=U[f]==='C'?a:U[f]==='F'?(a-32)*5/9:a-273.15;out=U[t]==='C'?c:U[t]==='F'?c*9/5+32:c+273.15}
+ else out=a*U[f]/U[t];$('convOut').textContent=(Math.round(out*1e6)/1e6)+' '+t;
+ var r=parseFloat($('rate').value);$('curOut').textContent=r?('£'+a+' ≈ '+(a*r).toFixed(2)+' at your rate'):''}
+['amt','from','to','rate'].forEach(function(id){$(id).oninput=conv});conv();
+</script></body></html>

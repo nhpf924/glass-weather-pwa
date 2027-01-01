@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🎙️ Glass Voice · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Voice">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Record|Notes|More">
+<section data-rc-page><h1>🎙️ Glass Voice</h1><div class="card"><div class="big" id="timer" style="text-align:center">00:00</div>
+<div class="row" style="justify-content:center"><button class="primary" id="rec">● Record</button><button id="stop" disabled>⏹ Stop</button></div>
+<audio id="player" controls style="width:100%;margin-top:10px"></audio>
+<div class="row"><button id="dl" disabled>⬇ Download recording</button></div>
+<p class="muted"><small>Recording stays on this device.</small></p></div></section>
+<section data-rc-page><h1>Transcribe</h1><div class="card"><button class="primary" id="stt">🎤 Start dictation</button><p id="sttMsg" class="muted"></p>
+<textarea id="text" placeholder="Transcript / voice note text…" style="min-height:150px"></textarea>
+<div class="row"><button id="saveNote">Save note</button><button id="copyT">Copy</button></div><div id="notes"></div></div></section>
+<section data-rc-page><h1>More</h1><div class="card"><p class="muted"><small>Dictation uses your browser's speech recognition where available (on iPhone Safari it may be missing or send audio to Apple — the browser decides). Recording always works with microphone permission.</small></p></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Voice · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}
+var mr=null,chunks=[],blob=null,t0=0,tInt=null;
+$('rec').onclick=async function(){try{var stream=await navigator.mediaDevices.getUserMedia({audio:true});
+ mr=new MediaRecorder(stream);chunks=[];mr.ondataavailable=function(e){chunks.push(e.data)};
+ mr.onstop=function(){blob=new Blob(chunks,{type:mr.mimeType});$('player').src=URL.createObjectURL(blob);$('dl').disabled=false;
+  stream.getTracks().forEach(function(t){t.stop()})};
+ mr.start();t0=Date.now();$('rec').disabled=true;$('stop').disabled=false;
+ tInt=setInterval(function(){var s=Math.floor((Date.now()-t0)/1000);$('timer').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500)}
+ catch(e){RC.toast('Microphone denied')}};
+$('stop').onclick=function(){mr&&mr.stop();clearInterval(tInt);$('rec').disabled=false;$('stop').disabled=true};
+$('dl').onclick=function(){blob&&RC.download('glass-voice.webm',blob)};
+var notes=RC.get('pg-voice-notes',[]);
+function render(){$('notes').innerHTML=notes.map(function(n,i){return '<div class="item"><span>'+RC.esc(n)+'</span><button data-del="'+i+'">✕</button></div>'}).join('');
+ document.querySelectorAll('[data-del]').forEach(function(b){b.onclick=function(){notes.splice(+b.dataset.del,1);RC.set('pg-voice-notes',notes);render()}})}
+$('saveNote').onclick=function(){if(!$('text').value.trim())return;notes.unshift($('text').value.trim());RC.set('pg-voice-notes',notes);render();RC.toast('Saved')};
+$('copyT').onclick=function(){navigator.clipboard&&navigator.clipboard.writeText($('text').value).then(function(){RC.toast('Copied')})};
+$('stt').onclick=function(){var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$('sttMsg').textContent='Speech recognition not available in this browser — record above and type notes here.';return}
+ var r=new SR();r.lang='en-GB';r.interimResults=true;$('sttMsg').textContent='Listening… speak now';
+ r.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$('text').value=t};
+ r.onerror=function(){$('sttMsg').textContent='Dictation stopped/error.'};r.start()};
+render();
+</script></body></html>

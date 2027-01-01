@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>🖼️ Glass Photos · Project Glass V1 Release Candidate</title>
+<link rel="manifest" href="manifest.json"><link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#9fd0ff"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Glass Photos">
+<link rel="stylesheet" href="../glass-rc.css">
+<script>try{var t=localStorage.getItem('pg-theme');var e=t==='system'?(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'):t;if(['dark','minimal','poster'].indexOf(e)<0)e='light';document.documentElement.dataset.pgTheme=e}catch(_){document.documentElement.dataset.pgTheme='light'}</script>
+</head><body><main data-rc-tabs="Photos|Edit|More">
+<section data-rc-page><h1>🖼️ Glass Photos</h1><p class="sub">Your photos stay on this device — pick to view.</p>
+<div class="card"><input type="file" id="pick" accept="image/*" multiple><div class="grid2" id="thumbs" style="margin-top:10px"></div></div></section>
+<section data-rc-page><h1>✏️ Edit</h1><div class="card"><canvas id="cv" width="800" height="600" style="width:100%;background:#ddd"></canvas>
+<label>Brightness</label><input type="range" id="bri" min="40" max="160" value="100"><label>Contrast</label><input type="range" id="con" min="40" max="160" value="100">
+<label>Saturation</label><input type="range" id="sat" min="0" max="200" value="100">
+<div class="row"><button id="rot">↻ Rotate</button><button id="grey">B&W</button><button id="reset">Reset</button><button class="primary" id="save">⬇ Save edited</button></div></div></section>
+<section data-rc-page><h1>More</h1><div class="card"><p class="muted">Glass Photos can't read your whole camera roll (browser rule) — you choose each photo. Edits download as a new JPG; originals are untouched.</p><p id="info"></p></div></section>
+
+<p class="muted" style="text-align:center"><small>Glass Photos · Project Glass V1 Release Candidate · Fifty Pence Foundry</small></p></main>
+<script src="../glass-rc.js"></script><script>
+function $(i){return document.getElementById(i)}var img=new Image(),rot=0,urls=[];
+$('pick').onchange=function(){urls.forEach(URL.revokeObjectURL);urls=[].slice.call(this.files).map(function(f){return URL.createObjectURL(f)});
+ $('thumbs').innerHTML=urls.map(function(u,i){return '<img class="resp" data-i="'+i+'" src="'+u+'" style="height:130px;object-fit:cover;width:100% (cursor:pointer)">'}).join('').replace(/ \(cursor:pointer\)/g,'');
+ document.querySelectorAll('#thumbs img').forEach(function(im){im.onclick=function(){load(urls[+im.dataset.i])}});if(urls[0])load(urls[0]);
+ $('info').textContent=urls.length+' photo(s) chosen.';RC.toast('Tap Edit tab to edit')};
+function load(u){img.onload=draw;img.src=u}
+function draw(){var cv=$('cv'),x=cv.getContext('2d');if(!img.naturalWidth){x.fillStyle='#cfe8ff';x.fillRect(0,0,800,600);x.fillStyle='#47617d';x.font='28px sans-serif';x.fillText('Pick a photo first',250,300);return}
+ var swap=rot%180!==0;cv.width=swap?img.naturalHeight:img.naturalWidth;cv.height=swap?img.naturalWidth:img.naturalHeight;
+ x.filter='brightness('+$('bri').value+'%) contrast('+$('con').value+'%) saturate('+$('sat').value+'%)';
+ x.translate(cv.width/2,cv.height/2);x.rotate(rot*Math.PI/180);x.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2)}
+['bri','con','sat'].forEach(function(id){$(id).oninput=draw});
+$('rot').onclick=function(){rot=(rot+90)%360;draw()};$('grey').onclick=function(){$('sat').value=0;draw()};
+$('reset').onclick=function(){rot=0;$('bri').value=$('con').value=$('sat').value=100;draw()};
+$('save').onclick=function(){$('cv').toBlob(function(b){RC.download('glass-photo.jpg',b)},'image/jpeg',.92)};draw();
+</script></body></html>

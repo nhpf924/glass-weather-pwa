@@ -1,5 +1,5 @@
-const CACHE='project-glass-v2-alpha1';
-const ASSETS=['./','./index.html','./manifest.json','./icon.svg',];
+const CACHE='project-glass-v2-v1rc';
+const ASSETS=['./','./index.html','./manifest.json','./icon.svg','./glass-rc.css','./glass-rc.js',];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE&&(k.startsWith('project-glass-v2-')||k.startsWith('glass-suite'))).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
