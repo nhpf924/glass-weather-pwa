@@ -316,11 +316,11 @@ var apps=[].slice.call(document.querySelectorAll("a.app"));
 var search=document.getElementById("hubSearch"),msg=document.getElementById("hubSearchMsg");
 function filter(){
   var q=(search.value||"").trim().toLowerCase(),shown=0;
-  apps.forEach(function(a){var hit=!q||a.textContent.toLowerCase().indexOf(q)>-1;a.style.display=hit?"":"none";if(hit)shown++});
+  apps.forEach(function(a){var hit=!q||a.textContent.toLowerCase().indexOf(q)>-1;a.style.display="";a.classList.toggle("pg-hide",!hit);if(hit)shown++});
   msg.hidden=!q;msg.textContent=q?(shown?shown+" app"+(shown===1?"":"s")+" matching \u201C"+search.value.trim()+"\u201D":"No apps match \u201C"+search.value.trim()+"\u201D — try “weather”, “chess” or clear the search."):"";
 }
 search.addEventListener("input",filter);
-search.addEventListener("keydown",function(e){if(e.key==="Enter"){var first=apps.filter(function(a){return a.style.display!=="none"})[0];if(first)first.click()}});
+search.addEventListener("keydown",function(e){if(e.key==="Enter"){var first=apps.filter(function(a){return !a.classList.contains("pg-hide")})[0];if(first)first.click()}});
 var KEY="pg-recent-apps-v1";
 function loadRecent(){try{var v=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}}
 function record(name,href){
@@ -1189,6 +1189,9 @@ ready(function(){
 
 <style id="pgPagerCss">
 /* Hub app pagination: 3 pages, Next/Back + dots + swipe */
+/* a.app{display:flex!important} earlier overrides inline display:none,
+   so off-page / filtered-out tiles need this stronger rule */
+a.app.pg-hide{display:none!important}
 #pgPager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 2px 2px}
 #pgPager button{min-height:48px;border-radius:999px;font-weight:800;font-size:15px;padding:10px 16px;cursor:pointer;color:inherit;background:rgba(255,255,255,.45);border:1px solid rgba(120,170,230,.55);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
 #pgPager button:active{transform:scale(.95)}
@@ -1242,7 +1245,7 @@ function searching(){return !!(search&&search.value.trim());}
 function render(dir){
   if(searching()){bar.style.display="none";return;}
   bar.style.display="";
-  apps.forEach(function(a,idx){a.style.display=(Math.floor(idx/per)===page)?"":"none";});
+  apps.forEach(function(a,idx){a.style.display="";a.classList.toggle("pg-hide",Math.floor(idx/per)!==page);});
   back.disabled=page===0;next.disabled=page===PAGES-1;
   dotBtns.forEach(function(d,n){
     if(n===page)d.setAttribute("aria-current","page");else d.removeAttribute("aria-current");
