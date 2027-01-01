@@ -462,21 +462,20 @@ iframe#view{width:100%;height:58dvh;border:1px solid rgba(255,255,255,.5);border
 .adbox{padding:22px;text-align:center;border:2px dashed #f59e0b;border-radius:16px;margin:8px 0;background:rgba(245,158,11,.15)}
 .switch{font-size:17px;font-weight:800}
 small{opacity:.8;line-height:1.5}pre{white-space:pre-wrap;word-break:break-word;font:14px/1.55 -apple-system,system-ui,sans-serif}
-</style></head><body>
+</style><script id="pgAlpha1SystemTheme">try{var _t=localStorage.getItem('pg-theme');if(_t==='system'){var _d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=_d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system';}}catch(e){}</script></head><body>
 
-<main class="card tabpage on" data-page="0"><h1>🧭 Glass Browser</h1><p class="sub">Browse inside Project Glass. <span id="shield"></span></p>
-<div class="row"><button class="secondary" id="back">‹</button><button class="secondary" id="fwd">›</button>
-<input type="url" id="addr" placeholder="Search or type address" autocapitalize="off" autocomplete="off">
+<main class="card tabpage on" data-page="0"><h1>🧭 Glass Browser</h1><p class="sub">Browse inside Project Glass. <a id="shield" class="a1-shield-pill" href="../glass-adblocker/" aria-label="Ad Blocker status — open Glass Ad Blocker"></a></p>
+<div class="row"><button class="secondary" id="back" aria-label="Back">‹</button><button class="secondary" id="fwd" aria-label="Forward">›</button>
+<input type="url" id="addr" placeholder="Search or type address" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" inputmode="url" enterkeyhint="go">
 <button class="primary" id="go">Go</button></div>
-<div class="row" style="margin-top:8px"><button class="secondary" id="readerBtn">📖 Reader</button>
-<button class="secondary" id="bookmarkBtn">⭐ Bookmark</button><a id="safari" target="_blank" rel="noopener"><button class="secondary" type="button">Open in Safari ↗</button></a>
-<a href="../glass-adblocker/"><button class="secondary" type="button">🛡️ Ad Blocker</button></a></div>
+<div class="row a1-demote-row" style="margin-top:8px"><button class="secondary" id="readerBtn">📖 Reader</button>
+<button class="secondary" id="bookmarkBtn" aria-pressed="false">☆ Bookmark</button><a id="safari" target="_blank" rel="noopener"><button class="secondary" type="button">Open in Safari ↗</button></a></div>
 <p><small id="status"></small></p><div id="stage"></div>
-<p><small>Honest limit: some sites refuse to load inside another page (X-Frame-Options / CSP) — Google, YouTube, banks etc. will show blank here. Use Reader for articles or Open in Safari. Reader sends the address to a third-party text extractor (r.jina.ai); don't use it for private pages.</small></p></main>
+<details class="a1-limit"><summary>Sites that won’t load here — honest limit</summary><p><small>Honest limit: some sites refuse to load inside another page (X-Frame-Options / CSP) — Google, YouTube, banks etc. will show blank here. Use Reader for articles or Open in Safari. Reader sends the address to a third-party text extractor (r.jina.ai); don't use it for private pages.</small></p></details></main>
 
 <main class="card tabpage" data-page="1"><h2>🗂️ Tabs</h2><div class="list" id="tabs"></div><button class="primary" id="newTab">＋ New tab</button></main>
 <main class="card tabpage" data-page="2"><h2>⭐ Bookmarks</h2><div class="list" id="bookmarks"></div>
-<h2>🕘 History</h2><div class="list" id="history"></div><button class="secondary" id="clearHist">Clear history</button></main>
+<div class="a1-heading-row"><h2>🕘 History</h2><button class="secondary" id="clearHist">Clear history</button></div><div class="list" id="history"></div></main>
 
 <nav class="v2-tabs" aria-label="Sections"><button type="button" data-tab="0" class="on"><span>🧭</span>Browse</button><button type="button" data-tab="1" class=""><span>🗂️</span>Tabs</button><button type="button" data-tab="2" class=""><span>⭐</span>Library</button></nav>
 <button id="pgNavBtn" aria-label="Open Project Glass navigation" aria-haspopup="true">☰ Apps</button>
@@ -499,28 +498,123 @@ if(!S||!S.tabs)S={tabs:[{stack:["https://en.wikipedia.org/wiki/Main_Page"],i:0}]
 const save=()=>localStorage.setItem("pg-browser-v1",JSON.stringify(S));
 const tab=()=>S.tabs[S.active];const cur=()=>tab().stack[tab().i];
 function norm(q){q=q.trim();if(!q)return null;if(/^https?:\/\//i.test(q))return q;if(/^[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q))return "https://"+q;return "https://duckduckgo.com/?q="+encodeURIComponent(q)}
+function esc(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function hostOf(u){try{return new URL(u).hostname}catch(e){return u}}
+function pathOf(u){try{var x=new URL(u);var s=(x.pathname==="/"?"/":x.pathname)+(x.search||"");return s.length>64?s.slice(0,63)+"…":s}catch(e){return ""}}
+function favicon(u){var h=hostOf(u);return h?'<img class="a1-favicon" src="https://'+esc(h)+'/favicon.ico" alt="" onerror="this.remove()">':""}
+function syncNav(){
+ const t=tab();
+ $("back").disabled=t.i<=0;$("fwd").disabled=t.i>=t.stack.length-1;
+ const marked=S.bookmarks.includes(cur());
+ $("bookmarkBtn").textContent=marked?"⭐ Bookmarked":"☆ Bookmark";
+ $("bookmarkBtn").setAttribute("aria-pressed",String(marked));
+ const tabsBtn=document.querySelector('[data-tab="1"]');
+ if(tabsBtn)tabsBtn.innerHTML='<span>🗂️</span>Tabs <span class="a1-count-badge">'+S.tabs.length+"</span>";
+}
+function renderLists(){
+ /* 17 tabs: bold hostname, truncated path, active pill, labelled close */
+ $("tabs").innerHTML=S.tabs.map(function(tb,i){
+   const u=tb.stack[tb.i];
+   return '<div class="a1-row"><a href="#" data-t="'+i+'">'+favicon(u)+
+     '<span class="a1-row-main"><b>'+esc(hostOf(u))+"</b>"+
+     (i===S.active?' <span class="a1-badge a1-active-pill">● Current</span>':"")+
+     "<small>"+esc(pathOf(u))+"</small></span></a>"+
+     '<button type="button" class="secondary" data-x="'+i+'" aria-label="Close tab '+(i+1)+" ("+esc(hostOf(u))+')">✕</button></div>';
+ }).join("");
+ document.querySelectorAll("[data-t]").forEach(a=>a.onclick=e=>{e.preventDefault();S.active=+a.dataset.t;save();render();document.querySelector('[data-tab="0"]').click()});
+ document.querySelectorAll("[data-x]").forEach(b=>b.onclick=e=>{e.preventDefault();if(S.tabs.length>1){S.tabs.splice(+b.dataset.x,1);S.active=Math.min(S.active,S.tabs.length-1);save();render()}});
+ /* 18 library: favicon/host rows, per-bookmark delete */
+ function row(u,del){
+   return '<div class="a1-row"><a href="#" data-u="'+esc(u)+'">'+favicon(u)+
+     '<span class="a1-row-main"><b>'+esc(hostOf(u))+"</b><small>"+esc(pathOf(u))+"</small></span></a>"+
+     (del==null?"":'<button type="button" class="secondary" data-del-b="'+del+'" aria-label="Delete bookmark '+esc(hostOf(u))+'">✕</button>')+"</div>";
+ }
+ $("bookmarks").innerHTML=S.bookmarks.map(function(u,i){return row(u,i)}).join("")||"<p><small>No bookmarks yet — tap ☆ Bookmark while browsing.</small></p>";
+ $("history").innerHTML=S.history.slice(0,30).map(function(u){return row(u,null)}).join("")||"<p><small>No history yet.</small></p>";
+ document.querySelectorAll("[data-u]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.u);document.querySelector('[data-tab="0"]').click()});
+ document.querySelectorAll("[data-del-b]").forEach(b=>b.onclick=function(){
+   const i=+b.dataset.delB,removed=S.bookmarks[i];
+   S.bookmarks.splice(i,1);save();renderLists();syncNav();
+   if(window.__a1Toast)window.__a1Toast("Bookmark deleted.",function(){
+     S.bookmarks.splice(Math.min(i,S.bookmarks.length),0,removed);save();renderLists();syncNav();
+   });
+ });
+ $("clearHist").disabled=!S.history.length;
+}
 function render(){
  const url=cur();$("addr").value=url;$("safari").href=url;
- const c=adCfg();$("shield").textContent=c.enabled?"🛡️ Ad Blocker on ("+(c.blocked||0)+" blocked).":"🛡️ Ad Blocker off.";
+ const c=adCfg();
+ $("shield").textContent=c.enabled?"🛡️ Ad Blocker on · "+(c.blocked||0)+" blocked ›":"🛡️ Ad Blocker off ›";
  let host="";try{host=new URL(url).hostname}catch(e){}
+ const warn=document.getElementById("readerWarn");if(warn)warn.remove();
  if(blockedHost(host)){const cc=adCfg();cc.blocked=(cc.blocked||0)+1;localStorage.setItem("pg-adblock-v1",JSON.stringify(cc));
-  $("stage").innerHTML="<div class='adbox'>🛡️ Blocked by Glass Ad Blocker<br><b>"+host+"</b></div>";$("status").textContent="Blocked domain — edit rules in Glass Ad Blocker.";}
- else{$("stage").innerHTML="";const f=document.createElement("iframe");f.id="view";f.title="Web page";f.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-popups");f.src=url;$("stage").appendChild(f);
-  $("status").textContent="Loading "+host+" — blank page usually means the site blocks embedding.";}
- $("tabs").innerHTML=S.tabs.map((t,i)=>"<a href='#' data-t='"+i+"'><span>"+(i===S.active?"● ":"")+t.stack[t.i]+"</span><button data-x='"+i+"'>✕</button></a>").join("");
- document.querySelectorAll("[data-t]").forEach(a=>a.onclick=e=>{if(e.target.dataset.x!==undefined)return;e.preventDefault();S.active=+a.dataset.t;save();render();document.querySelector('[data-tab="0"]').click()});
- document.querySelectorAll("[data-x]").forEach(b=>b.onclick=e=>{e.preventDefault();if(S.tabs.length>1){S.tabs.splice(+b.dataset.x,1);S.active=Math.min(S.active,S.tabs.length-1);save();render()}});
- $("bookmarks").innerHTML=S.bookmarks.map(u=>"<a href='#' data-u='"+u+"'><span>⭐ "+u+"</span></a>").join("")||"<p><small>No bookmarks yet.</small></p>";
- $("history").innerHTML=S.history.slice(0,30).map(u=>"<a href='#' data-u='"+u+"'><span>"+u+"</span></a>").join("")||"<p><small>No history yet.</small></p>";
- document.querySelectorAll("[data-u]").forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.u);document.querySelector('[data-tab="0"]').click()});
+  $("stage").innerHTML="<div class='adbox'>🛡️ Blocked by Glass Ad Blocker<br><b>"+esc(host)+"</b></div>";
+  $("status").textContent="Blocked domain — edit rules in Glass Ad Blocker.";}
+ else{$("stage").innerHTML="";const f=document.createElement("iframe");f.id="view";f.title="Web page";
+  f.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-popups");f.src=url;$("stage").appendChild(f);
+  $("status").textContent="Loading "+host+" — blank page usually means the site blocks embedding.";
+  let loaded=false;
+  f.addEventListener("load",function(){loaded=true;
+    if($("status").textContent.indexOf("Loading ")===0)$("status").textContent="";});
+  setTimeout(function(){
+    if(loaded||!f.isConnected)return;
+    $("status").textContent=host+" is taking a long time — it may block embedding.";
+    const card=document.createElement("div");card.className="a1-blocked";
+    card.innerHTML="<b>Page not loading?</b><p><small>Some sites refuse to load inside another page. Try Reader for the article text, or open it in Safari.</small></p>";
+    const rb=document.createElement("button");rb.type="button";rb.className="primary";rb.textContent="📖 Try Reader";
+    rb.onclick=function(){$("readerBtn").click()};
+    const sa=document.createElement("a");sa.href=url;sa.target="_blank";sa.rel="noopener";
+    sa.innerHTML='<button type="button" class="secondary">Open in Safari ↗</button>';
+    card.appendChild(rb);card.appendChild(document.createTextNode(" "));card.appendChild(sa);
+    $("stage").appendChild(card);
+  },12000);}
+ renderLists();syncNav();
 }
 function go(q){const u=norm(q);if(!u)return;tab().stack=tab().stack.slice(0,tab().i+1);tab().stack.push(u);tab().i++;S.history=[u,...S.history.filter(x=>x!==u)].slice(0,100);save();render()}
 $("go").onclick=()=>go($("addr").value);$("addr").addEventListener("keydown",e=>{if(e.key==="Enter")go($("addr").value)});
+$("addr").addEventListener("focus",function(e){setTimeout(function(){e.target.select()},0)});
 $("back").onclick=()=>{if(tab().i>0){tab().i--;save();render()}};$("fwd").onclick=()=>{if(tab().i<tab().stack.length-1){tab().i++;save();render()}};
 $("newTab").onclick=()=>{S.tabs.push({stack:["https://en.wikipedia.org/wiki/Main_Page"],i:0});S.active=S.tabs.length-1;save();render();document.querySelector('[data-tab="0"]').click()};
-$("bookmarkBtn").onclick=()=>{if(!S.bookmarks.includes(cur()))S.bookmarks.push(cur());save();render();$("status").textContent="Bookmarked ⭐"};
-$("clearHist").onclick=()=>{S.history=[];save();render()};
-$("readerBtn").onclick=async()=>{$("status").textContent="Reader loading… (address sent to r.jina.ai)";try{const r=await fetch("https://r.jina.ai/"+cur());const t=await r.text();$("stage").innerHTML="";const pre=document.createElement("pre");pre.textContent=t.slice(0,30000);$("stage").appendChild(pre);$("status").textContent="Reader view — ads/trackers stripped with the page chrome."}catch(e){$("status").textContent="Reader failed: "+e.message}};
+/* 16 bookmark is a toggle and never reloads the iframe */
+$("bookmarkBtn").onclick=function(){
+ const u=cur(),i=S.bookmarks.indexOf(u);
+ if(i>-1){S.bookmarks.splice(i,1);$("status").textContent="Bookmark removed.";}
+ else{S.bookmarks.push(u);$("status").textContent="Bookmarked ⭐";}
+ save();renderLists();syncNav();
+};
+/* 16/18 clear history without reloading the iframe, with Undo */
+$("clearHist").onclick=function(){
+ if(!S.history.length)return;
+ const prev=S.history.slice();
+ S.history=[];save();renderLists();
+ if(window.__a1Toast)window.__a1Toast("History cleared.",function(){
+   S.history=prev;save();renderLists();
+ });
+};
+/* 15 warn before Reader sends the URL to r.jina.ai; Back above Reader text */
+$("readerBtn").onclick=function(){
+ const old=document.getElementById("readerWarn");if(old){old.remove();return}
+ const warn=document.createElement("div");warn.id="readerWarn";warn.className="a1-reader-warn";
+ warn.innerHTML="<b>Send this page to Reader?</b><p><small>Reader sends the address <b>"+esc(hostOf(cur()))+"</b> to r.jina.ai, a third-party text extractor. Don't use it for private or signed-in pages.</small></p>";
+ const send=document.createElement("button");send.type="button";send.className="primary";send.textContent="Send to Reader";
+ const cancel=document.createElement("button");cancel.type="button";cancel.className="secondary";cancel.textContent="Cancel";
+ cancel.onclick=function(){warn.remove()};
+ send.onclick=async function(){
+   warn.remove();
+   $("status").textContent="Reader loading… (address sent to r.jina.ai)";
+   try{
+     const r=await fetch("https://r.jina.ai/"+cur());const tx=await r.text();
+     $("stage").innerHTML="";
+     const back=document.createElement("button");back.type="button";back.className="secondary";
+     back.textContent="← Back to web page";back.onclick=function(){render()};
+     const pre=document.createElement("pre");pre.className="a1-reader-text";pre.textContent=tx.slice(0,30000);
+     $("stage").appendChild(back);$("stage").appendChild(pre);
+     $("status").textContent="Reader view — ads/trackers stripped with the page chrome.";
+   }catch(e){$("status").textContent="Reader failed: "+e.message}
+ };
+ warn.appendChild(send);warn.appendChild(document.createTextNode(" "));warn.appendChild(cancel);
+ $("stage").parentNode.insertBefore(warn,$("stage"));
+};
 render();
 </script>
 <script>document.querySelectorAll('.v2-tabs button').forEach(function(b){b.onclick=function(){document.querySelectorAll('.v2-tabs button').forEach(function(x){x.classList.toggle('on',x===b)});document.querySelectorAll('.tabpage').forEach(function(p){p.classList.toggle('on',p.dataset.page===b.dataset.tab)});window.scrollTo(0,0)}});</script>
@@ -589,7 +683,7 @@ html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-
 </style>
 
 <style id="pgBeta9Bar">
-/* beta10: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
+/* alpha1: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
 .v2-tabs{bottom:calc(16px + env(safe-area-inset-bottom))!important;z-index:9997!important;padding:6px!important;min-height:64px!important;pointer-events:auto!important}
 .v2-tabs button{flex:1 1 0!important;min-width:0!important;max-width:none!important;min-height:52px!important;font-size:12px!important;font-weight:700!important;padding:7px 2px!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;cursor:pointer!important;pointer-events:auto!important}
 .v2-tabs button span{display:block!important;font-size:20px!important;line-height:1.15!important;pointer-events:none!important}
@@ -600,8 +694,8 @@ body:has(>nav){padding-bottom:calc(212px + env(safe-area-inset-bottom))!importan
 body>nav{bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:9996!important}
 </style>
 
-<style id="pgBeta10">
-/* beta10: contrast tokens, tame blob, nav states, instant tiles */
+<style id="pgAlpha1">
+/* alpha1: contrast tokens, tame blob, nav states, instant tiles */
 html[data-pg-theme="light"]{background:#cfe8ff!important}
 html[data-pg-theme="light"] body{background:linear-gradient(180deg,#dcefff,#eef7ff 45%,#d8ecff)!important;color:#0a2540!important}
 html[data-pg-theme="dark"] body{color:#eef6ff!important}
@@ -640,7 +734,7 @@ button:disabled{opacity:.38!important;filter:grayscale(.6)}
 #detailsGrid .lbl,#detailsGrid small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 </style>
 
-<script id="pgBeta10Js">
+<script id="pgAlpha1Js">
 (function(){
 var $=function(id){return document.getElementById(id)};
 /* hub */
@@ -676,6 +770,162 @@ if($("input")&&$("tab-local")){
   ["tab-local","tab-free","tab-byok"].forEach(function(id){var e=$(id); if(e)e.addEventListener("click",function(){setTimeout(syncStarters,50);});});
   syncStarters();
 }
+})();
+</script>
+
+<style id="pgAlpha1UiCss">
+
+/* Alpha1 UI patch (alpha1 label kept) */
+:root{--a1-accent:#1b7cff;--a1-surface:rgba(255,255,255,.78);--a1-border:rgba(90,140,200,.5)}
+html[data-pg-theme="dark"]{--a1-surface:rgba(18,38,72,.85);--a1-border:rgba(150,190,240,.45)}
+html[data-pg-theme="poster"]{--a1-accent:#6c4cf1;--a1-surface:#fffaf0;--a1-border:#17130c}
+html[data-pg-theme="minimal"]{--a1-accent:#fff;--a1-surface:#000;--a1-border:#fff}
+.a1-toast{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:10001;max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:16px;background:var(--a1-surface);border:1.5px solid var(--a1-border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 32px rgba(0,0,0,.28);font-weight:700}
+html[data-pg-theme="poster"] .a1-toast{border-width:2.5px;box-shadow:4px 4px 0 #17130c;border-radius:14px}
+.a1-toast button{min-height:44px;flex:none}
+.a1-badge{display:inline-block;padding:2px 8px;border-radius:999px;border:1.5px solid var(--a1-border);background:var(--a1-surface);font-size:11px;font-weight:800;letter-spacing:.02em}
+
+/* 13 disabled nav dimming + clear */
+#back:disabled,#fwd:disabled{opacity:.35!important;filter:grayscale(.6)}
+#back,#fwd{min-width:48px;min-height:48px}
+.a1-clear-addr{min-width:44px;min-height:48px;flex:none}
+/* 19 shield pill, demoted row, taller page */
+.a1-shield-pill{display:inline-flex;align-items:center;min-height:44px;padding:6px 12px;border-radius:999px;border:1.5px solid var(--a1-border);background:var(--a1-surface);font-weight:800;text-decoration:none;color:inherit}
+html[data-pg-theme="poster"] .a1-shield-pill{border-width:2.5px;box-shadow:3px 3px 0 #17130c}
+.a1-demote-row button{min-height:40px;padding:6px 10px;font-size:13px}
+iframe#view{height:68dvh!important;min-height:420px}
+.a1-limit>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+/* 14/15 blocked + reader */
+.a1-blocked,.a1-reader-warn{border:1.5px solid var(--a1-border);background:var(--a1-surface);border-radius:16px;padding:14px;margin:10px 0}
+html[data-pg-theme="poster"] .a1-blocked,html[data-pg-theme="poster"] .a1-reader-warn{border-width:2.5px;box-shadow:4px 4px 0 #17130c}
+.a1-reader-text{max-height:68dvh;overflow:auto;margin-top:10px}
+/* 17/18 rows */
+.a1-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--a1-border)}
+.a1-row>a{flex:1;min-width:0;text-decoration:none;color:inherit;display:flex;gap:9px;align-items:center;min-height:44px}
+.a1-row-main{min-width:0}
+.a1-row-main small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.75}
+.a1-favicon{width:22px;height:22px;border-radius:6px;flex:none}
+.a1-row>button{min-width:44px;min-height:44px;flex:none}
+.a1-active-pill{background:var(--a1-accent);color:#fff;border-color:transparent}
+html[data-pg-theme="minimal"] .a1-active-pill{background:#fff;color:#000}
+html[data-pg-theme="poster"] .a1-active-pill{background:#c6f24e;color:#17130c;border-color:#17130c}
+.a1-heading-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.a1-heading-row h2{margin:0}
+.v2-tabs button span.a1-count-badge{display:inline-block!important;font-size:11px!important;line-height:1.4!important;padding:0 7px;border-radius:999px;background:var(--a1-accent);color:#fff;font-weight:800;vertical-align:2px}
+html[data-pg-theme="minimal"] .v2-tabs button span.a1-count-badge{background:#fff;color:#000}
+html[data-pg-theme="poster"] .v2-tabs button span.a1-count-badge{background:#17130c;color:#f7ecd7}
+
+</style>
+<script id="pgAlpha1UiJs">
+
+/* Alpha1 UI patch items 13-19 (alpha1 label kept) */
+(function(){
+"use strict";
+
+window.__a1Toast=function(msg,undo){
+  var old=document.querySelector('.a1-toast');if(old)old.remove();
+  var t=document.createElement('div');t.className='a1-toast';t.setAttribute('role','status');
+  var s=document.createElement('span');s.textContent=msg;t.appendChild(s);
+  if(undo){var b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Undo';
+    b.onclick=function(){undo();t.remove()};t.appendChild(b);}
+  var x=document.createElement('button');x.type='button';x.className='secondary';x.textContent='✕';
+  x.setAttribute('aria-label','Dismiss notification');x.onclick=function(){t.remove()};t.appendChild(x);
+  document.body.appendChild(t);
+  setTimeout(function(){if(t.parentNode)t.remove()},undo?9000:4500);
+};
+
+/* 13: clear-× for the address field */
+var addr=document.getElementById('addr');
+if(addr){
+  var clear=document.createElement('button');
+  clear.type='button';clear.className='secondary a1-clear-addr';clear.textContent='✕';
+  clear.setAttribute('aria-label','Clear address');
+  addr.parentNode.insertBefore(clear,addr.nextSibling);
+  function sync(){clear.hidden=!addr.value;}
+  addr.addEventListener('input',sync);
+  addr.addEventListener('focus',sync);
+  document.getElementById('go').addEventListener('click',function(){setTimeout(sync,50);});
+  clear.addEventListener('click',function(){addr.value='';sync();addr.focus();});
+  sync();
+}
+})();
+
+</script>
+
+<style id="pgAlpha1GlobalCss">
+/* 100 bottom-bar spacing: no 212px blank tail */
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+#pgNav .pg-cur{outline:2px solid currentColor;outline-offset:-2px}
+#pgNav .pg-cur::after{content:"✓ Current";display:block;font-size:11px;font-weight:700;opacity:.85}
+#pgNavFilter{width:100%;min-height:44px;margin:8px 0;padding:10px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:rgba(255,255,255,.14);color:inherit;font-size:16px;box-sizing:border-box}
+#pgNavClose{float:right;min-width:44px;min-height:44px;border-radius:999px}
+#pgNavInstall{width:100%;min-height:48px;margin-top:10px;border-radius:999px;font-weight:700}
+#pgThemeRow{display:flex;gap:6px}#pgThemeRow button{flex:1;min-height:44px;font-size:12px;padding:6px 2px}
+.pg-icon-ph{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;font-size:24px}
+/* 99 Poster/Minimalist tokens for injected panels */
+html[data-pg-theme="poster"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){border:2.5px solid #17130c!important;box-shadow:4px 4px 0 #17130c!important;border-radius:14px}
+html[data-pg-theme="poster"] :is(button,input,select,textarea){border:2px solid #17130c}
+html[data-pg-theme="minimal"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){background:#000!important;color:#fff!important;border:1px dotted #fff!important;box-shadow:none!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+html[data-pg-theme="minimal"] :is(button,input,select,textarea){background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+</style>
+<script id="pgAlpha1GlobalJs">
+(function(){
+function ready(f){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}
+ready(function(){
+ /* 96 icon placeholder instead of vanishing */
+ document.querySelectorAll('img[onerror]').forEach(function(im){im.removeAttribute('onerror')});
+ document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.pgPh){t.dataset.pgPh=1;var s=document.createElement('span');s.className='pg-icon-ph';s.textContent='🫧';s.setAttribute('aria-hidden','true');t.replaceWith(s)}},true);
+ /* 95 drawer: close, filter, aria-expanded, focus trap/return, Esc */
+ var btn=document.getElementById('pgNavBtn'),nav=document.getElementById('pgNav'),wrap=document.getElementById('pgNavWrap'),lastFocus=null;
+ if(nav&&!document.getElementById('pgNavClose')){
+   var close=document.createElement('button');close.id='pgNavClose';close.type='button';close.textContent='✕ Close';close.setAttribute('aria-label','Close apps menu');
+   nav.insertBefore(close,nav.firstChild);
+   var filter=document.createElement('input');filter.id='pgNavFilter';filter.type='search';filter.placeholder='Filter apps';filter.setAttribute('aria-label','Filter apps');
+   var grid=document.getElementById('pgNavGrid');nav.insertBefore(filter,grid||null);
+   filter.addEventListener('input',function(){var q=filter.value.toLowerCase();nav.querySelectorAll('#pgNavGrid a').forEach(function(a){a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'})});
+   /* 97 Install reachable in drawer */
+   var inst=document.createElement('button');inst.id='pgNavInstall';inst.type='button';
+   var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+   inst.textContent=standalone?'✓ Installed':'⬇ Install this app';
+   inst.addEventListener('click',function(){var b=document.getElementById('pgInstallBtn');close.click();if(b)b.click()});
+   nav.appendChild(inst);
+   function isOpen(){return wrap&&getComputedStyle(wrap).display!=='none'&&wrap.offsetParent!==null||nav.classList.contains('open')}
+   function sync(){if(btn)btn.setAttribute('aria-expanded',isOpen()?'true':'false')}
+   if(btn){btn.setAttribute('aria-haspopup','true');btn.addEventListener('click',function(){lastFocus=btn;setTimeout(function(){sync();if(isOpen())close.focus()},60)})}
+   close.addEventListener('click',function(){var back=document.getElementById('pgNavBack');if(back)back.click();else if(btn)btn.click();setTimeout(sync,60);if(lastFocus)lastFocus.focus()});
+   document.addEventListener('keydown',function(e){
+     if(e.key==='Escape'&&isOpen())close.click();
+     if(e.key==='Tab'&&isOpen()){var f=[...nav.querySelectorAll('a,button,input')].filter(x=>x.offsetParent!==null);if(!f.length)return;var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+   });
+   if(wrap)new MutationObserver(sync).observe(wrap,{attributes:true,attributeFilter:['style','class']});
+   sync();
+ }
+ /* 97 personalised install sheet + Installed state */
+ var sheet=document.getElementById('pgInstallSheet'),ib=document.getElementById('pgInstallBtn');
+ var appName=(document.title||'Project Glass').split(/[·|—-]/)[0].trim();
+ var browser=/CriOS/.test(navigator.userAgent)?'Chrome':/FxiOS/.test(navigator.userAgent)?'Firefox':/Safari/.test(navigator.userAgent)?'Safari':'your browser';
+ if(sheet){var h=sheet.querySelector('h1,h2,h3');if(h)h.textContent='⬇ Install '+appName+' ('+browser+')'}
+ if(ib&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){ib.textContent='✓ Installed';ib.setAttribute('aria-label',appName+' installed')}
+ /* 98 System theme option following iPhone */
+ function applySystem(){var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system'}
+ document.querySelectorAll('#pgThemeRow').forEach(function(row){
+   if(row.querySelector('[data-theme="system"]'))return;
+   var b=document.createElement('button');b.type='button';b.dataset.theme='system';b.innerHTML='📱<br>System';
+   b.setAttribute('aria-pressed',localStorage.getItem('pg-theme')==='system'?'true':'false');
+   b.addEventListener('click',function(){try{localStorage.setItem('pg-theme','system')}catch(e){}applySystem();row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
+   row.appendChild(b);
+ });
+ matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(localStorage.getItem('pg-theme')==='system')applySystem()});
+ /* 100 tab semantics, aria-current, resumed label */
+ document.querySelectorAll('body>nav,nav[class*="tab"],[class*="tabbar"],[class*="tab-bar"]').forEach(function(bar){
+   var tabs=[...bar.querySelectorAll('button,a')];if(tabs.length!==3)return;
+   bar.setAttribute('role','tablist');
+   function syncTabs(){tabs.forEach(function(t){var on=t.classList.contains('on')||t.classList.contains('active')||t.getAttribute('aria-pressed')==='true';t.setAttribute('role','tab');t.setAttribute('aria-selected',on?'true':'false');if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')})}
+   tabs.forEach(function(t){t.addEventListener('click',function(){setTimeout(syncTabs,30);try{localStorage.setItem('pg-resumed-tab',location.pathname+':'+t.textContent.trim())}catch(e){}})});
+   new MutationObserver(syncTabs).observe(bar,{subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});syncTabs();
+   try{var r=localStorage.getItem('pg-resumed-tab');if(r&&r.startsWith(location.pathname+':')){var name=r.slice(location.pathname.length+1);var t=tabs.find(x=>x.textContent.trim()===name);if(t)t.title='Resumed tab: '+name}}catch(e){}
+ });
+});
 })();
 </script>
 </body></html>

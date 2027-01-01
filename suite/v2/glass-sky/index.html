@@ -177,7 +177,7 @@ a.app small{display:none!important}
 .v2-tabs button{flex:1 1 0;min-width:0;max-width:none;font-size:11px!important;padding:6px 2px!important;border-radius:18px!important}
 .v2-tabs button span{font-size:19px}
 @media(max-width:360px){a.app b{font-size:11px!important}}
-</style></head><body>
+</style><script id="pgAlpha1SystemTheme">try{var _t=localStorage.getItem('pg-theme');if(_t==='system'){var _d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=_d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system';}}catch(e){}</script></head><body>
 <main class="card">
 <h1>🌙 Glass Sky</h1>
 <p class="sub">Real on-device Sun &amp; Moon calculations, plus a Best Sky Window scored from the live Open-Meteo forecast. Separate installable app — Safari Share → Add to Home Screen.</p>
@@ -503,6 +503,7 @@ renderPlanets();setInterval(renderPlanets,60000);
 ["lat","lon","date"].forEach(function(id){$(id).addEventListener("change",renderPlanets)});
 /* --- ISS live position (not pass prediction) --- */
 $("issBtn").addEventListener("click",function(){
+  var btn=$("issBtn");btn.disabled=true;btn.textContent="🛰️ Checking ISS…";
   var out=$("issOut");out.innerHTML="<p>Asking wheretheiss.at for the ISS position…</p>";
   fetch("https://api.wheretheiss.at/v1/satellites/25544").then(function(r){
     if(!r.ok)throw new Error("HTTP "+r.status);return r.json();
@@ -520,7 +521,7 @@ $("issBtn").addEventListener("click",function(){
       " Position: wheretheiss.at. Not a pass prediction.</small></p>";
   }).catch(function(e){
     out.innerHTML="<p>Couldn't fetch the ISS position ("+esc(e.message)+") — needs internet. Planets and astronomy above still work offline.</p>";
-  });
+  }).then(function(){btn.disabled=false;btn.textContent="🛰️ Where is the ISS right now?"});
 });
 /* --- observation log --- */
 var LKEY="glass-sky-log-v1";
@@ -528,6 +529,7 @@ function loadLog(){try{return JSON.parse(localStorage.getItem(LKEY)||"[]")}catch
 function saveLog(list){try{localStorage.setItem(LKEY,JSON.stringify(list))}catch(e){}}
 function renderLog(){
   var list=loadLog(),box=$("logList");
+  var ex=$("logExport");if(ex)ex.hidden=!list.length;
   if(!list.length){box.innerHTML="<p><small>No observations logged yet — your first clear night awaits. ✨</small></p>";return}
   box.innerHTML=list.map(function(e,i){
     return '<div class="stat" style="margin:8px 0"><span>'+new Date(e.at).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})+" · "+esc(e.place)+" · seeing "+e.seeing+"/5</span>"+
@@ -537,8 +539,13 @@ function renderLog(){
   }).join("");
   box.querySelectorAll("[data-log-del]").forEach(function(b){
     b.addEventListener("click",function(){
-      var l=loadLog();l.splice(+b.dataset.logDel,1);saveLog(l);renderLog();
-      $("logStatus").textContent="Entry deleted.";
+      var l=loadLog(),removed=l.splice(+b.dataset.logDel,1)[0];saveLog(l);renderLog();
+      var st=$("logStatus");st.textContent="Entry deleted. ";
+      var undo=document.createElement("button");undo.type="button";undo.className="ghost";
+      undo.textContent="Undo";undo.style.minHeight="44px";
+      undo.onclick=function(){var cur=loadLog();cur.splice(Math.min(+b.dataset.logDel,cur.length),0,removed);
+        saveLog(cur);renderLog();st.textContent="Entry restored."};
+      st.appendChild(undo);
     });
   });
 }
@@ -1138,7 +1145,7 @@ html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-
 </style>
 
 <style id="pgBeta9Bar">
-/* beta10: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
+/* alpha1: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
 .v2-tabs{bottom:calc(16px + env(safe-area-inset-bottom))!important;z-index:9997!important;padding:6px!important;min-height:64px!important;pointer-events:auto!important}
 .v2-tabs button{flex:1 1 0!important;min-width:0!important;max-width:none!important;min-height:52px!important;font-size:12px!important;font-weight:700!important;padding:7px 2px!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;cursor:pointer!important;pointer-events:auto!important}
 .v2-tabs button span{display:block!important;font-size:20px!important;line-height:1.15!important;pointer-events:none!important}
@@ -1149,8 +1156,8 @@ body:has(>nav){padding-bottom:calc(212px + env(safe-area-inset-bottom))!importan
 body>nav{bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:9996!important}
 </style>
 
-<style id="pgBeta10">
-/* beta10: contrast tokens, tame blob, nav states, instant tiles */
+<style id="pgAlpha1">
+/* alpha1: contrast tokens, tame blob, nav states, instant tiles */
 html[data-pg-theme="light"]{background:#cfe8ff!important}
 html[data-pg-theme="light"] body{background:linear-gradient(180deg,#dcefff,#eef7ff 45%,#d8ecff)!important;color:#0a2540!important}
 html[data-pg-theme="dark"] body{color:#eef6ff!important}
@@ -1189,7 +1196,7 @@ button:disabled{opacity:.38!important;filter:grayscale(.6)}
 #detailsGrid .lbl,#detailsGrid small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 </style>
 
-<script id="pgBeta10Js">
+<script id="pgAlpha1Js">
 (function(){
 var $=function(id){return document.getElementById(id)};
 /* hub */
@@ -1225,6 +1232,330 @@ if($("input")&&$("tab-local")){
   ["tab-local","tab-free","tab-byok"].forEach(function(id){var e=$(id); if(e)e.addEventListener("click",function(){setTimeout(syncStarters,50);});});
   syncStarters();
 }
+})();
+</script>
+<style id="pgAlpha1Css">
+/* Alpha1 UI 35-42 */
+#stars{height:118px!important;width:100%;object-fit:cover;border-radius:16px}
+.alpha-loc{margin-top:8px}.alpha-loc>summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:6px;list-style:none}
+.alpha-loc>summary::-webkit-details-marker{display:none}
+.alpha-preset-on{outline:3px solid #1b7cff!important;font-weight:900}
+.alpha-scope{font-size:12px;opacity:.8;margin:4px 0 0}
+.alpha-large{grid-column:span 1;padding:12px!important}
+.alpha-large b{font-size:26px!important}
+.alpha-demoted{opacity:.75}.alpha-demoted b{font-size:14px!important}
+.alpha-timeline{display:flex;gap:4px;margin:8px 0;flex-wrap:wrap}
+.alpha-timeline span{flex:1 1 30%;text-align:center;font-size:11px;font-weight:700;padding:7px 3px;border-radius:10px;color:#10233f}
+.alpha-moonhead{display:flex;gap:14px;align-items:center;margin:6px 0 10px}
+.alpha-moondisc{flex:0 0 74px;width:74px;height:74px;border-radius:50%;background:radial-gradient(circle at 38% 35%,#fffbe8,#e8dfae 70%,#cbbd7d);box-shadow:inset -14px 0 22px rgba(20,35,70,.45),0 6px 18px rgba(0,0,0,.25);position:relative;overflow:hidden}
+.alpha-moondisc i{position:absolute;inset:0;background:rgba(10,25,55,.88);border-radius:50%}
+.alpha-chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.alpha-chip{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:rgba(27,124,255,.14);border:1px solid rgba(27,124,255,.35)}
+.alpha-scroll{overflow:auto;max-height:340px;border-radius:14px}
+#hours table th{position:sticky;top:0;z-index:2;background:rgba(220,238,255,.96)}
+.alpha-scorebar{display:block;height:6px;border-radius:3px;background:rgba(120,150,190,.25);margin-top:3px;min-width:44px}
+.alpha-scorebar i{display:block;height:100%;border-radius:3px}
+tr.alpha-best td{border-left:4px solid #f5a623;background:rgba(245,166,35,.13)}
+.alpha-besttag{font-size:10px;font-weight:900;background:#f5a623;color:#231600;border-radius:999px;padding:2px 7px;margin-left:5px;vertical-align:middle}
+tr.alpha-divider td{text-align:center;font-weight:800;opacity:.85;background:rgba(245,197,81,.2);letter-spacing:.03em}
+#planets{overflow:visible!important}
+.alpha-planet{border:1px solid rgba(125,184,239,.45);border-radius:16px;padding:9px 12px;margin:7px 0;background:rgba(255,255,255,.35)}
+.alpha-planet summary{cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;list-style:none}
+.alpha-planet summary::-webkit-details-marker{display:none}
+.alpha-badge{font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px}
+.alpha-badge.up{background:#c9f2c9;color:#14532d}.alpha-badge.down{background:rgba(140,160,190,.3)}
+.alpha-badge.sun{background:#ffe0b3;color:#7a3b00}
+.alpha-iss{border:1px dashed rgba(27,124,255,.55);border-radius:18px;padding:12px;margin-top:14px;background:rgba(27,124,255,.07)}
+.alpha-verdict{font-size:17px;font-weight:900;margin:4px 0}
+.alpha-seg{display:flex;gap:5px}.alpha-seg button{flex:1;min-height:44px;font-weight:900}
+.alpha-seg button[aria-pressed="true"]{background:linear-gradient(135deg,#1b7cff,#38b6ff)!important;color:#fff!important}
+.alpha-quick{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+.alpha-quick button{min-height:40px}
+html[data-pg-theme="dark"] #hours table th{background:rgba(22,38,66,.97)}
+html[data-pg-theme="dark"] .alpha-planet{background:rgba(30,48,80,.55)}
+html[data-pg-theme="poster"] .alpha-planet,html[data-pg-theme="poster"] .alpha-iss{background:var(--b5-card);border:2px solid var(--b5-line);box-shadow:var(--b5-shadow-s)}
+html[data-pg-theme="poster"] #hours table th{background:var(--b5-yellow);color:var(--b5-ink)}
+html[data-pg-theme="poster"] .alpha-chip{background:var(--b5-t5);border:2px solid var(--b5-line);color:var(--b5-ink)}
+html[data-pg-theme="poster"] .alpha-preset-on{outline-color:var(--b5-violet)!important}
+html[data-pg-theme="minimal"] .alpha-planet,html[data-pg-theme="minimal"] .alpha-iss{background:#000;border:1px dotted #fff;border-radius:4px}
+html[data-pg-theme="minimal"] #hours table th{background:#000;color:#fff}
+html[data-pg-theme="minimal"] .alpha-chip{background:#000;border:1px dotted #fff;color:#fff}
+html[data-pg-theme="minimal"] .alpha-seg button[aria-pressed="true"]{background:#fff!important;color:#000!important}
+</style>
+<script>
+/* Alpha1 UI 35-42: Sky location/presets/sun/moon/table/planets/ISS/log */
+(function(){"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var cards=document.querySelectorAll("main.card"),first=cards[0];
+/* 35 cut install sentence, collapse location controls */
+var sub=first?first.querySelector(".sub"):null;
+if(sub)sub.textContent="Real on-device Sun & Moon calculations, plus a Best Sky Window scored from the live Open-Meteo forecast.";
+if(first){
+ var rows=[].slice.call(first.querySelectorAll(":scope > .row"));
+ var det=document.createElement("details");det.className="alpha-loc";
+ det.innerHTML="<summary><span id=\"alphaLocSummary\">📍 Farnham · Change</span><span aria-hidden=\"true\">▾</span></summary>";
+ var pills=$("locLabel")?$("locLabel").closest("p"):null;
+ if(pills)pills.after(det);else first.appendChild(det);
+ rows.forEach(function(r){det.appendChild(r)});
+ var upd=$("updated");if(upd)upd.textContent="Astronomy on-device";
+ function syncLoc(){
+  var name=(($("locLabel")||{}).textContent||"Farnham").split(" · ")[0];
+  var s=$("alphaLocSummary");if(s)s.textContent="📍 "+name+" · Change";
+  /* 36 active preset highlight */
+  det.querySelectorAll("button").forEach(function(b){
+   var t=b.textContent.trim().replace(/\s✓$/,"");
+   if(t==="Farnham"||t==="Eastbourne"){
+    var on=name.indexOf(t)===0;
+    b.classList.toggle("alpha-preset-on",on);
+    b.setAttribute("aria-pressed",String(on));
+    b.textContent=t+(on?" ✓":"");
+   }});
+ }
+ if($("locLabel"))new MutationObserver(syncLoc).observe($("locLabel"),{childList:true,characterData:true,subtree:true});
+ syncLoc();
+}
+/* 36 date scope label */
+var dateInput=$("date");
+if(dateInput){
+ var lab=document.querySelector("label[for=\"date\"]");
+ if(lab)lab.textContent="Date (Sun, Moon & planets)";
+ var note=document.createElement("p");note.className="alpha-scope";
+ note.textContent="Date applies to Sun, Moon & planets. Best Sky Window is always tonight (next ~20 hours).";
+ dateInput.parentNode.appendChild(note);
+}
+/* helpers to read .stat grids */
+function stats(grid){return grid?[].slice.call(grid.querySelectorAll(".stat")):[]}
+function statMap(grid){var m={};stats(grid).forEach(function(s){
+ var k=(s.querySelector("span")||{}).textContent||"",v=(s.querySelector("b")||{}).textContent||"";
+ m[k.trim()]={el:s,value:v.trim()}});return m}
+/* 37 Sun hierarchy + twilight timeline */
+var sunGrid=$("sunGrid");
+function enhanceSun(){
+ if(!sunGrid||sunGrid.dataset.alphaBusy)return;
+ var m=statMap(sunGrid);if(!m["Sunrise"])return;
+ sunGrid.dataset.alphaBusy="1";
+ ["Sunrise","Sunset"].forEach(function(k){if(m[k]){m[k].el.classList.add("alpha-large");sunGrid.prepend(m[k].el)}});
+ if(m["Sunset"]&&m["Sunrise"])m["Sunrise"].el.after(m["Sunset"].el);
+ ["Sun altitude now","Sun azimuth now"].forEach(function(k){if(m[k]){m[k].el.classList.add("alpha-demoted");sunGrid.appendChild(m[k].el)}});
+ var old=sunGrid.parentNode.querySelector(".alpha-timeline");if(old)old.remove();
+ var tl=document.createElement("div");tl.className="alpha-timeline";tl.setAttribute("aria-label","Twilight timeline");
+ tl.innerHTML="<span style=\"background:#ffe9a8\">🌅 Civil<br>"+esc((m["Civil twilight"]||{}).value||"—")+"</span>"+
+  "<span style=\"background:#b9c8ee\">🌆 Nautical<br>"+esc((m["Nautical twilight"]||{}).value||"—")+"</span>"+
+  "<span style=\"background:#33477a;color:#fff\">🌌 Astronomical dark<br>"+esc((m["Astronomical dark"]||{}).value||"—")+"</span>";
+ ["Civil twilight","Nautical twilight","Astronomical dark"].forEach(function(k){if(m[k])m[k].el.hidden=true});
+ sunGrid.after(tl);
+ delete sunGrid.dataset.alphaBusy;
+}
+if(sunGrid){var sunObs=new MutationObserver(function(){sunObs.disconnect();enhanceSun();sunObs.observe(sunGrid,{childList:true})});
+ sunObs.observe(sunGrid,{childList:true});sunObs.disconnect();enhanceSun();sunObs.observe(sunGrid,{childList:true});
+ var sunCard=sunGrid.closest("main.card"),small=sunCard?sunCard.querySelector("p small"):null;
+ if(small&&!sunCard.querySelector(".alpha-accuracy")){
+  var d=document.createElement("details");d.className="alpha-accuracy";
+  d.innerHTML="<summary>Accuracy &amp; timezone</summary>";
+  small.parentNode.before(d);d.appendChild(small.parentNode);}}
+/* 38 Moon disc headline, rise/set next, countdown chips */
+var moonGrid=$("moonGrid");
+function parseTimeToday(t){var mm=String(t).match(/(\d{1,2}):(\d{2})\s*([ap]m)?/i);if(!mm)return null;
+ var h=+mm[1];if(mm[3]){h=h%12+(mm[3].toLowerCase()==="pm"?12:0)}
+ var d=new Date();d.setHours(h,+mm[2],0,0);return d}
+function enhanceMoon(){
+ if(!moonGrid||moonGrid.dataset.alphaBusy)return;
+ var m=statMap(moonGrid);if(!m["Phase"])return;
+ moonGrid.dataset.alphaBusy="1";
+ var card=moonGrid.closest("main.card"),old=card.querySelector(".alpha-moonhead");if(old)old.remove();
+ var illum=parseFloat((m["Illuminated"]||{}).value)||0;
+ var head=document.createElement("div");head.className="alpha-moonhead";
+ var shadowLeft=Math.max(0,Math.min(100,illum));
+ head.innerHTML="<div class=\"alpha-moondisc\" aria-hidden=\"true\"><i style=\"transform:translateX(-"+shadowLeft+"%)\"></i></div>"+
+  "<div><div style=\"font-size:20px;font-weight:900\">"+esc(m["Phase"].value)+" · "+esc((m["Illuminated"]||{}).value||"")+" lit</div>"+
+  "<div id=\"alphaMoonNext\"></div><div class=\"alpha-chips\">"+
+  "<span class=\"alpha-chip\">🌕 Full "+esc((m["Next full moon ≈"]||{}).value||"—")+"</span>"+
+  "<span class=\"alpha-chip\">🌑 New "+esc((m["Next new moon ≈"]||{}).value||"—")+"</span></div></div>";
+ moonGrid.before(head);
+ var rise=(m["Moonrise ≈"]||{}).value,set=(m["Moonset ≈"]||{}).value,now=new Date();
+ var rd=parseTimeToday(rise),sd=parseTimeToday(set),next="";
+ if(rd&&sd){next=(rd>now&&(!sd||rd<sd||sd<now))?"↑ Moonrise next: "+rise:(sd>now?"↓ Moonset next: "+set:"Moonrise "+rise+" · Moonset "+set)}
+ else next="Moonrise "+(rise||"—")+" · Moonset "+(set||"—");
+ var nx=head.querySelector("#alphaMoonNext");if(nx)nx.innerHTML="<b>"+esc(next)+"</b>";
+ ["Phase","Illuminated","Moonrise ≈","Moonset ≈","Next full moon ≈","Next new moon ≈"].forEach(function(k){if(m[k])m[k].el.hidden=true});
+ delete moonGrid.dataset.alphaBusy;
+}
+if(moonGrid){new MutationObserver(enhanceMoon).observe(moonGrid,{childList:true});enhanceMoon()}
+/* 39 Best Sky table bars/colours/best/sticky/divider */
+var hoursBox=$("hours");
+function enhanceBest(){
+ if(!hoursBox)return;
+ var table=hoursBox.querySelector("table");if(!table||table.dataset.alpha)return;
+ table.dataset.alpha="1";
+ var wrap=document.createElement("div");wrap.className="alpha-scroll";
+ table.before(wrap);wrap.appendChild(table);
+ table.querySelectorAll("tr").forEach(function(tr){
+  var cells=tr.querySelectorAll("td");
+  if(cells.length===1&&cells[0].colSpan>1){tr.classList.add("alpha-divider");return}
+  if(cells.length<2)return;
+  var score=parseFloat(cells[1].textContent);if(!isFinite(score))return;
+  var colour=score>=75?"#2e9e5b":score>=55?"#7bc47f":score>=35?"#f5a623":"#e05252";
+  cells[1].innerHTML="<b>"+score+"</b><span class=\"alpha-scorebar\"><i style=\"width:"+score+"%;background:"+colour+"\"></i></span>";
+  if(tr.style.fontWeight==="700"||tr.getAttribute("style")&&/700/.test(tr.getAttribute("style"))){
+   tr.classList.add("alpha-best");
+   if(!cells[0].querySelector(".alpha-besttag"))cells[0].insertAdjacentHTML("beforeend","<span class=\"alpha-besttag\">Best</span>");
+  }});
+}
+if(hoursBox){new MutationObserver(enhanceBest).observe(hoursBox,{childList:true});enhanceBest()}
+/* 40 planets row-cards sorted above-horizon first */
+var planetsBox=$("planets");
+function enhancePlanets(){
+ if(!planetsBox||planetsBox.dataset.alphaBusy)return;
+ var table=planetsBox.querySelector("table");if(!table)return;
+ planetsBox.dataset.alphaBusy="1";
+ var rows=[].slice.call(table.querySelectorAll("tr")).slice(1).map(function(tr){
+  var c=[].slice.call(tr.querySelectorAll("td")).map(function(td){return td.textContent.trim()});
+  return{name:c[0],alt:parseFloat(c[1]),altTxt:c[1],az:c[2],elong:c[3],dist:c[4],vis:c[5]}});
+ rows.sort(function(a,b){return (b.alt>0)-(a.alt>0)||b.alt-a.alt});
+ var note=planetsBox.querySelector("p");
+ var html=rows.map(function(r){
+  var cls=/too close/i.test(r.vis)?"sun":(r.alt>0?"up":"down");
+  return "<details class=\"alpha-planet\"><summary><b>"+esc(r.name)+"</b>"+
+   "<span class=\"alpha-badge "+cls+"\">"+esc(r.vis)+"</span>"+
+   "<span>Alt "+esc(r.altTxt)+" · "+esc(r.az)+"</span><span aria-hidden=\"true\">▾</span></summary>"+
+   "<p style=\"margin:6px 0 0\">Distance <b>"+esc(r.dist)+"</b> · From Sun <b>"+esc(r.elong)+"</b></p></details>"}).join("");
+ planetsBox.innerHTML=html+(note?note.outerHTML:"");
+ delete planetsBox.dataset.alphaBusy;
+}
+if(planetsBox){new MutationObserver(enhancePlanets).observe(planetsBox,{childList:true});enhancePlanets()}
+/* 41 ISS mini-card, verdict first, checked timestamp */
+var issBtn=$("issBtn"),issOut=$("issOut");
+if(issBtn&&issOut){
+ var mini=document.createElement("section");mini.className="alpha-iss";
+ mini.innerHTML="<h3 style=\"margin:0 0 6px\">🛰️ ISS right now</h3>";
+ issBtn.closest(".row")?mini.appendChild(issBtn.closest(".row")):mini.appendChild(issBtn);
+ mini.appendChild(issOut);
+ var planetsCard=planetsBox?planetsBox.closest("main.card"):null;
+ if(planetsCard)planetsCard.appendChild(mini);
+ new MutationObserver(function(){
+  var t=issOut.textContent;
+  if(/ISS is over/.test(t)&&!issOut.querySelector(".alpha-verdict")){
+   var far=/Too far away/.test(t);
+   var v=document.createElement("p");v.className="alpha-verdict";
+   v.textContent=far?"👀 Too far away to see right now":"🔭 Within visible-pass range — look up if it's dark";
+   issOut.prepend(v);
+   var c=document.createElement("p");c.innerHTML="<small>Checked "+new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · current position only, not a pass prediction.</small>";
+   issOut.appendChild(c);
+  }else if(/Couldn't fetch/.test(t)&&!issOut.querySelector(".alpha-verdict")){
+   var v2=document.createElement("p");v2.className="alpha-verdict";v2.textContent="⚠️ Couldn't check the ISS";
+   issOut.prepend(v2);
+  }}).observe(issOut,{childList:true});
+}
+/* 42 observation log segmented seeing, quick chips, export visibility */
+var seeing=$("logSeeing"),obj=$("logObject");
+if(seeing){
+ var seg=document.createElement("div");seg.className="alpha-seg";seg.setAttribute("role","group");
+ seg.setAttribute("aria-label","Seeing 1 to 5");
+ [1,2,3,4,5].forEach(function(n){
+  var b=document.createElement("button");b.type="button";b.textContent=String(n);
+  b.setAttribute("aria-label","Seeing "+n+" of 5");
+  b.onclick=function(){seeing.value=String(n);syncSeg()};
+  seg.appendChild(b)});
+ function syncSeg(){seg.querySelectorAll("button").forEach(function(b){
+  b.setAttribute("aria-pressed",String(+b.textContent===+seeing.value))})}
+ seeing.after(seg);seeing.hidden=true;syncSeg();
+ var lab2=document.querySelector("label[for=\"logSeeing\"]");if(lab2)lab2.textContent="Seeing (1–5)";
+}
+if(obj){
+ var quick=document.createElement("div");quick.className="alpha-quick";
+ quick.setAttribute("aria-label","Quick add");
+ ["🌕 Moon","♃ Jupiter","🪐 Saturn","♀ Venus","🛰️ ISS","☄️ Meteor"].forEach(function(q){
+  var b=document.createElement("button");b.type="button";b.className="ghost";b.textContent=q;
+  b.onclick=function(){obj.value=q.replace(/^\S+\s/,"");obj.focus()};
+  quick.appendChild(b)});
+ obj.after(quick);
+}
+function syncExport(){
+ var list=[];try{list=JSON.parse(localStorage.getItem("glass-sky-log-v1")||"[]")}catch(e){}
+ var ex=$("logExport");if(ex)ex.hidden=!list.length;
+}
+syncExport();
+["logAdd","logExport"].forEach(function(id){var b=$(id);if(b)b.addEventListener("click",function(){setTimeout(syncExport,50)})});
+var logList=$("logList");
+if(logList)new MutationObserver(syncExport).observe(logList,{childList:true});
+})();
+</script>
+
+<style id="pgAlpha1GlobalCss">
+/* 100 bottom-bar spacing: no 212px blank tail */
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+#pgNav .pg-cur{outline:2px solid currentColor;outline-offset:-2px}
+#pgNav .pg-cur::after{content:"✓ Current";display:block;font-size:11px;font-weight:700;opacity:.85}
+#pgNavFilter{width:100%;min-height:44px;margin:8px 0;padding:10px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:rgba(255,255,255,.14);color:inherit;font-size:16px;box-sizing:border-box}
+#pgNavClose{float:right;min-width:44px;min-height:44px;border-radius:999px}
+#pgNavInstall{width:100%;min-height:48px;margin-top:10px;border-radius:999px;font-weight:700}
+#pgThemeRow{display:flex;gap:6px}#pgThemeRow button{flex:1;min-height:44px;font-size:12px;padding:6px 2px}
+.pg-icon-ph{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;font-size:24px}
+/* 99 Poster/Minimalist tokens for injected panels */
+html[data-pg-theme="poster"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){border:2.5px solid #17130c!important;box-shadow:4px 4px 0 #17130c!important;border-radius:14px}
+html[data-pg-theme="poster"] :is(button,input,select,textarea){border:2px solid #17130c}
+html[data-pg-theme="minimal"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){background:#000!important;color:#fff!important;border:1px dotted #fff!important;box-shadow:none!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+html[data-pg-theme="minimal"] :is(button,input,select,textarea){background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+</style>
+<script id="pgAlpha1GlobalJs">
+(function(){
+function ready(f){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}
+ready(function(){
+ /* 96 icon placeholder instead of vanishing */
+ document.querySelectorAll('img[onerror]').forEach(function(im){im.removeAttribute('onerror')});
+ document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.pgPh){t.dataset.pgPh=1;var s=document.createElement('span');s.className='pg-icon-ph';s.textContent='🫧';s.setAttribute('aria-hidden','true');t.replaceWith(s)}},true);
+ /* 95 drawer: close, filter, aria-expanded, focus trap/return, Esc */
+ var btn=document.getElementById('pgNavBtn'),nav=document.getElementById('pgNav'),wrap=document.getElementById('pgNavWrap'),lastFocus=null;
+ if(nav&&!document.getElementById('pgNavClose')){
+   var close=document.createElement('button');close.id='pgNavClose';close.type='button';close.textContent='✕ Close';close.setAttribute('aria-label','Close apps menu');
+   nav.insertBefore(close,nav.firstChild);
+   var filter=document.createElement('input');filter.id='pgNavFilter';filter.type='search';filter.placeholder='Filter apps';filter.setAttribute('aria-label','Filter apps');
+   var grid=document.getElementById('pgNavGrid');nav.insertBefore(filter,grid||null);
+   filter.addEventListener('input',function(){var q=filter.value.toLowerCase();nav.querySelectorAll('#pgNavGrid a').forEach(function(a){a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'})});
+   /* 97 Install reachable in drawer */
+   var inst=document.createElement('button');inst.id='pgNavInstall';inst.type='button';
+   var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+   inst.textContent=standalone?'✓ Installed':'⬇ Install this app';
+   inst.addEventListener('click',function(){var b=document.getElementById('pgInstallBtn');close.click();if(b)b.click()});
+   nav.appendChild(inst);
+   function isOpen(){return wrap&&getComputedStyle(wrap).display!=='none'&&wrap.offsetParent!==null||nav.classList.contains('open')}
+   function sync(){if(btn)btn.setAttribute('aria-expanded',isOpen()?'true':'false')}
+   if(btn){btn.setAttribute('aria-haspopup','true');btn.addEventListener('click',function(){lastFocus=btn;setTimeout(function(){sync();if(isOpen())close.focus()},60)})}
+   close.addEventListener('click',function(){var back=document.getElementById('pgNavBack');if(back)back.click();else if(btn)btn.click();setTimeout(sync,60);if(lastFocus)lastFocus.focus()});
+   document.addEventListener('keydown',function(e){
+     if(e.key==='Escape'&&isOpen())close.click();
+     if(e.key==='Tab'&&isOpen()){var f=[...nav.querySelectorAll('a,button,input')].filter(x=>x.offsetParent!==null);if(!f.length)return;var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+   });
+   if(wrap)new MutationObserver(sync).observe(wrap,{attributes:true,attributeFilter:['style','class']});
+   sync();
+ }
+ /* 97 personalised install sheet + Installed state */
+ var sheet=document.getElementById('pgInstallSheet'),ib=document.getElementById('pgInstallBtn');
+ var appName=(document.title||'Project Glass').split(/[·|—-]/)[0].trim();
+ var browser=/CriOS/.test(navigator.userAgent)?'Chrome':/FxiOS/.test(navigator.userAgent)?'Firefox':/Safari/.test(navigator.userAgent)?'Safari':'your browser';
+ if(sheet){var h=sheet.querySelector('h1,h2,h3');if(h)h.textContent='⬇ Install '+appName+' ('+browser+')'}
+ if(ib&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){ib.textContent='✓ Installed';ib.setAttribute('aria-label',appName+' installed')}
+ /* 98 System theme option following iPhone */
+ function applySystem(){var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system'}
+ document.querySelectorAll('#pgThemeRow').forEach(function(row){
+   if(row.querySelector('[data-theme="system"]'))return;
+   var b=document.createElement('button');b.type='button';b.dataset.theme='system';b.innerHTML='📱<br>System';
+   b.setAttribute('aria-pressed',localStorage.getItem('pg-theme')==='system'?'true':'false');
+   b.addEventListener('click',function(){try{localStorage.setItem('pg-theme','system')}catch(e){}applySystem();row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
+   row.appendChild(b);
+ });
+ matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(localStorage.getItem('pg-theme')==='system')applySystem()});
+ /* 100 tab semantics, aria-current, resumed label */
+ document.querySelectorAll('body>nav,nav[class*="tab"],[class*="tabbar"],[class*="tab-bar"]').forEach(function(bar){
+   var tabs=[...bar.querySelectorAll('button,a')];if(tabs.length!==3)return;
+   bar.setAttribute('role','tablist');
+   function syncTabs(){tabs.forEach(function(t){var on=t.classList.contains('on')||t.classList.contains('active')||t.getAttribute('aria-pressed')==='true';t.setAttribute('role','tab');t.setAttribute('aria-selected',on?'true':'false');if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')})}
+   tabs.forEach(function(t){t.addEventListener('click',function(){setTimeout(syncTabs,30);try{localStorage.setItem('pg-resumed-tab',location.pathname+':'+t.textContent.trim())}catch(e){}})});
+   new MutationObserver(syncTabs).observe(bar,{subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});syncTabs();
+   try{var r=localStorage.getItem('pg-resumed-tab');if(r&&r.startsWith(location.pathname+':')){var name=r.slice(location.pathname.length+1);var t=tabs.find(x=>x.textContent.trim()===name);if(t)t.title='Resumed tab: '+name}}catch(e){}
+ });
+});
 })();
 </script>
 </body></html>

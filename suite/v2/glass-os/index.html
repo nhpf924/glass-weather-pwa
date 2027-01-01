@@ -189,7 +189,7 @@ a.app small{display:none!important}
 .v2-tabs button{flex:1 1 0;min-width:0;max-width:none;font-size:11px!important;padding:6px 2px!important;border-radius:18px!important}
 .v2-tabs button span{font-size:19px}
 @media(max-width:360px){a.app b{font-size:11px!important}}
-</style></head><body class="wp-sky">
+</style><script id="pgAlpha1SystemTheme">try{var _t=localStorage.getItem('pg-theme');if(_t==='system'){var _d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=_d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system';}}catch(e){}</script></head><body class="wp-sky">
 <main class="card">
 <p class="clock" id="clock">--:--</p>
 <p class="sub" id="dateline">Glass OS · Project Glass</p>
@@ -532,8 +532,8 @@ ready(function(){try{
  if(secs.length<2)return;
  function head(el){var h=el.querySelector('h1,h2,h3');return h?h.textContent.trim().replace(/\s+/g,' ').toLowerCase():''}
  var groups=cfg.map(function(){return[]});
- secs.forEach(function(el,i){var t=head(el),g=2;
-   for(var k=0;k<3;k++){if(cfg[k][2].test(t)){g=k;break}}
+ secs.forEach(function(el,i){var t=head(el),explicit=(el.dataset&&el.dataset.v2Group!=null),g=explicit?+el.dataset.v2Group:2;
+   if(!explicit)for(var k=0;k<3;k++){if(cfg[k][2].test(t)){g=k;break}}
    if(i===0&&g===2)g=0;
    groups[g].push(el)});
  var bar=document.createElement('nav');bar.className='v2-tabs';bar.setAttribute('aria-label','Key sections');
@@ -1015,7 +1015,7 @@ html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-
 </style>
 
 <style id="pgBeta9Bar">
-/* beta10: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
+/* alpha1: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
 .v2-tabs{bottom:calc(16px + env(safe-area-inset-bottom))!important;z-index:9997!important;padding:6px!important;min-height:64px!important;pointer-events:auto!important}
 .v2-tabs button{flex:1 1 0!important;min-width:0!important;max-width:none!important;min-height:52px!important;font-size:12px!important;font-weight:700!important;padding:7px 2px!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;cursor:pointer!important;pointer-events:auto!important}
 .v2-tabs button span{display:block!important;font-size:20px!important;line-height:1.15!important;pointer-events:none!important}
@@ -1026,8 +1026,8 @@ body:has(>nav){padding-bottom:calc(212px + env(safe-area-inset-bottom))!importan
 body>nav{bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:9996!important}
 </style>
 
-<style id="pgBeta10">
-/* beta10: contrast tokens, tame blob, nav states, instant tiles */
+<style id="pgAlpha1">
+/* alpha1: contrast tokens, tame blob, nav states, instant tiles */
 html[data-pg-theme="light"]{background:#cfe8ff!important}
 html[data-pg-theme="light"] body{background:linear-gradient(180deg,#dcefff,#eef7ff 45%,#d8ecff)!important;color:#0a2540!important}
 html[data-pg-theme="dark"] body{color:#eef6ff!important}
@@ -1066,7 +1066,7 @@ button:disabled{opacity:.38!important;filter:grayscale(.6)}
 #detailsGrid .lbl,#detailsGrid small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 </style>
 
-<script id="pgBeta10Js">
+<script id="pgAlpha1Js">
 (function(){
 var $=function(id){return document.getElementById(id)};
 /* hub */
@@ -1102,6 +1102,320 @@ if($("input")&&$("tab-local")){
   ["tab-local","tab-free","tab-byok"].forEach(function(id){var e=$(id); if(e)e.addEventListener("click",function(){setTimeout(syncStarters,50);});});
   syncStarters();
 }
+})();
+</script>
+<style id="pgAlpha1Css">
+/* Alpha1 UI 89-94 (Glass OS) */
+.a1-searchwrap{position:sticky;top:calc(58px + env(safe-area-inset-top));z-index:60;padding:8px;border-radius:18px;background:rgba(127,180,240,.16);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.a1-searchrow{display:flex;gap:8px;align-items:center}
+.a1-searchrow input{flex:1 1 auto;min-width:0;min-height:48px}
+.a1-searchrow button{min-height:48px}
+.a1-count{font-weight:700;margin:6px 2px 0}
+.a1-loading{display:none;padding:18px;text-align:center;font-weight:800}
+.a1-loading.show{display:block}
+#winOpen.a1-primary{display:inline-flex;align-items:center;min-height:48px;padding:8px 16px;border-radius:999px;background:#1b7cff;color:#fff!important;font-weight:900;text-decoration:none}
+.windowbar .dot{width:44px!important;height:44px!important;min-height:44px!important;flex:0 0 44px;background:transparent!important;border:0;position:relative;padding:0}
+.windowbar .dot::after{content:"";position:absolute;inset:15px;border-radius:50%;background:var(--a1dot,#999);border:1px solid rgba(0,0,0,.25)}
+.a1-snap{display:flex;gap:2px;margin-left:auto}
+.a1-snap button{width:44px;height:44px;min-height:44px;padding:0;border-radius:12px}
+@media(max-width:600px){.a1-snap [data-snap="left"],.a1-snap [data-snap="right"]{display:none}}
+.a1-restore{display:none;width:100%;min-height:52px;border-radius:16px;font-weight:800;margin:8px 0}
+.a1-restore.show{display:block}
+.a1-tile-icon{display:flex;align-items:center;justify-content:center;width:42px;height:42px;font-size:26px;margin:0 auto 4px;border-radius:12px;background:rgba(127,180,240,.25)}
+.a1-current{outline:3px solid var(--a1-accent,#1b7cff);outline-offset:2px}
+.a1-swatch{min-height:56px;flex:1 1 70px;border-radius:16px;font-weight:900;position:relative;color:#123}
+.a1-swatch[aria-pressed="true"]{outline:3px solid var(--a1-accent,#1b7cff);outline-offset:2px}
+.a1-swatch .a1-check{position:absolute;top:4px;right:8px;font-size:16px}
+.a1-note-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
+.a1-note-tools button,.a1-note-tools a{min-height:48px;display:inline-flex;align-items:center}
+.a1-toast{position:fixed;left:12px;right:12px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:10001;max-width:520px;margin:auto;padding:12px 14px;border-radius:18px;background:rgba(20,50,90,.94);color:#fff;font-weight:700;box-shadow:0 14px 36px rgba(0,0,0,.3);display:none}
+.a1-toast.show{display:block}
+.a1-toast button{min-height:44px;margin-left:8px}
+#clock{color:var(--a1-accent,inherit)}
+@media(max-width:600px){#winCard{border-radius:28px 28px 18px 18px!important}}
+html[data-pg-theme="minimal"] .a1-toast{background:#000;border:1px dotted #fff;color:#fff}
+html[data-pg-theme="minimal"] .a1-searchwrap{background:#000;border:1px dotted #fff}
+html[data-pg-theme="poster"] .a1-searchwrap{border:2px solid #17130c;background:rgba(255,255,255,.8)}
+html[data-pg-theme="poster"] #winOpen.a1-primary{background:#17130c}
+</style>
+<script id="pgAlpha1Js">
+/* Alpha1: UI items 89-94. Real DOM enhancements; core features/themes/tabs preserved. */
+(function(){"use strict";
+var $=function(id){return document.getElementById(id)};
+function safe(f){try{f()}catch(e){console.warn("Alpha1 OS",e)}}
+function toast(msg,undoFn){var t=$("a1Toast");if(!t){t=document.createElement("div");t.id="a1Toast";t.className="a1-toast";t.setAttribute("role","status");document.body.appendChild(t)}
+ t.textContent=msg;if(undoFn){var b=document.createElement("button");b.type="button";b.textContent="Undo";b.onclick=function(){undoFn();t.classList.remove("show")};t.appendChild(b)}
+ t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(function(){t.classList.remove("show")},6000)}
+function currentTab(){var bs=document.querySelectorAll(".v2-tabs button");for(var i=0;i<bs.length;i++)if(bs[i].classList.contains("on"))return i;return 0}
+function syncGroups(){var cur=currentTab();
+ document.querySelectorAll("[data-v2-group]").forEach(function(el){
+   el.classList.toggle("v2-hidden",+el.dataset.v2Group!==cur)});}
+
+/* 89/93: explicit grouping — Desktop: hero+window, Widgets, Create: quick note+wallpaper */
+safe(function(){var hero=$("grid").closest("main.card"),win=$("winCard"),
+  widgets=$("wWeather").closest("main.card"),noteCard=$("note").closest("main.card"),
+  wpCard=[].slice.call(document.querySelectorAll("main.card")).filter(function(c){
+    return/Wallpaper/.test((c.querySelector("h2")||{}).textContent||"")})[0];
+ hero.dataset.v2Group="0";win.dataset.v2Group="0";widgets.dataset.v2Group="1";
+ noteCard.dataset.v2Group="2";if(wpCard)wpCard.dataset.v2Group="2";
+ window.__a1={hero:hero,win:win,widgets:widgets,noteCard:noteCard,wpCard:wpCard};
+});
+document.addEventListener("DOMContentLoaded",function(){safe(function(){
+ document.querySelectorAll(".v2-tabs button").forEach(function(b){
+   b.addEventListener("click",function(){setTimeout(syncGroups,30)})});
+ syncGroups();})});
+
+/* 91: normalise tiles/icons/order with hub; Weather icon fixed; Settings + current OS tile */
+safe(function(){var grid=$("grid");
+ var order=["Glass Weather","Glass Sky","Glass Coast","Glass AI","Glass Darts","Glass Chess",
+   "Glass Print","Glass Notes","Glass Music","Glass OS","Glass Browser","Glass Ad Blocker",
+   "Project Glass","Settings"];
+ /* Weather must not share the Project Glass hub icon */
+ [].slice.call(grid.querySelectorAll(".app")).forEach(function(tile){
+   var name=((tile.querySelector("b")||{}).textContent||"").replace(/^⚙️\s*/,"").trim();
+   tile.dataset.a1name=name;
+   var img=tile.querySelector("img");
+   if(name==="Glass Weather"&&img)img.src="../glass-weather/icon-192.png";
+   if(img){img.alt="";img.onerror=function(){var s=document.createElement("span");
+     s.className="a1-tile-icon";s.textContent="🫧";img.replaceWith(s)}}
+   if(name==="Settings"&&!tile.querySelector("img,.a1-tile-icon")){
+     var icon=document.createElement("span");icon.className="a1-tile-icon";icon.textContent="⚙️";
+     tile.prepend(icon);
+     var b=tile.querySelector("b");if(b)b.textContent="Settings"}
+ });
+ if(!grid.querySelector('[data-a1name="Glass OS"]')){
+   var os=document.createElement("button");os.type="button";os.className="app a1-current";
+   os.dataset.a1name="Glass OS";os.setAttribute("aria-current","page");
+   os.innerHTML='<img src="icon-192.png" alt=""><b>Glass OS</b><small>You are here</small>';
+   os.onclick=function(){toast("You're already in Glass OS 🖥️")};
+   grid.appendChild(os)}
+ order.forEach(function(name){var tile=grid.querySelector('[data-a1name="'+name+'"]');
+   if(tile)grid.appendChild(tile)});
+});
+
+/* 90: one sticky search (merge Spotlight + Find an app), count, Clear, no-match */
+safe(function(){var spotCard=$("spotlight").closest("main.card");
+ spotCard.dataset.v2Group="0";spotCard.style.display="none";spotCard.setAttribute("aria-hidden","true");
+ var b3=$("b3search");if(!b3)return;
+ var panel=b3.closest(".b3");
+ var wrap=document.createElement("div");wrap.className="a1-searchwrap";wrap.dataset.v2Group="0";
+ window.__a1.hero.before(wrap);wrap.appendChild(panel);
+ var row=document.createElement("div");row.className="a1-searchrow";
+ b3.before(row);row.appendChild(b3);
+ var clear=document.createElement("button");clear.type="button";clear.className="secondary";
+ clear.textContent="Clear";clear.style.display="none";row.appendChild(clear);
+ var count=document.createElement("p");count.className="a1-count";count.setAttribute("role","status");
+ panel.appendChild(count);
+ var heading=panel.querySelector("h3");if(heading)heading.textContent="🔍 Search apps";
+ function update(){var tiles=[].slice.call(document.querySelectorAll("#grid .app")),q=b3.value.trim();
+   tiles.forEach(function(t){if(t.tagName==="A")
+     t.style.display=(!q||t.textContent.toLowerCase().indexOf(q.toLowerCase())>-1)?"":"none"});
+   var shown=tiles.filter(function(t){return t.style.display!=="none"}).length;
+   clear.style.display=q?"":"none";
+   count.textContent=q?(shown?shown+" app"+(shown===1?"":"s")+" matching “"+q+"” — Enter opens the first."
+     :"No apps match “"+q+"”. Tap Clear to see them all.")
+     :tiles.length+" apps — tap one to preview, or search.";
+ }
+ b3.addEventListener("input",function(){setTimeout(update,30)});
+ clear.onclick=function(){b3.value="";b3.dispatchEvent(new Event("input",{bubbles:true}));b3.focus();update()};
+ document.addEventListener("keydown",function(e){var tag=(document.activeElement||{}).tagName;
+   if(((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==="k")||(e.key==="/"&&tag!=="INPUT"&&tag!=="TEXTAREA")){
+     e.preventDefault();e.stopPropagation();
+     var tab=document.querySelectorAll(".v2-tabs button")[0];if(tab&&currentTab()!==0)tab.click();
+     setTimeout(function(){b3.focus();b3.select();
+       wrap.scrollIntoView({behavior:"smooth",block:"center"})},60)}},true);
+ update();
+});
+
+/* 89/92: preview loading, primary Open, focus return, 44px dots, yellow minimises, snap in bar */
+safe(function(){var win=$("winCard"),frame=$("winFrame"),bar=win.querySelector(".windowbar");
+ $("winOpen").classList.add("a1-primary");
+ var loading=document.createElement("div");loading.className="a1-loading";loading.id="a1WinLoading";
+ loading.setAttribute("role","status");frame.before(loading);
+ var restore=document.createElement("button");restore.type="button";restore.className="a1-restore secondary";
+ restore.id="a1Restore";win.before(restore);
+ var lastTile=null,minimised=false;
+ $("grid").addEventListener("click",function(e){var t=e.target.closest(".app");
+   if(t&&t.dataset.a1name!=="Glass OS")lastTile=t},true);
+ new MutationObserver(function(){if(frame.getAttribute("src")&&frame.getAttribute("src")!=="about:blank"){
+   loading.textContent="⏳ Loading "+$("winTitle").textContent+"…";loading.classList.add("show");
+   minimised=false;restore.classList.remove("show")}})
+  .observe(frame,{attributes:true,attributeFilter:["src"]});
+ frame.addEventListener("load",function(){loading.classList.remove("show")});
+ /* dots */
+ var dots=[].slice.call(bar.querySelectorAll(".dot"));
+ dots.forEach(function(d){var bg=d.style.background;d.style.setProperty("--a1dot",bg);d.style.background="transparent"});
+ var green=document.createElement("button");green.type="button";green.className="dot";
+ green.style.setProperty("--a1dot","#28c840");green.setAttribute("aria-label","Full width window");
+ dots[1].after(green);
+ function focusBack(){if(lastTile)setTimeout(function(){lastTile.focus()},60)}
+ document.addEventListener("click",function(e){var d=e.target.closest&&e.target.closest(".windowbar .dot");
+   if(!d)return;e.stopPropagation();e.preventDefault();
+   var label=d.getAttribute("aria-label")||"";
+   if(/Close/.test(label)){win.classList.add("hidden");frame.src="about:blank";
+     loading.classList.remove("show");restore.classList.remove("show");focusBack()}
+   else if(/Minimise/.test(label)){minimised=true;win.classList.add("hidden");
+     restore.textContent="▣ "+$("winTitle").textContent+" minimised — tap to restore";
+     restore.classList.add("show");focusBack()}
+   else{var full=bar.querySelector('[data-snap="full"]');if(full)full.click()}
+ },true);
+ restore.onclick=function(){minimised=false;win.classList.remove("hidden");
+   restore.classList.remove("show");win.scrollIntoView({behavior:"smooth"})};
+ /* snap controls into the window bar, icon-only */
+ var snapRow=[].slice.call(win.querySelectorAll(".row")).filter(function(r){
+   return r.querySelector("[data-snap]")})[0];
+ if(snapRow){snapRow.classList.add("a1-snap");snapRow.style.marginTop="0";
+   var icons={left:"◧",centre:"▣",right:"◨",full:"⛶"},
+       labels={left:"Snap left",centre:"Centre window",right:"Snap right",full:"Full width"};
+   snapRow.querySelectorAll("[data-snap]").forEach(function(b){
+     b.textContent=icons[b.dataset.snap]||b.textContent;
+     b.setAttribute("aria-label",labels[b.dataset.snap]||b.dataset.snap);b.title=b.getAttribute("aria-label")});
+   bar.appendChild(snapRow)}
+});
+
+/* 93: one hero clock (with seconds), remove duplicate clock/notes stats, merged widgets, note preview */
+safe(function(){var w=window.__a1.widgets;
+ var clockStat=$("wClock").closest(".stat");if(clockStat)clockStat.remove();
+ var notesStat=$("wNotesCount").closest(".stat");
+ if(notesStat){notesStat.querySelector("span").textContent="📝 Quick note";
+   $("wNotesCount").style.fontSize="16px";$("wNotesCount").style.lineHeight="1.35";
+   var open=document.createElement("button");open.type="button";open.className="ghost";
+   open.textContent="Open quick note";open.style.cssText="min-height:44px;padding:6px 12px;margin-top:6px";
+   open.onclick=function(){var b=document.querySelectorAll(".v2-tabs button")[2];if(b)b.click();
+     setTimeout(function(){$("note").focus()},120)};
+   notesStat.appendChild(open)}
+ function preview(){var v=$("note").value.trim();
+   $("wNotesCount").textContent=v?(v.slice(0,90)+(v.length>90?"…":"")):"Nothing jotted yet";
+   $("wNotesPreview").textContent=v?(v.split(/\s+/).length+" words · saved on this device"):"Tap Open quick note to jot something"}
+ $("note").addEventListener("input",preview);preview();
+ /* b3 stats: drop duplicate notes count, move print/continue into Widgets */
+ var b3w=$("b3widgets");
+ if(b3w){var move=function(){[].slice.call(b3w.querySelectorAll(".b3stat")).forEach(function(s){
+     if(/notes/.test(s.textContent))s.remove()});
+   if(b3w.textContent.trim()&&!w.contains(b3w)){var holder=document.createElement("div");
+     holder.style.marginTop="10px";holder.appendChild(b3w);w.appendChild(holder)}};
+   setTimeout(move,300)}
+ setInterval(function(){$("clock").textContent=new Date()
+   .toLocaleTimeString([],{hour:"2-digit",minute:"2-digit",second:"2-digit"})},1000);
+});
+
+/* 94: wallpaper swatches + selected state/accent surviving themes; quick note tools */
+safe(function(){var wp=window.__a1.wpCard;if(!wp)return;
+ var h=wp.querySelector("h2");if(h)h.textContent="🎨 Wallpaper / accent";
+ var gradients={sky:"linear-gradient(135deg,#9fd0ff,#e3f2ff)",deep:"linear-gradient(135deg,#123a6e,#3a7bd5)",
+   dawn:"linear-gradient(135deg,#ffb37d,#ffd9ec)",mint:"linear-gradient(135deg,#8fe3c0,#e6fff4)"};
+ var accents={sky:"#1b7cff",deep:"#3a7bd5",dawn:"#e86a92",mint:"#0da678"};
+ function selected(){try{return localStorage.getItem("glassOsWallpaper")||"sky"}catch(e){return"sky"}}
+ function mark(){var sel=selected();
+   document.documentElement.style.setProperty("--a1-accent",accents[sel]||accents.sky);
+   wp.querySelectorAll("button").forEach(function(b){var name=b.textContent.replace("✓","").trim().toLowerCase();
+     var on=name===sel;b.setAttribute("aria-pressed",String(on));
+     var chk=b.querySelector(".a1-check");
+     if(on&&!chk){chk=document.createElement("span");chk.className="a1-check";chk.textContent="✓";b.appendChild(chk)}
+     if(!on&&chk)chk.remove()})}
+ wp.querySelectorAll("button").forEach(function(b){var name=b.textContent.trim().toLowerCase();
+   b.classList.add("a1-swatch");b.style.background=gradients[name]||"";
+   b.setAttribute("aria-label","Wallpaper "+name);
+   b.addEventListener("click",function(){setTimeout(mark,30)})});
+ var note=wp.querySelector("small");
+ if(note)note.innerHTML="Swatch sets the wallpaper in Light theme and the accent colour in Dark, Poster and Minimalist Dark, so your choice survives theme changes. Remembered on this device. <a href='../'>← Project Glass hub</a>";
+ mark();
+ /* quick note: word count, Clear with Undo, Open in Notes (handoff) */
+ var tools=document.createElement("div");tools.className="a1-note-tools";
+ var count=document.createElement("span");count.id="a1NoteCount";count.setAttribute("role","status");
+ var clear=document.createElement("button");clear.type="button";clear.className="secondary";clear.textContent="Clear";
+ var open=document.createElement("button");open.type="button";open.textContent="📝 Open in Notes";
+ tools.appendChild(count);tools.appendChild(clear);tools.appendChild(open);
+ $("noteStatus").after(tools);
+ function upd(){var v=$("note").value.trim();
+   count.textContent=(v?v.split(/\s+/).length:0)+" words · "+$("note").value.length+" characters";
+   clear.disabled=!$("note").value}
+ $("note").addEventListener("input",upd);upd();
+ clear.onclick=function(){var old=$("note").value;if(!old)return;
+   $("note").value="";$("note").dispatchEvent(new Event("input",{bubbles:true}));upd();
+   toast("Quick note cleared.",function(){$("note").value=old;
+     $("note").dispatchEvent(new Event("input",{bubbles:true}));upd()})};
+ open.onclick=function(){var v=$("note").value.trim();
+   if(v){try{localStorage.setItem("a1-os-note-handoff",v)}catch(e){}}
+   location.href="../glass-notes/"};
+});
+})();
+</script>
+
+<style id="pgAlpha1GlobalCss">
+/* 100 bottom-bar spacing: no 212px blank tail */
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+#pgNav .pg-cur{outline:2px solid currentColor;outline-offset:-2px}
+#pgNav .pg-cur::after{content:"✓ Current";display:block;font-size:11px;font-weight:700;opacity:.85}
+#pgNavFilter{width:100%;min-height:44px;margin:8px 0;padding:10px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:rgba(255,255,255,.14);color:inherit;font-size:16px;box-sizing:border-box}
+#pgNavClose{float:right;min-width:44px;min-height:44px;border-radius:999px}
+#pgNavInstall{width:100%;min-height:48px;margin-top:10px;border-radius:999px;font-weight:700}
+#pgThemeRow{display:flex;gap:6px}#pgThemeRow button{flex:1;min-height:44px;font-size:12px;padding:6px 2px}
+.pg-icon-ph{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;font-size:24px}
+/* 99 Poster/Minimalist tokens for injected panels */
+html[data-pg-theme="poster"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){border:2.5px solid #17130c!important;box-shadow:4px 4px 0 #17130c!important;border-radius:14px}
+html[data-pg-theme="poster"] :is(button,input,select,textarea){border:2px solid #17130c}
+html[data-pg-theme="minimal"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){background:#000!important;color:#fff!important;border:1px dotted #fff!important;box-shadow:none!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+html[data-pg-theme="minimal"] :is(button,input,select,textarea){background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+</style>
+<script id="pgAlpha1GlobalJs">
+(function(){
+function ready(f){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}
+ready(function(){
+ /* 96 icon placeholder instead of vanishing */
+ document.querySelectorAll('img[onerror]').forEach(function(im){im.removeAttribute('onerror')});
+ document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.pgPh){t.dataset.pgPh=1;var s=document.createElement('span');s.className='pg-icon-ph';s.textContent='🫧';s.setAttribute('aria-hidden','true');t.replaceWith(s)}},true);
+ /* 95 drawer: close, filter, aria-expanded, focus trap/return, Esc */
+ var btn=document.getElementById('pgNavBtn'),nav=document.getElementById('pgNav'),wrap=document.getElementById('pgNavWrap'),lastFocus=null;
+ if(nav&&!document.getElementById('pgNavClose')){
+   var close=document.createElement('button');close.id='pgNavClose';close.type='button';close.textContent='✕ Close';close.setAttribute('aria-label','Close apps menu');
+   nav.insertBefore(close,nav.firstChild);
+   var filter=document.createElement('input');filter.id='pgNavFilter';filter.type='search';filter.placeholder='Filter apps';filter.setAttribute('aria-label','Filter apps');
+   var grid=document.getElementById('pgNavGrid');nav.insertBefore(filter,grid||null);
+   filter.addEventListener('input',function(){var q=filter.value.toLowerCase();nav.querySelectorAll('#pgNavGrid a').forEach(function(a){a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'})});
+   /* 97 Install reachable in drawer */
+   var inst=document.createElement('button');inst.id='pgNavInstall';inst.type='button';
+   var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+   inst.textContent=standalone?'✓ Installed':'⬇ Install this app';
+   inst.addEventListener('click',function(){var b=document.getElementById('pgInstallBtn');close.click();if(b)b.click()});
+   nav.appendChild(inst);
+   function isOpen(){return wrap&&getComputedStyle(wrap).display!=='none'&&wrap.offsetParent!==null||nav.classList.contains('open')}
+   function sync(){if(btn)btn.setAttribute('aria-expanded',isOpen()?'true':'false')}
+   if(btn){btn.setAttribute('aria-haspopup','true');btn.addEventListener('click',function(){lastFocus=btn;setTimeout(function(){sync();if(isOpen())close.focus()},60)})}
+   close.addEventListener('click',function(){var back=document.getElementById('pgNavBack');if(back)back.click();else if(btn)btn.click();setTimeout(sync,60);if(lastFocus)lastFocus.focus()});
+   document.addEventListener('keydown',function(e){
+     if(e.key==='Escape'&&isOpen())close.click();
+     if(e.key==='Tab'&&isOpen()){var f=[...nav.querySelectorAll('a,button,input')].filter(x=>x.offsetParent!==null);if(!f.length)return;var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+   });
+   if(wrap)new MutationObserver(sync).observe(wrap,{attributes:true,attributeFilter:['style','class']});
+   sync();
+ }
+ /* 97 personalised install sheet + Installed state */
+ var sheet=document.getElementById('pgInstallSheet'),ib=document.getElementById('pgInstallBtn');
+ var appName=(document.title||'Project Glass').split(/[·|—-]/)[0].trim();
+ var browser=/CriOS/.test(navigator.userAgent)?'Chrome':/FxiOS/.test(navigator.userAgent)?'Firefox':/Safari/.test(navigator.userAgent)?'Safari':'your browser';
+ if(sheet){var h=sheet.querySelector('h1,h2,h3');if(h)h.textContent='⬇ Install '+appName+' ('+browser+')'}
+ if(ib&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){ib.textContent='✓ Installed';ib.setAttribute('aria-label',appName+' installed')}
+ /* 98 System theme option following iPhone */
+ function applySystem(){var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system'}
+ document.querySelectorAll('#pgThemeRow').forEach(function(row){
+   if(row.querySelector('[data-theme="system"]'))return;
+   var b=document.createElement('button');b.type='button';b.dataset.theme='system';b.innerHTML='📱<br>System';
+   b.setAttribute('aria-pressed',localStorage.getItem('pg-theme')==='system'?'true':'false');
+   b.addEventListener('click',function(){try{localStorage.setItem('pg-theme','system')}catch(e){}applySystem();row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
+   row.appendChild(b);
+ });
+ matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(localStorage.getItem('pg-theme')==='system')applySystem()});
+ /* 100 tab semantics, aria-current, resumed label */
+ document.querySelectorAll('body>nav,nav[class*="tab"],[class*="tabbar"],[class*="tab-bar"]').forEach(function(bar){
+   var tabs=[...bar.querySelectorAll('button,a')];if(tabs.length!==3)return;
+   bar.setAttribute('role','tablist');
+   function syncTabs(){tabs.forEach(function(t){var on=t.classList.contains('on')||t.classList.contains('active')||t.getAttribute('aria-pressed')==='true';t.setAttribute('role','tab');t.setAttribute('aria-selected',on?'true':'false');if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')})}
+   tabs.forEach(function(t){t.addEventListener('click',function(){setTimeout(syncTabs,30);try{localStorage.setItem('pg-resumed-tab',location.pathname+':'+t.textContent.trim())}catch(e){}})});
+   new MutationObserver(syncTabs).observe(bar,{subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});syncTabs();
+   try{var r=localStorage.getItem('pg-resumed-tab');if(r&&r.startsWith(location.pathname+':')){var name=r.slice(location.pathname.length+1);var t=tabs.find(x=>x.textContent.trim()===name);if(t)t.title='Resumed tab: '+name}}catch(e){}
+ });
+});
 })();
 </script>
 </body></html>

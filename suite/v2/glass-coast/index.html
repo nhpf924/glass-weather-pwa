@@ -177,7 +177,7 @@ a.app small{display:none!important}
 .v2-tabs button{flex:1 1 0;min-width:0;max-width:none;font-size:11px!important;padding:6px 2px!important;border-radius:18px!important}
 .v2-tabs button span{font-size:19px}
 @media(max-width:360px){a.app b{font-size:11px!important}}
-</style></head><body>
+</style><script id="pgAlpha1SystemTheme">try{var _t=localStorage.getItem('pg-theme');if(_t==='system'){var _d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=_d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system';}}catch(e){}</script></head><body>
 <main class="card">
 <h1>🌊 Glass Coast</h1>
 <p class="sub">Live sea &amp; beach conditions from Open-Meteo's free forecast + marine APIs. Separate installable app — Safari Share → Add to Home Screen.</p>
@@ -419,23 +419,41 @@ var FKEY="glass-coast-favs-v1";
 function loadFavs(){try{return JSON.parse(localStorage.getItem(FKEY)||"[]")}catch(e){return[]}}
 function saveFavs(l){try{localStorage.setItem(FKEY,JSON.stringify(l))}catch(e){}}
 function renderFavs(){
-  var list=loadFavs(),box=$("favList");
+  var list=loadFavs(),box=$("favList"),cur=currentPlace();
   if(!list.length){box.innerHTML="<p><small>No favourites yet — set a place above and tap “Save current place”.</small></p>";return}
   box.innerHTML=list.map(function(f,i){
-    return '<div class="row" style="margin:6px 0"><button type="button" class="ghost" data-fav="'+i+'" style="flex:1 1 180px;text-align:left">⭐ '+esc(f.name)+
+    var isCur=Math.abs(cur.lat-f.lat)<0.001&&Math.abs(cur.lon-f.lon)<0.001;
+    var manual=/manual coordinates/i.test(f.name||"");
+    return '<div class="row" style="margin:6px 0"><button type="button" class="ghost" data-fav="'+i+'" aria-pressed="'+isCur+'" style="flex:1 1 180px;text-align:left;min-height:44px'+(isCur?';outline:3px solid #1b7cff;font-weight:900':'')+'">⭐ '+esc(f.name)+(isCur?' ✓':'')+
       ' <small>('+f.lat.toFixed(3)+", "+f.lon.toFixed(3)+')</small></button>'+
-      '<button type="button" class="ghost" data-fav-del="'+i+'" aria-label="Remove '+esc(f.name)+'" style="flex:0 1 auto">✕</button></div>';
+      (manual?'<button type="button" class="ghost" data-fav-rename="'+i+'" aria-label="Rename '+esc(f.name)+'" style="flex:0 1 auto;min-height:44px">Rename</button>':'')+
+      '<button type="button" class="ghost" data-fav-del="'+i+'" aria-label="Remove '+esc(f.name)+'" style="flex:0 1 auto;min-width:44px;min-height:44px">✕</button></div>';
   }).join("");
   box.querySelectorAll("[data-fav]").forEach(function(b){
     b.addEventListener("click",function(){
       var f=list[+b.dataset.fav];
       if(typeof preset==="function")preset(f.name,f.lat,f.lon);
       window.scrollTo({top:0,behavior:"smooth"});
+      setTimeout(renderFavs,80);
+    });
+  });
+  box.querySelectorAll("[data-fav-rename]").forEach(function(b){
+    b.addEventListener("click",function(){
+      var l=loadFavs(),f=l[+b.dataset.favRename];if(!f)return;
+      var name=window.prompt("Name this favourite place:",f.name);
+      if(name&&name.trim()){f.name=name.trim();saveFavs(l);renderFavs()}
     });
   });
   box.querySelectorAll("[data-fav-del]").forEach(function(b){
     b.addEventListener("click",function(){
-      var l=loadFavs();l.splice(+b.dataset.favDel,1);saveFavs(l);renderFavs();
+      var l=loadFavs(),removed=l.splice(+b.dataset.favDel,1)[0];saveFavs(l);renderFavs();
+      var note=document.createElement("p");note.setAttribute("role","status");
+      note.textContent="Removed "+(removed?removed.name:"favourite")+". ";
+      var undo=document.createElement("button");undo.type="button";undo.className="ghost";
+      undo.textContent="Undo";undo.style.minHeight="44px";
+      undo.onclick=function(){var cur2=loadFavs();cur2.splice(Math.min(+b.dataset.favDel,cur2.length),0,removed);
+        saveFavs(cur2);renderFavs()};
+      note.appendChild(undo);box.appendChild(note);
     });
   });
 }
@@ -1126,7 +1144,7 @@ html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-
 </style>
 
 <style id="pgBeta9Bar">
-/* beta10: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
+/* alpha1: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
 .v2-tabs{bottom:calc(16px + env(safe-area-inset-bottom))!important;z-index:9997!important;padding:6px!important;min-height:64px!important;pointer-events:auto!important}
 .v2-tabs button{flex:1 1 0!important;min-width:0!important;max-width:none!important;min-height:52px!important;font-size:12px!important;font-weight:700!important;padding:7px 2px!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;cursor:pointer!important;pointer-events:auto!important}
 .v2-tabs button span{display:block!important;font-size:20px!important;line-height:1.15!important;pointer-events:none!important}
@@ -1137,8 +1155,8 @@ body:has(>nav){padding-bottom:calc(212px + env(safe-area-inset-bottom))!importan
 body>nav{bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:9996!important}
 </style>
 
-<style id="pgBeta10">
-/* beta10: contrast tokens, tame blob, nav states, instant tiles */
+<style id="pgAlpha1">
+/* alpha1: contrast tokens, tame blob, nav states, instant tiles */
 html[data-pg-theme="light"]{background:#cfe8ff!important}
 html[data-pg-theme="light"] body{background:linear-gradient(180deg,#dcefff,#eef7ff 45%,#d8ecff)!important;color:#0a2540!important}
 html[data-pg-theme="dark"] body{color:#eef6ff!important}
@@ -1177,7 +1195,7 @@ button:disabled{opacity:.38!important;filter:grayscale(.6)}
 #detailsGrid .lbl,#detailsGrid small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 </style>
 
-<script id="pgBeta10Js">
+<script id="pgAlpha1Js">
 (function(){
 var $=function(id){return document.getElementById(id)};
 /* hub */
@@ -1213,6 +1231,330 @@ if($("input")&&$("tab-local")){
   ["tab-local","tab-free","tab-byok"].forEach(function(id){var e=$(id); if(e)e.addEventListener("click",function(){setTimeout(syncStarters,50);});});
   syncStarters();
 }
+})();
+</script>
+<style id="pgAlpha1Css">
+/* Alpha1 UI 43-50 */
+.alpha-loc{margin-top:8px}.alpha-loc>summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:6px;list-style:none}
+.alpha-loc>summary::-webkit-details-marker{display:none}
+.alpha-preset-on{outline:3px solid #1b7cff!important;font-weight:900}
+.alpha-large b{font-size:24px!important}
+.alpha-rest{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.alpha-chips{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+.alpha-chip{font-size:12px;font-weight:800;padding:5px 10px;border-radius:999px;background:rgba(27,124,255,.14);border:1px solid rgba(27,124,255,.35)}
+.alpha-tidechip{background:#fff3cd!important;border:1px solid #f5a623!important;color:#6b4a00!important;font-weight:900;min-height:40px}
+.alpha-marine{margin-top:8px}
+#hours table th:first-child,#hours table td:first-child,#days table th:first-child,#days table td:first-child{position:sticky;left:0;z-index:2;background:rgba(220,238,255,.97)}
+#hours .scroll,#days .scroll{overflow-x:auto}
+tr.alpha-bestrow td{background:rgba(46,158,91,.16)!important;font-weight:800}
+td.alpha-sev-mid{background:rgba(245,166,35,.22)!important}
+td.alpha-sev-high{background:rgba(224,82,82,.25)!important;font-weight:800}
+.alpha-scorecell{font-weight:900;white-space:nowrap}
+.alpha-dur{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.alpha-dur button{min-height:42px;font-weight:800}
+.alpha-dur button[aria-pressed="true"]{background:linear-gradient(135deg,#1b7cff,#38b6ff)!important;color:#fff!important}
+#planSummary{font-weight:800;padding:9px 12px;border-radius:14px;background:rgba(27,124,255,.1);border:1px solid rgba(27,124,255,.3)}
+.alpha-age{font-size:11px;font-weight:900;padding:3px 9px;border-radius:999px;background:rgba(245,166,35,.25);border:1px solid rgba(245,166,35,.6)}
+.alpha-sealevel{margin-top:10px;padding:10px 12px;border-radius:14px;border:1px dashed rgba(27,124,255,.55);background:rgba(27,124,255,.06)}
+.alpha-footer{position:fixed;left:10px;right:10px;bottom:calc(74px + env(safe-area-inset-bottom));z-index:9997;text-align:center;font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;background:rgba(255,255,255,.72);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);border:1px solid rgba(255,255,255,.9);box-shadow:0 8px 22px rgba(30,90,180,.22);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-pg-theme="dark"] #hours table th:first-child,html[data-pg-theme="dark"] #hours table td:first-child,html[data-pg-theme="dark"] #days table th:first-child,html[data-pg-theme="dark"] #days table td:first-child{background:rgba(22,38,66,.97)}
+html[data-pg-theme="dark"] .alpha-footer{background:rgba(16,28,52,.85);border-color:rgba(160,200,255,.3);color:#e8f2ff}
+html[data-pg-theme="poster"] .alpha-footer{background:var(--b5-card);border:2px solid var(--b5-line);color:var(--b5-ink);box-shadow:var(--b5-shadow-s)}
+html[data-pg-theme="poster"] .alpha-chip{background:var(--b5-t5);border:2px solid var(--b5-line);color:var(--b5-ink)}
+html[data-pg-theme="poster"] .alpha-preset-on{outline-color:var(--b5-violet)!important}
+html[data-pg-theme="poster"] #hours table th:first-child,html[data-pg-theme="poster"] #hours table td:first-child,html[data-pg-theme="poster"] #days table th:first-child,html[data-pg-theme="poster"] #days table td:first-child{background:var(--b5-yellow)}
+html[data-pg-theme="minimal"] .alpha-footer{background:#000;border:1px dotted #fff;color:#fff;border-radius:4px;backdrop-filter:none}
+html[data-pg-theme="minimal"] .alpha-chip{background:#000;border:1px dotted #fff;color:#fff}
+html[data-pg-theme="minimal"] #hours table th:first-child,html[data-pg-theme="minimal"] #hours table td:first-child,html[data-pg-theme="minimal"] #days table th:first-child,html[data-pg-theme="minimal"] #days table td:first-child{background:#000}
+html[data-pg-theme="minimal"] .alpha-dur button[aria-pressed="true"]{background:#fff!important;color:#000!important}
+</style>
+<script>
+/* Alpha1 UI 43-50: Coast place/now/tables/walk/favs/compare/tides/footer */
+(function(){"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>\"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+var cards=[].slice.call(document.querySelectorAll("main.card")),first=cards[0];
+function cardByHeading(re){return cards.filter(function(c){var h=c.querySelector("h1,h2");return h&&re.test(h.textContent)})[0]}
+/* 49 tides card id + separate modelled sea level */
+var tidesCard=cardByHeading(/about tides/i);
+if(tidesCard)tidesCard.id="alpha-tides";
+var sea=$("seaLevel");
+if(sea&&tidesCard){
+ var box=document.createElement("div");box.className="alpha-sealevel";
+ box.innerHTML="<b>Modelled sea level (not a tide time)</b>";
+ sea.before(box);box.appendChild(sea);
+}
+function goTides(){
+ var tabs=document.querySelectorAll(".v2-tabs button");
+ if(tabs[2])tabs[2].click();
+ setTimeout(function(){var t=$("alpha-tides");if(t)t.scrollIntoView({behavior:"smooth",block:"start"})},80);
+}
+function tideChip(){
+ var b=document.createElement("button");b.type="button";b.className="alpha-tidechip";
+ b.textContent="⚠️ No tide times here — check UKHO";
+ b.setAttribute("aria-label","No tide times in this app. Jump to the tides warning.");
+ b.onclick=goTides;return b;
+}
+/* 43 collapse place/coords, drop Source pill, marine note to Right now footer */
+var src=$("srcLabel");if(src)src.remove();
+var sub=first?first.querySelector(".sub"):null;
+if(sub)sub.textContent="Live sea & beach conditions from Open-Meteo's free forecast + marine APIs.";
+if(first){
+ var rows=[].slice.call(first.querySelectorAll(":scope > .row"));
+ var det=document.createElement("details");det.className="alpha-loc";
+ det.innerHTML="<summary><span id=\"alphaLocSummary\">📍 Eastbourne · Change</span><span aria-hidden=\"true\">▾</span></summary>";
+ var pills=$("locLabel")?$("locLabel").closest("p"):null;
+ if(pills)pills.after(det);else first.appendChild(det);
+ rows.forEach(function(r){det.appendChild(r)});
+ function syncLoc(){
+  var name=(($("locLabel")||{}).textContent||"Eastbourne").split(" · ")[0];
+  var s=$("alphaLocSummary");if(s)s.textContent="📍 "+name+" · Change";
+  det.querySelectorAll("button").forEach(function(b){
+   var t=b.textContent.trim().replace(/\s✓$/,"");
+   if(t==="Eastbourne"||t==="Brighton"){
+    var on=name.indexOf(t)===0;
+    b.classList.toggle("alpha-preset-on",on);
+    b.setAttribute("aria-pressed",String(on));
+    b.textContent=t+(on?" ✓":"");
+   }});
+ }
+ if($("locLabel"))new MutationObserver(syncLoc).observe($("locLabel"),{childList:true,characterData:true,subtree:true});
+ syncLoc();
+ var marineNote=[].slice.call(first.querySelectorAll(":scope > p")).filter(function(p){return /marine data needs/i.test(p.textContent)})[0];
+ var nowCard=cardByHeading(/right now/i);
+ if(marineNote&&nowCard){marineNote.classList.add("alpha-marine");nowCard.appendChild(marineNote)}
+}
+/* 44 Right now hierarchy + score chips; 49 tide chip */
+var nowBox=$("now");
+function enhanceNow(){
+ if(!nowBox||nowBox.dataset.alphaBusy)return;
+ var grid=nowBox.querySelector(".grid");if(!grid||grid.dataset.alpha)return;
+ nowBox.dataset.alphaBusy="1";grid.dataset.alpha="1";
+ var stats=[].slice.call(grid.querySelectorAll(".stat"));
+ function byLabel(re){return stats.filter(function(s){return re.test((s.querySelector("span")||{}).textContent||"")})[0]}
+ var wave=byLabel(/^wave height/i),wind=byLabel(/^wind$/i),sst=byLabel(/sea temp/i);
+ [wave,wind,sst].forEach(function(s){if(s){s.classList.add("alpha-large");grid.prepend(s)}});
+ if(sst&&wind)wind.after(sst);if(wind&&wave)wave.after(wind);
+ var rest=document.createElement("div");rest.className="alpha-rest";
+ stats.forEach(function(s){if(s!==wave&&s!==wind&&s!==sst)rest.appendChild(s)});
+ grid.after(rest);
+ var scoreMatch=nowBox.textContent.match(/score\s*(\d+)\/100/i);
+ var chips=document.createElement("div");chips.className="alpha-chips";
+ function val(s){return s?((s.querySelector("b")||{}).textContent||"—"):"—"}
+ chips.innerHTML="<span class=\"alpha-chip\">🌊 Waves "+esc(val(wave))+"</span>"+
+  "<span class=\"alpha-chip\">💨 Wind "+esc(val(wind))+"</span>"+
+  "<span class=\"alpha-chip\">🌡️ Sea "+esc(val(sst))+"</span>"+
+  (scoreMatch?"<span class=\"alpha-chip\">Score "+scoreMatch[1]+"/100</span>":"");
+ grid.before(chips);
+ var tc=tideChip();chips.after(tc);
+ delete nowBox.dataset.alphaBusy;
+}
+if(nowBox){new MutationObserver(enhanceNow).observe(nowBox,{childList:true});enhanceNow()}
+/* 49 tide chip in Best walk too */
+var walkBox=$("walk");
+if(walkBox){
+ var addWalkChip=function(){
+  if(walkBox.parentNode.querySelector(".alpha-tidechip"))return;
+  walkBox.after(tideChip())};
+ new MutationObserver(addWalkChip).observe(walkBox,{childList:true});addWalkChip();
+}
+/* 45 tables: score column, best row, severity colours (sticky CSS above) */
+function numOf(t){var m=String(t).replace(",",".").match(/-?\d+(\.\d+)?/);return m?parseFloat(m[0]):null}
+function enhanceTable(boxId,kind){
+ var box=$(boxId);if(!box)return;
+ var table=box.querySelector("table");if(!table||table.dataset.alpha)return;
+ table.dataset.alpha="1";
+ var head=table.querySelector("tr");
+ if(head){var th=document.createElement("th");th.textContent="Score";head.appendChild(th)}
+ var bestRow=null,bestScore=-1;
+ [].slice.call(table.querySelectorAll("tr")).slice(1).forEach(function(tr){
+  var c=[].slice.call(tr.querySelectorAll("td"));
+  if(c.length<6)return;
+  var temp,rain,wind,uv,wave;
+  if(kind==="hours"){temp=numOf(c[1].textContent);rain=numOf(c[2].textContent);wind=numOf(c[3].textContent);uv=numOf(c[4].textContent);wave=numOf(c[5].textContent)}
+  else{var temps=c[2].textContent.match(/-?\d+(\.\d+)?/g)||[];temp=temps.length?parseFloat(temps[temps.length-1]):null;
+   rain=numOf(c[3].textContent);wind=numOf(c[4].textContent);uv=numOf(c[5].textContent);wave=numOf(c[6].textContent)}
+  var score=(typeof walkScore==="function")?walkScore(temp,wind,rain,uv,wave):null;
+  var td=document.createElement("td");td.className="alpha-scorecell";
+  td.textContent=score==null?"—":Math.round(score)+"/100";
+  if(score!=null){td.style.color=score>=65?"#1e7a3c":score>=40?"#9a6200":"#b03030"}
+  tr.appendChild(td);
+  if(score!=null&&score>bestScore){bestScore=score;bestRow=tr}
+  [[rain,30,60],[wind,25,40],[wave,0.8,1.5]].forEach(function(cfg,i){
+   var cell=kind==="hours"?[c[2],c[3],c[5]][i]:[c[3],c[4],c[6]][i];
+   if(cfg[0]==null||!cell)return;
+   if(cfg[0]>=cfg[2])cell.classList.add("alpha-sev-high");
+   else if(cfg[0]>=cfg[1])cell.classList.add("alpha-sev-mid");
+  });
+ });
+ if(bestRow){bestRow.classList.add("alpha-bestrow");
+  var firstCell=bestRow.querySelector("td");
+  if(firstCell&&!/★/.test(firstCell.textContent))firstCell.textContent="★ "+firstCell.textContent}
+ var note=document.createElement("p");
+ note.innerHTML="<small>Score = beach-walk comfort estimate from temperature, wind, rain chance, UV and waves. ★ = best in this table.</small>";
+ box.appendChild(note);
+}
+[["hours","hours"],["days","days"]].forEach(function(pair){
+ var box=$(pair[0]);if(!box)return;
+ var run=function(){enhanceTable(pair[0],pair[1])};
+ new MutationObserver(run).observe(box,{childList:true});run();
+});
+/* 46 merge duplicated walk summary, prefill start, duration chips, summary above export */
+var b3=document.querySelector(".b3 #b3coast");
+if(b3)b3.remove();
+var planStart=$("planStart"),planMins=$("planMins"),planSummary=$("planSummary");
+var startTouched=false;
+if(planStart){
+ planStart.addEventListener("input",function(){if(!planStart.dataset.alphaSet)startTouched=true});
+ function prefill(fromWalk){
+  if(startTouched||planStart.value&&!fromWalk)return;
+  var t="";
+  if(walkBox){var m=walkBox.textContent.match(/(\d{1,2}):(\d{2})\s*([ap]m)?\s*[–-]/i);
+   if(m){var h=+m[1];if(m[3])h=h%12+(m[3].toLowerCase()==="pm"?12:0);
+    t=String(h).padStart(2,"0")+":"+m[2]}}
+  if(!t){var d=new Date(Date.now()+3600000);d.setMinutes(0,0,0);
+   t=String(d.getHours()).padStart(2,"0")+":00"}
+  if(planStart.value!==t){
+   planStart.dataset.alphaSet="1";planStart.value=t;
+   planStart.dispatchEvent(new Event("input",{bubbles:true}));
+   planStart.dispatchEvent(new Event("change",{bubbles:true}));
+   delete planStart.dataset.alphaSet;}
+ }
+ prefill(false);
+ if(walkBox)new MutationObserver(function(){prefill(true)}).observe(walkBox,{childList:true,characterData:true,subtree:true});
+}
+if(planMins&&planSummary){
+ var dur=document.createElement("div");dur.className="alpha-dur";
+ dur.setAttribute("aria-label","Walk duration");
+ [30,45,60,90,120].forEach(function(n){
+  var b=document.createElement("button");b.type="button";b.className="ghost";
+  b.textContent=n+" min";
+  b.onclick=function(){planMins.value=String(n);
+   planMins.dispatchEvent(new Event("input",{bubbles:true}));
+   planMins.dispatchEvent(new Event("change",{bubbles:true}));syncDur()};
+  dur.appendChild(b)});
+ function syncDur(){dur.querySelectorAll("button").forEach(function(b){
+  b.setAttribute("aria-pressed",String(parseInt(b.textContent,10)===+planMins.value))})}
+ planSummary.before(dur);syncDur();
+ planMins.addEventListener("input",syncDur);
+ /* summary above export buttons */
+ var exportBtn=$("planExport");
+ if(exportBtn&&exportBtn.parentNode)exportBtn.parentNode.before(planSummary);
+}
+/* 48 compare age badge, delta arrows, winner loads place */
+var compareOut=$("compareOut");
+function enhanceCompare(){
+ if(!compareOut||compareOut.dataset.alphaBusy)return;
+ var table=compareOut.querySelector("table");if(!table||table.dataset.alpha)return;
+ compareOut.dataset.alphaBusy="1";table.dataset.alpha="1";
+ var head=table.querySelector("tr");
+ if(head){var th=document.createElement("th");th.textContent="Δ";head.appendChild(th)}
+ [].slice.call(table.querySelectorAll("tr")).slice(1).forEach(function(tr){
+  var c=tr.querySelectorAll("td");if(c.length<3)return;
+  var a=numOf(c[1].textContent),b=numOf(c[2].textContent),td=document.createElement("td");
+  if(a==null||b==null||a===b)td.textContent="—";
+  else{var d=a-b;td.textContent=(d>0?"▲ +":"▼ ")+(Math.round(d*10)/10)}
+  tr.appendChild(td)});
+ var age=null;
+ try{var cached=JSON.parse(localStorage.getItem("glassCoastCompare")||"null");
+  if(cached&&cached.fetchedAt)age=Math.max(0,Math.round((Date.now()-cached.fetchedAt)/60000))}catch(e){}
+ var badge=document.createElement("p");
+ badge.innerHTML="<span class=\"alpha-age\">"+(age==null?"Just fetched":age<1?"Fetched just now":"Cached · "+age+" min old")+"</span>"+
+  " <small>Δ = Eastbourne minus Brighton.</small>";
+ compareOut.prepend(badge);
+ var winnerMatch=compareOut.textContent.match(/🏆\s*(Eastbourne|Brighton)/);
+ if(winnerMatch&&typeof preset==="function"){
+  var isEast=winnerMatch[1]==="Eastbourne";
+  var btn=document.createElement("button");btn.type="button";
+  btn.textContent="🌊 Load "+winnerMatch[1]+" (winner)";
+  btn.onclick=function(){preset(isEast?"Eastbourne":"Brighton (approx.)",isEast?50.768:50.822,isEast?0.290:-0.137);
+   window.scrollTo({top:0,behavior:"smooth"})};
+  compareOut.appendChild(btn);
+ }
+ delete compareOut.dataset.alphaBusy;
+}
+if(compareOut){new MutationObserver(enhanceCompare).observe(compareOut,{childList:true});enhanceCompare()}
+/* 50 persistent footer all tabs; hub links live in ☰ Apps drawer on every tab */
+var footer=document.createElement("div");footer.className="alpha-footer";
+footer.innerHTML="🌊 Glass Coast · Open-Meteo · ⚠️ No tide times — check UKHO · <a href=\"../\">Project Glass hub</a>";
+document.body.appendChild(footer);
+})();
+</script>
+
+<style id="pgAlpha1GlobalCss">
+/* 100 bottom-bar spacing: no 212px blank tail */
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+#pgNav .pg-cur{outline:2px solid currentColor;outline-offset:-2px}
+#pgNav .pg-cur::after{content:"✓ Current";display:block;font-size:11px;font-weight:700;opacity:.85}
+#pgNavFilter{width:100%;min-height:44px;margin:8px 0;padding:10px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:rgba(255,255,255,.14);color:inherit;font-size:16px;box-sizing:border-box}
+#pgNavClose{float:right;min-width:44px;min-height:44px;border-radius:999px}
+#pgNavInstall{width:100%;min-height:48px;margin-top:10px;border-radius:999px;font-weight:700}
+#pgThemeRow{display:flex;gap:6px}#pgThemeRow button{flex:1;min-height:44px;font-size:12px;padding:6px 2px}
+.pg-icon-ph{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;font-size:24px}
+/* 99 Poster/Minimalist tokens for injected panels */
+html[data-pg-theme="poster"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){border:2.5px solid #17130c!important;box-shadow:4px 4px 0 #17130c!important;border-radius:14px}
+html[data-pg-theme="poster"] :is(button,input,select,textarea){border:2px solid #17130c}
+html[data-pg-theme="minimal"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){background:#000!important;color:#fff!important;border:1px dotted #fff!important;box-shadow:none!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+html[data-pg-theme="minimal"] :is(button,input,select,textarea){background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+</style>
+<script id="pgAlpha1GlobalJs">
+(function(){
+function ready(f){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}
+ready(function(){
+ /* 96 icon placeholder instead of vanishing */
+ document.querySelectorAll('img[onerror]').forEach(function(im){im.removeAttribute('onerror')});
+ document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.pgPh){t.dataset.pgPh=1;var s=document.createElement('span');s.className='pg-icon-ph';s.textContent='🫧';s.setAttribute('aria-hidden','true');t.replaceWith(s)}},true);
+ /* 95 drawer: close, filter, aria-expanded, focus trap/return, Esc */
+ var btn=document.getElementById('pgNavBtn'),nav=document.getElementById('pgNav'),wrap=document.getElementById('pgNavWrap'),lastFocus=null;
+ if(nav&&!document.getElementById('pgNavClose')){
+   var close=document.createElement('button');close.id='pgNavClose';close.type='button';close.textContent='✕ Close';close.setAttribute('aria-label','Close apps menu');
+   nav.insertBefore(close,nav.firstChild);
+   var filter=document.createElement('input');filter.id='pgNavFilter';filter.type='search';filter.placeholder='Filter apps';filter.setAttribute('aria-label','Filter apps');
+   var grid=document.getElementById('pgNavGrid');nav.insertBefore(filter,grid||null);
+   filter.addEventListener('input',function(){var q=filter.value.toLowerCase();nav.querySelectorAll('#pgNavGrid a').forEach(function(a){a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'})});
+   /* 97 Install reachable in drawer */
+   var inst=document.createElement('button');inst.id='pgNavInstall';inst.type='button';
+   var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+   inst.textContent=standalone?'✓ Installed':'⬇ Install this app';
+   inst.addEventListener('click',function(){var b=document.getElementById('pgInstallBtn');close.click();if(b)b.click()});
+   nav.appendChild(inst);
+   function isOpen(){return wrap&&getComputedStyle(wrap).display!=='none'&&wrap.offsetParent!==null||nav.classList.contains('open')}
+   function sync(){if(btn)btn.setAttribute('aria-expanded',isOpen()?'true':'false')}
+   if(btn){btn.setAttribute('aria-haspopup','true');btn.addEventListener('click',function(){lastFocus=btn;setTimeout(function(){sync();if(isOpen())close.focus()},60)})}
+   close.addEventListener('click',function(){var back=document.getElementById('pgNavBack');if(back)back.click();else if(btn)btn.click();setTimeout(sync,60);if(lastFocus)lastFocus.focus()});
+   document.addEventListener('keydown',function(e){
+     if(e.key==='Escape'&&isOpen())close.click();
+     if(e.key==='Tab'&&isOpen()){var f=[...nav.querySelectorAll('a,button,input')].filter(x=>x.offsetParent!==null);if(!f.length)return;var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+   });
+   if(wrap)new MutationObserver(sync).observe(wrap,{attributes:true,attributeFilter:['style','class']});
+   sync();
+ }
+ /* 97 personalised install sheet + Installed state */
+ var sheet=document.getElementById('pgInstallSheet'),ib=document.getElementById('pgInstallBtn');
+ var appName=(document.title||'Project Glass').split(/[·|—-]/)[0].trim();
+ var browser=/CriOS/.test(navigator.userAgent)?'Chrome':/FxiOS/.test(navigator.userAgent)?'Firefox':/Safari/.test(navigator.userAgent)?'Safari':'your browser';
+ if(sheet){var h=sheet.querySelector('h1,h2,h3');if(h)h.textContent='⬇ Install '+appName+' ('+browser+')'}
+ if(ib&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){ib.textContent='✓ Installed';ib.setAttribute('aria-label',appName+' installed')}
+ /* 98 System theme option following iPhone */
+ function applySystem(){var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system'}
+ document.querySelectorAll('#pgThemeRow').forEach(function(row){
+   if(row.querySelector('[data-theme="system"]'))return;
+   var b=document.createElement('button');b.type='button';b.dataset.theme='system';b.innerHTML='📱<br>System';
+   b.setAttribute('aria-pressed',localStorage.getItem('pg-theme')==='system'?'true':'false');
+   b.addEventListener('click',function(){try{localStorage.setItem('pg-theme','system')}catch(e){}applySystem();row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
+   row.appendChild(b);
+ });
+ matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(localStorage.getItem('pg-theme')==='system')applySystem()});
+ /* 100 tab semantics, aria-current, resumed label */
+ document.querySelectorAll('body>nav,nav[class*="tab"],[class*="tabbar"],[class*="tab-bar"]').forEach(function(bar){
+   var tabs=[...bar.querySelectorAll('button,a')];if(tabs.length!==3)return;
+   bar.setAttribute('role','tablist');
+   function syncTabs(){tabs.forEach(function(t){var on=t.classList.contains('on')||t.classList.contains('active')||t.getAttribute('aria-pressed')==='true';t.setAttribute('role','tab');t.setAttribute('aria-selected',on?'true':'false');if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')})}
+   tabs.forEach(function(t){t.addEventListener('click',function(){setTimeout(syncTabs,30);try{localStorage.setItem('pg-resumed-tab',location.pathname+':'+t.textContent.trim())}catch(e){}})});
+   new MutationObserver(syncTabs).observe(bar,{subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});syncTabs();
+   try{var r=localStorage.getItem('pg-resumed-tab');if(r&&r.startsWith(location.pathname+':')){var name=r.slice(location.pathname.length+1);var t=tabs.find(x=>x.textContent.trim()===name);if(t)t.title='Resumed tab: '+name}}catch(e){}
+ });
+});
 })();
 </script>
 </body></html>

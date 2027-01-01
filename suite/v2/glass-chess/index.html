@@ -196,7 +196,7 @@ a.app small{display:none!important}
 .v2-tabs button{flex:1 1 0;min-width:0;max-width:none;font-size:11px!important;padding:6px 2px!important;border-radius:18px!important}
 .v2-tabs button span{font-size:19px}
 @media(max-width:360px){a.app b{font-size:11px!important}}
-</style></head><body><div class="wrap">
+</style><script id="pgAlpha1SystemTheme">try{var _t=localStorage.getItem('pg-theme');if(_t==='system'){var _d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=_d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system';}}catch(e){}</script></head><body><div class="wrap">
 <h1>♞ Glass Chess</h1><p class="sub">Full rules · offline bot · openings · analysis · puzzles · PGN · saved on this device</p>
 <section class="card"><div class="banner" id="banner">White to move</div>
 <div id="openingLine" style="text-align:center;font-weight:700;color:#1760ad;min-height:22px"></div>
@@ -1299,7 +1299,7 @@ html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-
 </style>
 
 <style id="pgBeta9Bar">
-/* beta10: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
+/* alpha1: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
 .v2-tabs{bottom:calc(16px + env(safe-area-inset-bottom))!important;z-index:9997!important;padding:6px!important;min-height:64px!important;pointer-events:auto!important}
 .v2-tabs button{flex:1 1 0!important;min-width:0!important;max-width:none!important;min-height:52px!important;font-size:12px!important;font-weight:700!important;padding:7px 2px!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;cursor:pointer!important;pointer-events:auto!important}
 .v2-tabs button span{display:block!important;font-size:20px!important;line-height:1.15!important;pointer-events:none!important}
@@ -1310,8 +1310,8 @@ body:has(>nav){padding-bottom:calc(212px + env(safe-area-inset-bottom))!importan
 body>nav{bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:9996!important}
 </style>
 
-<style id="pgBeta10">
-/* beta10: contrast tokens, tame blob, nav states, instant tiles */
+<style id="pgAlpha1">
+/* alpha1: contrast tokens, tame blob, nav states, instant tiles */
 html[data-pg-theme="light"]{background:#cfe8ff!important}
 html[data-pg-theme="light"] body{background:linear-gradient(180deg,#dcefff,#eef7ff 45%,#d8ecff)!important;color:#0a2540!important}
 html[data-pg-theme="dark"] body{color:#eef6ff!important}
@@ -1350,7 +1350,7 @@ button:disabled{opacity:.38!important;filter:grayscale(.6)}
 #detailsGrid .lbl,#detailsGrid small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 </style>
 
-<script id="pgBeta10Js">
+<script id="pgAlpha1Js">
 (function(){
 var $=function(id){return document.getElementById(id)};
 /* hub */
@@ -1386,6 +1386,190 @@ if($("input")&&$("tab-local")){
   ["tab-local","tab-free","tab-byok"].forEach(function(id){var e=$(id); if(e)e.addEventListener("click",function(){setTimeout(syncStarters,50);});});
   syncStarters();
 }
+})();
+</script>
+
+<style id="pgAlpha1Css">
+/* Project Glass V2 Alpha1 (UI 51-75): theme-aware enhancements */
+.a1-panel,.a1-preview,.a1-goal,.a1-menu{margin:10px 0;padding:10px 12px;border-radius:16px;border:1px solid color-mix(in srgb,currentColor 22%,transparent);background:color-mix(in srgb,currentColor 6%,transparent);line-height:1.4}
+.a1-small{font-size:13px;opacity:.82}.a1-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.a1-row>*{flex:1}
+.a1-details{margin:10px 0}.a1-details>summary{cursor:pointer;font-weight:800;min-height:44px;display:flex;align-items:center;gap:8px;padding:8px 4px;list-style:none}
+.a1-details>summary::-webkit-details-marker{display:none}.a1-details>summary::after{content:"›";margin-left:auto;font-size:22px;transition:transform .2s}
+.a1-details[open]>summary::after{transform:rotate(90deg)}
+.a1-toggle{width:100%;display:flex!important;align-items:center;gap:10px;text-align:left;min-height:52px}
+.a1-toggle .a1-track{margin-left:auto;flex:none;width:52px;height:30px;border-radius:999px;border:2px solid currentColor;position:relative;opacity:.75}
+.a1-toggle .a1-track::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:currentColor;transition:left .2s}
+.a1-toggle[aria-checked="true"] .a1-track{opacity:1}.a1-toggle[aria-checked="true"] .a1-track::after{left:25px}
+.a1-textbtn{background:transparent!important;box-shadow:none!important;border:0!important;width:auto!important;min-height:36px!important;padding:4px 6px!important;font-size:13px!important;text-decoration:underline;opacity:.85}
+.a1-danger{background:#c92a2a!important;color:#fff!important}
+.a1-seg{display:flex;gap:6px;margin:10px 0}.a1-seg button{flex:1}.a1-seg button[aria-selected="true"]{outline:3px solid color-mix(in srgb,currentColor 45%,transparent);outline-offset:1px;font-weight:900}
+.a1-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}
+.a1-slot{min-height:64px;border-radius:16px;border:2px dashed color-mix(in srgb,currentColor 35%,transparent);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:24px;font-weight:900;padding:6px}
+.a1-slot small{font-size:11px;font-weight:700;opacity:.75}.a1-slot.filled{border-style:solid;background:color-mix(in srgb,currentColor 10%,transparent)}
+.a1-slot.next{border-style:solid;outline:3px solid color-mix(in srgb,currentColor 40%,transparent);transform:scale(1.03)}
+.a1-evalends{display:flex;flex-direction:column;align-items:center;gap:3px;font-weight:900;font-size:12px}
+.a1-evalends .evalwrap{flex:1;min-height:120px}
+.a1-chatrow{display:flex;gap:6px;align-items:stretch;margin:6px 0}.a1-chatrow>button[data-chat]{flex:1;text-align:left}
+.a1-chatrow .a1-dots{flex:0 0 48px}.a1-mode-sub{display:block;font-size:11px;font-weight:600;opacity:.8;margin-top:2px}
+.a1-sticky{position:sticky;bottom:calc(104px + env(safe-area-inset-bottom));z-index:6;backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6)}
+.a1-breakdown{margin:8px 0 0;padding:0;list-style:none}.a1-breakdown li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;border-top:1px solid color-mix(in srgb,currentColor 15%,transparent)}
+html[data-pg-theme="poster"] .a1-panel,html[data-pg-theme="poster"] .a1-preview,html[data-pg-theme="poster"] .a1-goal,html[data-pg-theme="poster"] .a1-menu,html[data-pg-theme="poster"] .a1-slot{background:var(--b5-card2)!important;border:2.5px solid var(--b5-line)!important;border-radius:14px;box-shadow:3px 3px 0 rgba(23,19,12,.3);color:var(--b5-ink)}
+html[data-pg-theme="minimal"] .a1-panel,html[data-pg-theme="minimal"] .a1-preview,html[data-pg-theme="minimal"] .a1-goal,html[data-pg-theme="minimal"] .a1-menu,html[data-pg-theme="minimal"] .a1-slot{background:#000!important;border:1px dotted #fff!important;border-radius:4px;color:#fff;box-shadow:none}
+html[data-pg-theme="dark"] .a1-panel,html[data-pg-theme="dark"] .a1-preview,html[data-pg-theme="dark"] .a1-goal,html[data-pg-theme="dark"] .a1-menu{background:rgba(20,38,68,.55)}
+</style>
+
+<script id="pgAlpha1Chess">
+/* Alpha1 UI 57-62 */
+(function(){function $(id){return document.getElementById(id)}
+function game(){try{return JSON.parse(localStorage.getItem("glassChessV2"))}catch(e){return null}}
+/* 58 remove duplicate best-move hint above board */
+var dup=$("b3hint");if(dup){var det=dup.closest("section").querySelector("details p");
+ if(det)det.textContent=det.textContent.replace(/ The hint button[^.]*\./," Use Hint below the board for a best-move hint.");
+ dup.remove();}
+/* 57 Undo / Hint / More; Resign last in More, red */
+var row=$("undoBtn").parentElement,more=document.createElement("button");more.type="button";more.textContent="••• More";
+more.setAttribute("aria-expanded","false");
+var panel=document.createElement("div");panel.className="a1-panel";panel.hidden=true;
+panel.innerHTML="<div class='a1-row'></div><p class='a1-small'>Flip, analysis and arrows live here so Undo and Hint stay thumb-sized.</p>";
+row.appendChild(more);row.after(panel);
+var prow=panel.querySelector(".a1-row");
+[$("flipBtn"),$("analyseBtn"),$("arrowBtn")].forEach(function(b){prow.appendChild(b)});
+var resign=$("resignBtn");resign.classList.add("a1-danger");resign.style.width="100%";resign.style.marginTop="8px";panel.appendChild(resign);
+more.onclick=function(){panel.hidden=!panel.hidden;more.setAttribute("aria-expanded",String(!panel.hidden))};
+/* 59 eval W/B ends + verdict */
+var wrap=document.querySelector(".evalwrap"),ends=document.createElement("div");ends.className="a1-evalends";
+wrap.before(ends);ends.innerHTML="<span id='a1EvalTop'>B</span>";ends.appendChild(wrap);
+var bot=document.createElement("span");bot.id="a1EvalBottom";bot.textContent="W";ends.appendChild(bot);
+function verdict(){var el=$("evalText"),m=el.textContent.match(/Eval\s+([+-]?\d+(?:\.\d+)?)/);if(!m)return;
+ var v=parseFloat(m[1]),word=Math.abs(v)<0.3?"⚖️ Equal":v>0?"⚪ White better":"⚫ Black better";
+ var want="Eval "+m[1]+" · "+word;
+ if(el.textContent!==want)el.textContent=want;
+ var g=game(),flipped=g&&g.flipped;
+ $("a1EvalTop").textContent=flipped?"W":"B";$("a1EvalBottom").textContent=flipped?"B":"W";}
+new MutationObserver(verdict).observe($("evalText"),{childList:true,characterData:true,subtree:true});
+/* 60 short strength options + detail underneath */
+var lvl=$("cfgLevel"),labels={1:"Easy · ~600",2:"Medium · ~1000",3:"Hard · ~1400"};
+Array.prototype.forEach.call(lvl.options,function(o){o.textContent=labels[o.value]||o.textContent});
+var detail=document.createElement("p");detail.className="a1-small";lvl.after(detail);
+function lvlDetail(){detail.textContent={1:"Depth 1 and sometimes blunders — good for learning.",
+ 2:"Depth 2, no deliberate blunders.",3:"Depth 3 — the strongest this little offline bot gets."}[lvl.value]||""}
+lvl.addEventListener("change",lvlDetail);lvlDetail();
+/* 61 puzzle goal/progress card + two-stage hint */
+var pcard=$("puzzleSel").closest("section"),goal=document.createElement("div");goal.className="a1-goal";goal.setAttribute("role","status");
+pcard.querySelector("h2").after(goal);
+var hintStage=0,origHint=$("puzzleHint").onclick;
+function goalSync(){var sel=$("puzzleSel"),i=+sel.value||0,total=sel.options.length,g=game();
+ var solved=g&&g.solved?Object.keys(g.solved).length:0;
+ var info=$("puzzleInfo").textContent,mate=/mate in (\d)/i.exec(info);
+ if(/Black to move/.test(info))goal.dataset.side="Black";else if(/White to move/.test(info))goal.dataset.side="White";
+ if(mate)goal.dataset.mate=mate[1];
+ var side=goal.dataset.side||"White";mate=mate||(goal.dataset.mate?[null,goal.dataset.mate]:null);
+ var title=sel.options[i]?sel.options[i].textContent.replace(/\s*✓$/,""):"Puzzle";
+ goal.innerHTML="🧩 <b>"+title+"</b><br>"+side+" to move"+(mate?" · Mate in "+mate[1]:"")
+  +" · Puzzle <b>"+(i+1)+" of "+total+"</b> · Solved "+solved+" of "+total
+  +"<br><span class='a1-small'>Hint "+Math.min(hintStage+1,2)+" of 2"+(hintStage===0?" — first hint is a nudge, second is the full hint.":hintStage===1?" — next tap shows the full hint.":" — full hint shown.")+"</span>";
+ $("puzzleHint").textContent=hintStage===0?"Hint 1 of 2":hintStage===1?"Hint 2 of 2":"Hint shown ✓";}
+$("puzzleHint").onclick=function(){
+ if(hintStage===0){hintStage=1;var info=$("puzzleInfo").textContent;
+  $("puzzleInfo").textContent="Hint 1 of 2: look for forcing checks first"+(/mate in 2/i.test(info)?" — the first move forces mate next move.":" — one move mates.");
+  goalSync();return}
+ if(hintStage===1){hintStage=2;origHint.call($("puzzleHint"));
+  $("puzzleInfo").textContent="Hint 2 of 2: "+$("puzzleInfo").textContent.replace(/^Hint:\s*/,"");goalSync();}};
+$("puzzleSel").addEventListener("change",function(){hintStage=0;setTimeout(goalSync,30)});
+$("puzzleStart").addEventListener("click",function(){hintStage=0;setTimeout(goalSync,30)});
+new MutationObserver(function(){setTimeout(goalSync,20)}).observe($("puzzleInfo"),{childList:true,characterData:true,subtree:true});
+/* 62 PGN segmented Export / Import with warning */
+var pgn=$("pgnText"),seg=document.createElement("div");seg.className="a1-seg";seg.setAttribute("role","tablist");
+seg.innerHTML="<button type='button' role='tab' aria-selected='true' data-a1pgn='export'>⬆ Export</button><button type='button' role='tab' aria-selected='false' data-a1pgn='import'>⬇ Import</button>";
+pgn.before(seg);
+var exp=document.createElement("div"),imp=document.createElement("div");imp.hidden=true;
+exp.innerHTML="<p class='a1-small'>Export fills the box above and downloads glass-chess.pgn. Share and FEN stay here too.</p><div class='a1-row'></div>";
+imp.innerHTML="<div class='a1-panel'>⚠️ <b>Import replaces the current game</b> with the PGN in the box above. Your record and solved puzzles are kept, and you'll be asked to confirm.</div>";
+pgn.after(exp);exp.after(imp);
+var erow=exp.querySelector(".a1-row");[$("pgnExport"),$("pgnShare"),$("fenCopy")].forEach(function(b){erow.appendChild(b)});
+imp.appendChild($("pgnImport"));
+seg.querySelectorAll("[data-a1pgn]").forEach(function(b){b.onclick=function(){
+ seg.querySelectorAll("[data-a1pgn]").forEach(function(x){x.setAttribute("aria-selected",String(x===b))});
+ exp.hidden=b.dataset.a1pgn!=="export";imp.hidden=b.dataset.a1pgn!=="import";}});
+verdict();goalSync();setInterval(function(){verdict();goalSync()},1000);
+})();
+</script>
+
+
+<style id="pgAlpha1GlobalCss">
+/* 100 bottom-bar spacing: no 212px blank tail */
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+#pgNav .pg-cur{outline:2px solid currentColor;outline-offset:-2px}
+#pgNav .pg-cur::after{content:"✓ Current";display:block;font-size:11px;font-weight:700;opacity:.85}
+#pgNavFilter{width:100%;min-height:44px;margin:8px 0;padding:10px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:rgba(255,255,255,.14);color:inherit;font-size:16px;box-sizing:border-box}
+#pgNavClose{float:right;min-width:44px;min-height:44px;border-radius:999px}
+#pgNavInstall{width:100%;min-height:48px;margin-top:10px;border-radius:999px;font-weight:700}
+#pgThemeRow{display:flex;gap:6px}#pgThemeRow button{flex:1;min-height:44px;font-size:12px;padding:6px 2px}
+.pg-icon-ph{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;font-size:24px}
+/* 99 Poster/Minimalist tokens for injected panels */
+html[data-pg-theme="poster"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){border:2.5px solid #17130c!important;box-shadow:4px 4px 0 #17130c!important;border-radius:14px}
+html[data-pg-theme="poster"] :is(button,input,select,textarea){border:2px solid #17130c}
+html[data-pg-theme="minimal"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){background:#000!important;color:#fff!important;border:1px dotted #fff!important;box-shadow:none!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+html[data-pg-theme="minimal"] :is(button,input,select,textarea){background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+</style>
+<script id="pgAlpha1GlobalJs">
+(function(){
+function ready(f){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}
+ready(function(){
+ /* 96 icon placeholder instead of vanishing */
+ document.querySelectorAll('img[onerror]').forEach(function(im){im.removeAttribute('onerror')});
+ document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.pgPh){t.dataset.pgPh=1;var s=document.createElement('span');s.className='pg-icon-ph';s.textContent='🫧';s.setAttribute('aria-hidden','true');t.replaceWith(s)}},true);
+ /* 95 drawer: close, filter, aria-expanded, focus trap/return, Esc */
+ var btn=document.getElementById('pgNavBtn'),nav=document.getElementById('pgNav'),wrap=document.getElementById('pgNavWrap'),lastFocus=null;
+ if(nav&&!document.getElementById('pgNavClose')){
+   var close=document.createElement('button');close.id='pgNavClose';close.type='button';close.textContent='✕ Close';close.setAttribute('aria-label','Close apps menu');
+   nav.insertBefore(close,nav.firstChild);
+   var filter=document.createElement('input');filter.id='pgNavFilter';filter.type='search';filter.placeholder='Filter apps';filter.setAttribute('aria-label','Filter apps');
+   var grid=document.getElementById('pgNavGrid');nav.insertBefore(filter,grid||null);
+   filter.addEventListener('input',function(){var q=filter.value.toLowerCase();nav.querySelectorAll('#pgNavGrid a').forEach(function(a){a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'})});
+   /* 97 Install reachable in drawer */
+   var inst=document.createElement('button');inst.id='pgNavInstall';inst.type='button';
+   var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+   inst.textContent=standalone?'✓ Installed':'⬇ Install this app';
+   inst.addEventListener('click',function(){var b=document.getElementById('pgInstallBtn');close.click();if(b)b.click()});
+   nav.appendChild(inst);
+   function isOpen(){return wrap&&getComputedStyle(wrap).display!=='none'&&wrap.offsetParent!==null||nav.classList.contains('open')}
+   function sync(){if(btn)btn.setAttribute('aria-expanded',isOpen()?'true':'false')}
+   if(btn){btn.setAttribute('aria-haspopup','true');btn.addEventListener('click',function(){lastFocus=btn;setTimeout(function(){sync();if(isOpen())close.focus()},60)})}
+   close.addEventListener('click',function(){var back=document.getElementById('pgNavBack');if(back)back.click();else if(btn)btn.click();setTimeout(sync,60);if(lastFocus)lastFocus.focus()});
+   document.addEventListener('keydown',function(e){
+     if(e.key==='Escape'&&isOpen())close.click();
+     if(e.key==='Tab'&&isOpen()){var f=[...nav.querySelectorAll('a,button,input')].filter(x=>x.offsetParent!==null);if(!f.length)return;var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+   });
+   if(wrap)new MutationObserver(sync).observe(wrap,{attributes:true,attributeFilter:['style','class']});
+   sync();
+ }
+ /* 97 personalised install sheet + Installed state */
+ var sheet=document.getElementById('pgInstallSheet'),ib=document.getElementById('pgInstallBtn');
+ var appName=(document.title||'Project Glass').split(/[·|—-]/)[0].trim();
+ var browser=/CriOS/.test(navigator.userAgent)?'Chrome':/FxiOS/.test(navigator.userAgent)?'Firefox':/Safari/.test(navigator.userAgent)?'Safari':'your browser';
+ if(sheet){var h=sheet.querySelector('h1,h2,h3');if(h)h.textContent='⬇ Install '+appName+' ('+browser+')'}
+ if(ib&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){ib.textContent='✓ Installed';ib.setAttribute('aria-label',appName+' installed')}
+ /* 98 System theme option following iPhone */
+ function applySystem(){var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system'}
+ document.querySelectorAll('#pgThemeRow').forEach(function(row){
+   if(row.querySelector('[data-theme="system"]'))return;
+   var b=document.createElement('button');b.type='button';b.dataset.theme='system';b.innerHTML='📱<br>System';
+   b.setAttribute('aria-pressed',localStorage.getItem('pg-theme')==='system'?'true':'false');
+   b.addEventListener('click',function(){try{localStorage.setItem('pg-theme','system')}catch(e){}applySystem();row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
+   row.appendChild(b);
+ });
+ matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(localStorage.getItem('pg-theme')==='system')applySystem()});
+ /* 100 tab semantics, aria-current, resumed label */
+ document.querySelectorAll('body>nav,nav[class*="tab"],[class*="tabbar"],[class*="tab-bar"]').forEach(function(bar){
+   var tabs=[...bar.querySelectorAll('button,a')];if(tabs.length!==3)return;
+   bar.setAttribute('role','tablist');
+   function syncTabs(){tabs.forEach(function(t){var on=t.classList.contains('on')||t.classList.contains('active')||t.getAttribute('aria-pressed')==='true';t.setAttribute('role','tab');t.setAttribute('aria-selected',on?'true':'false');if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')})}
+   tabs.forEach(function(t){t.addEventListener('click',function(){setTimeout(syncTabs,30);try{localStorage.setItem('pg-resumed-tab',location.pathname+':'+t.textContent.trim())}catch(e){}})});
+   new MutationObserver(syncTabs).observe(bar,{subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});syncTabs();
+   try{var r=localStorage.getItem('pg-resumed-tab');if(r&&r.startsWith(location.pathname+':')){var name=r.slice(location.pathname.length+1);var t=tabs.find(x=>x.textContent.trim()===name);if(t)t.title='Resumed tab: '+name}}catch(e){}
+ });
+});
 })();
 </script>
 </body></html>

@@ -140,7 +140,7 @@ a.app small{display:none!important}
 .v2-tabs button{flex:1 1 0;min-width:0;max-width:none;font-size:11px!important;padding:6px 2px!important;border-radius:18px!important}
 .v2-tabs button span{font-size:19px}
 @media(max-width:360px){a.app b{font-size:11px!important}}
-</style></head>
+</style><script id="pgAlpha1SystemTheme">try{var _t=localStorage.getItem('pg-theme');if(_t==='system'){var _d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=_d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system';}}catch(e){}</script></head>
 <body>
 <main class="app">
   <header class="topbar glass">
@@ -405,14 +405,19 @@ function renderFavs(){
       s.setupDone=true;
       try{localStorage.setItem(SETTINGS_KEY,JSON.stringify(s))}catch(e){}
       $("favMsg").textContent="Switching to "+f.name+"…";
-      location.reload();
+      if(window.__gwSetPlace)window.__gwSetPlace(s.place);else location.reload();
     });
   });
   box.querySelectorAll("[data-fav-del]").forEach(function(b){
     b.addEventListener("click",function(){
       var l=loadFavs(),removed=l.splice(+b.dataset.favDel,1)[0];
       saveFavs(l);renderFavs();
-      $("favMsg").textContent="Removed "+(removed?removed.name:"favourite")+".";
+      var msg=$("favMsg");msg.textContent="Removed "+(removed?removed.name:"favourite")+". ";
+      var undo=document.createElement("button");undo.type="button";undo.className="btn soft";
+      undo.textContent="Undo";undo.style.minHeight="44px";
+      undo.onclick=function(){var cur=loadFavs();cur.splice(Math.min(+b.dataset.favDel,cur.length),0,removed);
+        saveFavs(cur);renderFavs();msg.textContent="Restored "+(removed?removed.name:"favourite")+"."};
+      msg.appendChild(undo);
     });
   });
 }
@@ -427,9 +432,8 @@ $("favAddBtn").addEventListener("click",function(){
   list.unshift({name:place.name||"Saved place",admin:place.admin||"",country:place.country||"",
     latitude:place.latitude,longitude:place.longitude});
   saveFavs(list.slice(0,8));renderFavs();
-  $("favMsg").textContent="Saved "+(place.name||"current place")+" to favourites ⭐ — tucking this away, tap ⭐ Favourites any time.";
-  /* just saved = set up: collapse shortly after, once the confirmation is seen */
-  setTimeout(function(){favUserOpened=false;collapseFavs()},1100);
+  $("favMsg").textContent="Saved "+(place.name||"current place")+" to favourites ⭐.";
+  if(favCard){favCard.open=true;favUserOpened=true}
 });
 var favSettingsBtn=$("favSettingsBtn");
 if(favSettingsBtn)favSettingsBtn.addEventListener("click",function(){
@@ -1041,7 +1045,7 @@ html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-
 </style>
 
 <style id="pgBeta9Bar">
-/* beta10: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
+/* alpha1: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
 .v2-tabs{bottom:calc(16px + env(safe-area-inset-bottom))!important;z-index:9997!important;padding:6px!important;min-height:64px!important;pointer-events:auto!important}
 .v2-tabs button{flex:1 1 0!important;min-width:0!important;max-width:none!important;min-height:52px!important;font-size:12px!important;font-weight:700!important;padding:7px 2px!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;cursor:pointer!important;pointer-events:auto!important}
 .v2-tabs button span{display:block!important;font-size:20px!important;line-height:1.15!important;pointer-events:none!important}
@@ -1052,8 +1056,8 @@ body:has(>nav){padding-bottom:calc(212px + env(safe-area-inset-bottom))!importan
 body>nav{bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:9996!important}
 </style>
 
-<style id="pgBeta10">
-/* beta10: contrast tokens, tame blob, nav states, instant tiles */
+<style id="pgAlpha1">
+/* alpha1: contrast tokens, tame blob, nav states, instant tiles */
 html[data-pg-theme="light"]{background:#cfe8ff!important}
 html[data-pg-theme="light"] body{background:linear-gradient(180deg,#dcefff,#eef7ff 45%,#d8ecff)!important;color:#0a2540!important}
 html[data-pg-theme="dark"] body{color:#eef6ff!important}
@@ -1092,7 +1096,7 @@ button:disabled{opacity:.38!important;filter:grayscale(.6)}
 #detailsGrid .lbl,#detailsGrid small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 </style>
 
-<script id="pgBeta10Js">
+<script id="pgAlpha1Js">
 (function(){
 var $=function(id){return document.getElementById(id)};
 /* hub */
@@ -1128,6 +1132,215 @@ if($("input")&&$("tab-local")){
   ["tab-local","tab-free","tab-byok"].forEach(function(id){var e=$(id); if(e)e.addEventListener("click",function(){setTimeout(syncStarters,50);});});
   syncStarters();
 }
+})();
+</script>
+<style id="pgAlpha1Css">
+/* Alpha1 UI 26-34 */
+.alpha-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:10001;max-width:min(92vw,460px);padding:10px 14px;border-radius:16px;background:rgba(120,30,30,.94);color:#fff;font-weight:700;font-size:13px;box-shadow:0 12px 30px rgba(0,0,0,.35);text-align:center}
+#status{display:none!important}
+.topbar .actions .btn{min-width:44px;min-height:44px;padding:6px 10px;font-size:18px}
+#placeLine{cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;min-height:24px}
+.sky-window{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.sky-window .section-head{flex:0 0 auto}.sky-window .sky-main{flex:1 1 150px;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.sky-window .sky-advice{flex:1 1 100%;margin:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12px}
+.sky-window details{flex:1 1 100%}
+[data-fav-del]{min-width:44px!important;min-height:44px!important;font-size:16px}
+#hours .hour{cursor:pointer}#hours .hour.alpha-on{outline:3px solid #f5a623;outline-offset:1px}
+.alpha-legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;margin:6px 2px;opacity:.9}
+.alpha-legend .sw{display:inline-block;width:22px;height:8px;border-radius:4px;vertical-align:middle;margin-right:4px}
+.map-shell{position:relative}
+.map-controls{position:absolute!important;left:6px;right:6px;bottom:6px;z-index:9;background:rgba(255,255,255,.78);backdrop-filter:blur(14px) saturate(1.5);-webkit-backdrop-filter:blur(14px) saturate(1.5);border:1px solid rgba(255,255,255,.9);border-radius:16px;padding:5px 7px;box-shadow:0 8px 22px rgba(30,90,180,.25)}
+.map-controls .btn{min-width:40px;min-height:40px!important;padding:4px 9px!important}
+.map-controls .alpha-attr{font-size:9px!important;line-height:1.25;margin-left:auto;text-align:right;opacity:.85}
+.alpha-scrub{flex:1 1 90px;min-width:70px;accent-color:#1b7cff}
+.alpha-maplegend{position:absolute;top:6px;left:6px;z-index:9;display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.82);border:1px solid rgba(255,255,255,.9)}
+.alpha-maplegend .grad{display:inline-block;width:54px;height:8px;border-radius:4px}
+.day.alpha-weekend{background:linear-gradient(160deg,rgba(255,240,200,.92),rgba(255,226,170,.65))!important}
+.day .alpha-chev{float:right;opacity:.65;font-weight:800}
+.day .alpha-cond{display:block;font-size:.78rem;opacity:.75}
+html[data-pg-theme="dark"] .map-controls,html[data-pg-theme="dark"] .alpha-maplegend{background:rgba(16,28,52,.85);border-color:rgba(160,200,255,.3);color:#e8f2ff}
+html[data-pg-theme="dark"] .day.alpha-weekend{background:linear-gradient(160deg,rgba(90,70,25,.85),rgba(60,48,20,.8))!important}
+html[data-pg-theme="poster"] .map-controls,html[data-pg-theme="poster"] .alpha-maplegend{background:var(--b5-card);border:2px solid var(--b5-line);color:var(--b5-ink);box-shadow:var(--b5-shadow-s)}
+html[data-pg-theme="poster"] .day.alpha-weekend{background:var(--b5-t3)!important}
+html[data-pg-theme="minimal"] .map-controls,html[data-pg-theme="minimal"] .alpha-maplegend{background:#000;border:1px dotted #fff;color:#fff;border-radius:4px;backdrop-filter:none}
+html[data-pg-theme="minimal"] .day.alpha-weekend{background:#1a1a1a!important}
+html[data-pg-theme="minimal"] .alpha-toast{background:#000;border:1px solid #fff;border-radius:4px}
+</style>
+<script>
+/* Alpha1 UI 26-34: Weather topbar/hero/toast/favs/chart/maps/sky/settings */
+(function(){"use strict";
+var $=function(id){return document.getElementById(id)};
+/* 26 icon topbar, tappable place, no duplicate hero refresh */
+var sb=$("settingsBtn");if(sb){sb.textContent="⚙️";sb.setAttribute("aria-label","Settings");sb.title="Settings"}
+var rb=$("refreshBtn");if(rb){rb.setAttribute("aria-label","Refresh weather");rb.title="Refresh";var l=rb.querySelector(".btn-label");if(l)l.textContent="↻"}
+var ib=$("installBtn");if(ib){ib.textContent="⬇";ib.setAttribute("aria-label","Install app");ib.title="Install app"}
+var pl=$("placeLine");
+if(pl){pl.setAttribute("role","button");pl.setAttribute("tabindex","0");pl.title="Change place";
+ var openS=function(){var b=$("settingsBtn");if(b)b.click()};
+ pl.addEventListener("click",openS);
+ pl.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();openS()}});
+ new MutationObserver(function(){if(pl.textContent&&pl.textContent.indexOf("📍")!==0)pl.textContent="📍 "+pl.textContent+" ›"}).observe(pl,{childList:true,characterData:true,subtree:true});
+ if(pl.textContent.indexOf("📍")!==0)pl.textContent="📍 "+pl.textContent+" ›";}
+var hr=$("heroRefreshBtn");if(hr)hr.remove();
+/* 28 one freshness timestamp + error toast */
+var upd=$("updated");if(upd)upd.remove();
+var toast=document.createElement("div");toast.className="alpha-toast";toast.setAttribute("role","alert");toast.hidden=true;document.body.appendChild(toast);
+var toastTimer=null;
+function showToast(t){toast.textContent=t;toast.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.hidden=true},5500)}
+var st=$("status");
+if(st)new MutationObserver(function(){var t=st.textContent.trim();
+ if(/unavailable|denied|couldn|failed|not available|permission/i.test(t))showToast(t)}).observe(st,{childList:true,characterData:true,subtree:true});
+/* 29 keep favourites open after save (collapse removed in source too) */
+var favAdd=$("favAddBtn"),favCard=$("favCard");
+if(favAdd)favAdd.addEventListener("click",function(){setTimeout(function(){if(favCard)favCard.open=true},1200)});
+/* 30 merge sparkline + chart accordion into Next 24 hours */
+var big=$("bigChart"),readout=$("chartReadout"),hoursEl=$("hours");
+if(big&&hoursEl){
+ var acc=big.closest("details");
+ var legend=document.createElement("p");legend.className="alpha-legend";
+ legend.innerHTML="<span><span class=\"sw\" style=\"background:#2f7fc4\"></span>Temperature</span><span><span class=\"sw\" style=\"background:rgba(75,155,216,.55)\"></span>Rain chance</span><span>● Now = first hour · tap an hour to highlight it</span>";
+ hoursEl.after(legend);legend.after(big);if(readout)big.after(readout);
+ if(acc)acc.remove();
+ var spark=$("hourChart");if(spark)spark.remove();
+ function markNow(){var dots=big.querySelectorAll("svg circle:not(.wx-pt)");
+  dots.forEach(function(c,i){if(i===0){c.setAttribute("r","6");c.setAttribute("fill","#f5a623");c.setAttribute("stroke","#fff");c.setAttribute("stroke-width","2")}});
+ }
+ new MutationObserver(markNow).observe(big,{childList:true});markNow();
+ hoursEl.addEventListener("click",function(e){
+  var art=e.target.closest(".hour");if(!art)return;
+  var idx=[].indexOf.call(hoursEl.querySelectorAll(".hour"),art);
+  hoursEl.querySelectorAll(".hour").forEach(function(h){h.classList.remove("alpha-on")});
+  art.classList.add("alpha-on");
+  var pts=big.querySelectorAll(".wx-pt");if(pts[idx])pts[idx].dispatchEvent(new Event("click",{bubbles:true}));
+  var dots=big.querySelectorAll("svg circle:not(.wx-pt)");
+  dots.forEach(function(c,i){c.setAttribute("r",i===idx?"7":(i===0?"6":"3.2"));
+   c.setAttribute("fill",i===idx?"#ff5d47":(i===0?"#f5a623":"#2f7fc4"))});
+ });
+}
+/* 32 map overlay icons, tiny attribution, scrubber, legends */
+function iconify(id,icon,label){var b=$(id);if(b){b.textContent=icon;b.setAttribute("aria-label",label);b.title=label}}
+iconify("radarCentre","◎","Centre radar on place");iconify("aqCentre","◎","Centre air map on place");
+iconify("radarFull","⛶","Radar full screen");iconify("aqFull","⛶","Air map full screen");
+iconify("radarRetry","↻","Retry radar");iconify("aqRetry","↻","Retry air map");
+var play=$("radarPlay");
+if(play){play.setAttribute("aria-label","Play or pause radar animation");
+ var syncPlay=function(){var t=play.textContent.trim();
+  if(t==="Play")play.textContent="▶";else if(t==="Pause")play.textContent="⏸"};
+ new MutationObserver(syncPlay).observe(play,{childList:true,characterData:true,subtree:true});syncPlay();}
+document.querySelectorAll(".map-controls .small").forEach(function(s){
+ s.classList.add("alpha-attr");
+ s.childNodes.forEach(function(n){if(n.nodeType===3&&/drag/i.test(n.textContent))n.textContent=""});
+ var br=s.querySelector("br");if(br)br.remove();});
+function addLegend(shellId,html){var sh=$(shellId);if(!sh)return;
+ var d=document.createElement("div");d.className="alpha-maplegend";d.innerHTML=html;sh.appendChild(d)}
+addLegend("radarShell","Rain <span class=\"grad\" style=\"background:linear-gradient(90deg,#bfe3ff,#4b9bd8,#1b4f9e,#7b2ff7)\"></span> light → heavy");
+addLegend("aqShell","AQI <span class=\"grad\" style=\"background:linear-gradient(90deg,#8fd8a8,#ffe28a,#ffb27d,#ff9d9d,#d9a7e8)\"></span> good → extreme");
+var radarControls=document.querySelector("#radarShell .map-controls");
+if(radarControls){
+ var scrub=document.createElement("input");scrub.type="range";scrub.className="alpha-scrub";
+ scrub.min="0";scrub.max="0";scrub.value="0";scrub.setAttribute("aria-label","Radar time scrubber");
+ var attr=radarControls.querySelector(".alpha-attr");
+ radarControls.insertBefore(scrub,attr||null);
+ scrub.addEventListener("input",function(){if(window.__gwRadarSet)window.__gwRadarSet(+scrub.value)});
+ var rt=$("radarTime");
+ var syncScrub=function(){if(window.__gwRadarInfo){var info=window.__gwRadarInfo();
+   if(info.frames>0){scrub.max=String(info.frames-1);if(document.activeElement!==scrub)scrub.value=String(info.idx)}}};
+ if(rt)new MutationObserver(syncScrub).observe(rt,{childList:true,characterData:true,subtree:true});
+ setInterval(syncScrub,3000);syncScrub();
+}
+/* 33 unique sky cards (source trimmed) + Open Glass Sky link */
+var fg=$("featureGrid");
+if(fg&&!$("alphaSkyLink")){
+ var p=document.createElement("p");p.style.margin="8px 2px 0";
+ p.innerHTML="<a id=\"alphaSkyLink\" href=\"../glass-sky/\">🌙 Open Glass Sky for Sun, Moon &amp; Best Sky Window →</a>";
+ fg.after(p);}
+/* 34 settings: hide display-name/email, label quick places, Done */
+var prof=$("profileInput");
+if(prof){var lab=prof.closest("label");if(lab)lab.hidden=true}
+var qp=$("quickPlaces");
+if(qp&&!$("alphaQuickLabel")){var h=document.createElement("h3");h.id="alphaQuickLabel";
+ h.textContent="Quick places";qp.before(h);qp.setAttribute("aria-label","Quick places")}
+var saveBtn=$("saveSettings");if(saveBtn)saveBtn.textContent="Done";
+var dlg=$("settingsDialog");
+if(dlg){var note=dlg.querySelector("p.muted");
+ if(note)note.textContent="Units save automatically. Saved on this device only — no account or email sign-in."}
+})();
+</script>
+
+<style id="pgAlpha1GlobalCss">
+/* 100 bottom-bar spacing: no 212px blank tail */
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+#pgNav .pg-cur{outline:2px solid currentColor;outline-offset:-2px}
+#pgNav .pg-cur::after{content:"✓ Current";display:block;font-size:11px;font-weight:700;opacity:.85}
+#pgNavFilter{width:100%;min-height:44px;margin:8px 0;padding:10px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:rgba(255,255,255,.14);color:inherit;font-size:16px;box-sizing:border-box}
+#pgNavClose{float:right;min-width:44px;min-height:44px;border-radius:999px}
+#pgNavInstall{width:100%;min-height:48px;margin-top:10px;border-radius:999px;font-weight:700}
+#pgThemeRow{display:flex;gap:6px}#pgThemeRow button{flex:1;min-height:44px;font-size:12px;padding:6px 2px}
+.pg-icon-ph{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;font-size:24px}
+/* 99 Poster/Minimalist tokens for injected panels */
+html[data-pg-theme="poster"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){border:2.5px solid #17130c!important;box-shadow:4px 4px 0 #17130c!important;border-radius:14px}
+html[data-pg-theme="poster"] :is(button,input,select,textarea){border:2px solid #17130c}
+html[data-pg-theme="minimal"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){background:#000!important;color:#fff!important;border:1px dotted #fff!important;box-shadow:none!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+html[data-pg-theme="minimal"] :is(button,input,select,textarea){background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+</style>
+<script id="pgAlpha1GlobalJs">
+(function(){
+function ready(f){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}
+ready(function(){
+ /* 96 icon placeholder instead of vanishing */
+ document.querySelectorAll('img[onerror]').forEach(function(im){im.removeAttribute('onerror')});
+ document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.pgPh){t.dataset.pgPh=1;var s=document.createElement('span');s.className='pg-icon-ph';s.textContent='🫧';s.setAttribute('aria-hidden','true');t.replaceWith(s)}},true);
+ /* 95 drawer: close, filter, aria-expanded, focus trap/return, Esc */
+ var btn=document.getElementById('pgNavBtn'),nav=document.getElementById('pgNav'),wrap=document.getElementById('pgNavWrap'),lastFocus=null;
+ if(nav&&!document.getElementById('pgNavClose')){
+   var close=document.createElement('button');close.id='pgNavClose';close.type='button';close.textContent='✕ Close';close.setAttribute('aria-label','Close apps menu');
+   nav.insertBefore(close,nav.firstChild);
+   var filter=document.createElement('input');filter.id='pgNavFilter';filter.type='search';filter.placeholder='Filter apps';filter.setAttribute('aria-label','Filter apps');
+   var grid=document.getElementById('pgNavGrid');nav.insertBefore(filter,grid||null);
+   filter.addEventListener('input',function(){var q=filter.value.toLowerCase();nav.querySelectorAll('#pgNavGrid a').forEach(function(a){a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'})});
+   /* 97 Install reachable in drawer */
+   var inst=document.createElement('button');inst.id='pgNavInstall';inst.type='button';
+   var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+   inst.textContent=standalone?'✓ Installed':'⬇ Install this app';
+   inst.addEventListener('click',function(){var b=document.getElementById('pgInstallBtn');close.click();if(b)b.click()});
+   nav.appendChild(inst);
+   function isOpen(){return wrap&&getComputedStyle(wrap).display!=='none'&&wrap.offsetParent!==null||nav.classList.contains('open')}
+   function sync(){if(btn)btn.setAttribute('aria-expanded',isOpen()?'true':'false')}
+   if(btn){btn.setAttribute('aria-haspopup','true');btn.addEventListener('click',function(){lastFocus=btn;setTimeout(function(){sync();if(isOpen())close.focus()},60)})}
+   close.addEventListener('click',function(){var back=document.getElementById('pgNavBack');if(back)back.click();else if(btn)btn.click();setTimeout(sync,60);if(lastFocus)lastFocus.focus()});
+   document.addEventListener('keydown',function(e){
+     if(e.key==='Escape'&&isOpen())close.click();
+     if(e.key==='Tab'&&isOpen()){var f=[...nav.querySelectorAll('a,button,input')].filter(x=>x.offsetParent!==null);if(!f.length)return;var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+   });
+   if(wrap)new MutationObserver(sync).observe(wrap,{attributes:true,attributeFilter:['style','class']});
+   sync();
+ }
+ /* 97 personalised install sheet + Installed state */
+ var sheet=document.getElementById('pgInstallSheet'),ib=document.getElementById('pgInstallBtn');
+ var appName=(document.title||'Project Glass').split(/[·|—-]/)[0].trim();
+ var browser=/CriOS/.test(navigator.userAgent)?'Chrome':/FxiOS/.test(navigator.userAgent)?'Firefox':/Safari/.test(navigator.userAgent)?'Safari':'your browser';
+ if(sheet){var h=sheet.querySelector('h1,h2,h3');if(h)h.textContent='⬇ Install '+appName+' ('+browser+')'}
+ if(ib&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){ib.textContent='✓ Installed';ib.setAttribute('aria-label',appName+' installed')}
+ /* 98 System theme option following iPhone */
+ function applySystem(){var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system'}
+ document.querySelectorAll('#pgThemeRow').forEach(function(row){
+   if(row.querySelector('[data-theme="system"]'))return;
+   var b=document.createElement('button');b.type='button';b.dataset.theme='system';b.innerHTML='📱<br>System';
+   b.setAttribute('aria-pressed',localStorage.getItem('pg-theme')==='system'?'true':'false');
+   b.addEventListener('click',function(){try{localStorage.setItem('pg-theme','system')}catch(e){}applySystem();row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
+   row.appendChild(b);
+ });
+ matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(localStorage.getItem('pg-theme')==='system')applySystem()});
+ /* 100 tab semantics, aria-current, resumed label */
+ document.querySelectorAll('body>nav,nav[class*="tab"],[class*="tabbar"],[class*="tab-bar"]').forEach(function(bar){
+   var tabs=[...bar.querySelectorAll('button,a')];if(tabs.length!==3)return;
+   bar.setAttribute('role','tablist');
+   function syncTabs(){tabs.forEach(function(t){var on=t.classList.contains('on')||t.classList.contains('active')||t.getAttribute('aria-pressed')==='true';t.setAttribute('role','tab');t.setAttribute('aria-selected',on?'true':'false');if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')})}
+   tabs.forEach(function(t){t.addEventListener('click',function(){setTimeout(syncTabs,30);try{localStorage.setItem('pg-resumed-tab',location.pathname+':'+t.textContent.trim())}catch(e){}})});
+   new MutationObserver(syncTabs).observe(bar,{subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});syncTabs();
+   try{var r=localStorage.getItem('pg-resumed-tab');if(r&&r.startsWith(location.pathname+':')){var name=r.slice(location.pathname.length+1);var t=tabs.find(x=>x.textContent.trim()===name);if(t)t.title='Resumed tab: '+name}}catch(e){}
+ });
+});
 })();
 </script>
 </body>

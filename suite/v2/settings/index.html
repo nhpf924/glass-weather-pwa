@@ -113,7 +113,7 @@ html[data-pg-theme="minimal"] #pgInstallSheet{background:#000;color:#fff;border:
 html[data-pg-theme="minimal"] #pgInstallSheet button{background:#fff;color:#000;border-radius:0}
 html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-</style></head><body>
+</style><script id="pgAlpha1SystemTheme">try{var _t=localStorage.getItem('pg-theme');if(_t==='system'){var _d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=_d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system';}}catch(e){}</script></head><body>
 <main class="card">
 <h1>⚙️ Settings</h1>
 <p class="sub">Project Glass V2 — theme, recently opened apps and install help. Everything here is stored on this device only.</p>
@@ -127,7 +127,7 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 <button type="button" class="secondary" data-settings-theme="dark" aria-pressed="false"><span class="swatch" style="background:linear-gradient(160deg,#0b1220,#274a7d);border:1px solid rgba(160,200,255,.4)"></span>🌙 Dark<small>Deep blue glass</small></button>
 <button type="button" class="secondary" data-settings-theme="minimal" aria-pressed="false"><span class="swatch" style="background:#000;background-image:radial-gradient(circle,#444 1px,transparent 1.3px);background-size:10px 10px;border:1px dotted #fff"></span>⚫ Minimalist Dark<small>Dot-matrix mono</small></button>
 <button type="button" class="secondary" data-settings-theme="poster" aria-pressed="false"><span class="swatch" style="background:linear-gradient(135deg,#ffd23f 0 55%,#ff5d47 55% 78%,#c6f24e 78%);border:2.5px solid #17130c;box-shadow:3px 3px 0 #17130c"></span>🎨 Poster<small>Cream, ink &amp; yellow poster</small></button>
-</div></main>
+</div><p id="settingsThemeStatus" class="a1-inline-status" role="status"></p></main>
 
 <main class="card"><h2>🕘 Recently opened</h2>
 <p class="sub">Apps opened from the hub on this device, newest first.</p>
@@ -143,24 +143,27 @@ html[data-pg-theme="minimal"] :focus-visible{outline:2px dotted #fff}
 <li>On iPhone in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>, then <b>Add</b>.</li>
 <li>Elsewhere, use the <b>⬇ Install</b> button or your browser menu's <b>Install app</b>.</li>
 </ol>
+<div class="row"><button type="button" class="primary" id="settingsInstallNow">⬇ Install this app</button></div>
 <p><small>After the first load, apps open offline; live data (forecasts, sea conditions, online AI) needs internet or falls back to the last cached copy where the app says so. This Settings page can be installed too, but you don't need to — it works from the hub's ⚙️ Settings tile.</small></p>
 </main>
 
 <main class="card"><h2>ℹ️ Version &amp; about</h2>
 <ul>
-<li><b>Version:</b> Project Glass V2 beta 3 · 31 Dec 2026.</li>
+<li><b>Version:</b> Project Glass V2 Alpha 1.</li>
 <li><b>By:</b> Fifty Pence Foundry. Separate liquid-glass apps; the hub just links them.</li>
 <li><b>Stored on this device:</b> your theme choice and the recently-opened list above. Nothing here is sent anywhere.</li>
-<li><b>Honest limits:</b> Glass Sky maths is approximate, Glass Coast has no UKHO tide times, Glass AI online chat is a third party, and Glass OS is a launcher, not a real operating system. Full small print is on the hub's More tab.</li>
+<li><b>Honest limits:</b> Glass Sky maths is approximate, Glass Coast has no UKHO tide times, Glass AI online chat is a third party, and Glass OS is a launcher, not a real operating system. Full small print is on the hub under More → Honest small print.</li>
 </ul>
 </main>
 
 <main class="card"><h2>🧭 Browser &amp; ad blocker</h2><p class="sub">Glass Ad Blocker works inside Glass Browser. It cannot block ads in system Safari — that needs a native Safari content-blocker extension.</p><div class="today-grid"><a class="today-link" href="../glass-browser/"><b>🧭 Glass Browser</b><small>Address, tabs, reader</small></a><a class="today-link" href="../glass-adblocker/"><b>🛡️ Glass Ad Blocker</b><small>Lists, rules, test</small></a></div></main>
 <main class="card"><h2>↺ Reset</h2>
 <p class="sub">Only affects this device. App data inside each Glass app (notes, playlists, print log…) is not touched.</p>
-<div class="row">
+<div class="a1-reset-stack">
 <button type="button" class="secondary" id="settingsThemeReset">Reset theme to Light</button>
+<small>Theme only — your recently opened list stays.</small>
 <button type="button" class="danger" id="settingsResetAll">Clear recent + reset theme</button>
+<small>Both — clears the recently opened list and resets the theme. You can undo straight after.</small>
 </div>
 <p id="settingsStatus" role="status"></p>
 <div class="back-row"><a class="back-link" href="../">← Back to Project Glass hub</a></div>
@@ -199,7 +202,9 @@ function applyTheme(t,save){
 document.querySelectorAll("[data-settings-theme]").forEach(function(b){
   b.addEventListener("click",function(){
     applyTheme(b.dataset.settingsTheme,true);
-    say("Theme set to "+NAMES[curTheme()]+" — it applies across Project Glass.");
+    var msg="✓ Theme set to "+NAMES[curTheme()]+" — it applies across Project Glass.";
+    say(msg);
+    var inline=document.getElementById("settingsThemeStatus");if(inline)inline.textContent=msg;
   });
 });
 function loadRecent(){
@@ -210,10 +215,11 @@ function renderRecent(){
   var box=document.getElementById("settingsRecent"),empty=document.getElementById("settingsRecentEmpty");
   var list=loadRecent().filter(function(r){return r&&/^[a-z0-9-]+\/$/.test(r.href||"")&&r.name});
   empty.hidden=list.length>0;
+  var clearBtn=document.getElementById("settingsRecentClear");if(clearBtn)clearBtn.disabled=!list.length;
   box.innerHTML=list.map(function(r){
     var slug=r.href.replace(/\/$/,"");
     var when=r.at?new Date(r.at).toLocaleString([],{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
-    return '<a class="recent-link" href="../'+esc(r.href)+'"><img src="../'+esc(slug)+'/icon-192.png" alt="" onerror="this.remove()"><span><b>'+esc(r.name)+'</b><small>'+(when?"Opened "+esc(when):"Opened from the hub")+'</small></span></a>';
+    return '<a class="recent-link" href="../'+esc(r.href)+'"><img src="../'+esc(slug)+'/icon-192.png" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'../'+esc(slug)+'/icon.svg\'}else{this.remove()}"><span><b>'+esc(r.name)+'</b><small>'+(when?"Opened "+esc(when):"Opened from the hub")+'</small></span></a>';
   }).join("");
 }
 function clearRecent(announce){
@@ -223,17 +229,34 @@ function clearRecent(announce){
 }
 document.getElementById("settingsRecentClear").addEventListener("click",function(){
   if(!loadRecent().length){say("Recent list is already empty.");return}
-  if(confirm("Clear the recently opened list on this device?"))clearRecent(true);
+  var prev=null;try{prev=localStorage.getItem(RECENT_KEY)}catch(e){}
+  clearRecent(true);
+  if(window.__a1Toast)window.__a1Toast("Recent list cleared.",function(){
+    try{if(prev==null)localStorage.removeItem(RECENT_KEY);else localStorage.setItem(RECENT_KEY,prev)}catch(e){}
+    renderRecent();say("Recent list restored.");
+  });
 });
 document.getElementById("settingsThemeReset").addEventListener("click",function(){
+  var prev=curTheme();
   applyTheme("light",true);
   say("Theme reset to ☀️ Light.");
+  var inline=document.getElementById("settingsThemeStatus");if(inline)inline.textContent="✓ Theme reset to ☀️ Light.";
+  if(window.__a1Toast&&prev!=="light")window.__a1Toast("Theme reset to ☀️ Light.",function(){
+    applyTheme(prev,true);say("Theme restored to "+NAMES[prev]+".");
+    var i2=document.getElementById("settingsThemeStatus");if(i2)i2.textContent="✓ Theme restored to "+NAMES[prev]+".";
+  });
 });
 document.getElementById("settingsResetAll").addEventListener("click",function(){
-  if(!confirm("Clear the recent list and reset the theme to Light on this device?"))return;
+  var prevTheme=curTheme(),prevRecent=null;
+  try{prevRecent=localStorage.getItem(RECENT_KEY)}catch(e){}
   clearRecent(false);
   applyTheme("light",true);
   say("Done — recent list cleared, theme reset to ☀️ Light.");
+  if(window.__a1Toast)window.__a1Toast("Recent cleared, theme reset to ☀️ Light.",function(){
+    try{if(prevRecent==null)localStorage.removeItem(RECENT_KEY);else localStorage.setItem(RECENT_KEY,prevRecent)}catch(e){}
+    renderRecent();applyTheme(prevTheme,true);
+    say("Undone — recent list and theme restored.");
+  });
 });
 addEventListener("storage",function(e){
   if(e.key===THEME_KEY)applyTheme(curTheme(),false);
@@ -647,7 +670,7 @@ html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-
 </style>
 
 <style id="pgBeta9Bar">
-/* beta10: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
+/* alpha1: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
 .v2-tabs{bottom:calc(16px + env(safe-area-inset-bottom))!important;z-index:9997!important;padding:6px!important;min-height:64px!important;pointer-events:auto!important}
 .v2-tabs button{flex:1 1 0!important;min-width:0!important;max-width:none!important;min-height:52px!important;font-size:12px!important;font-weight:700!important;padding:7px 2px!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;cursor:pointer!important;pointer-events:auto!important}
 .v2-tabs button span{display:block!important;font-size:20px!important;line-height:1.15!important;pointer-events:none!important}
@@ -658,8 +681,8 @@ body:has(>nav){padding-bottom:calc(212px + env(safe-area-inset-bottom))!importan
 body>nav{bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:9996!important}
 </style>
 
-<style id="pgBeta10">
-/* beta10: contrast tokens, tame blob, nav states, instant tiles */
+<style id="pgAlpha1">
+/* alpha1: contrast tokens, tame blob, nav states, instant tiles */
 html[data-pg-theme="light"]{background:#cfe8ff!important}
 html[data-pg-theme="light"] body{background:linear-gradient(180deg,#dcefff,#eef7ff 45%,#d8ecff)!important;color:#0a2540!important}
 html[data-pg-theme="dark"] body{color:#eef6ff!important}
@@ -698,7 +721,7 @@ button:disabled{opacity:.38!important;filter:grayscale(.6)}
 #detailsGrid .lbl,#detailsGrid small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
 </style>
 
-<script id="pgBeta10Js">
+<script id="pgAlpha1Js">
 (function(){
 var $=function(id){return document.getElementById(id)};
 /* hub */
@@ -734,6 +757,166 @@ if($("input")&&$("tab-local")){
   ["tab-local","tab-free","tab-byok"].forEach(function(id){var e=$(id); if(e)e.addEventListener("click",function(){setTimeout(syncStarters,50);});});
   syncStarters();
 }
+})();
+</script>
+
+<style id="pgAlpha1UiCss">
+
+/* Alpha1 UI patch (alpha1 label kept) */
+:root{--a1-accent:#1b7cff;--a1-surface:rgba(255,255,255,.78);--a1-border:rgba(90,140,200,.5)}
+html[data-pg-theme="dark"]{--a1-surface:rgba(18,38,72,.85);--a1-border:rgba(150,190,240,.45)}
+html[data-pg-theme="poster"]{--a1-accent:#6c4cf1;--a1-surface:#fffaf0;--a1-border:#17130c}
+html[data-pg-theme="minimal"]{--a1-accent:#fff;--a1-surface:#000;--a1-border:#fff}
+.a1-toast{position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom));z-index:10001;max-width:520px;margin:0 auto;display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 14px;border-radius:16px;background:var(--a1-surface);border:1.5px solid var(--a1-border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 12px 32px rgba(0,0,0,.28);font-weight:700}
+html[data-pg-theme="poster"] .a1-toast{border-width:2.5px;box-shadow:4px 4px 0 #17130c;border-radius:14px}
+.a1-toast button{min-height:44px;flex:none}
+.a1-badge{display:inline-block;padding:2px 8px;border-radius:999px;border:1.5px solid var(--a1-border);background:var(--a1-surface);font-size:11px;font-weight:800;letter-spacing:.02em}
+
+.a1-inline-status{min-height:1.4em;font-weight:700;margin:10px 0 0}
+/* 10 sticky jump chips */
+.a1-jump{position:sticky;top:calc(8px + env(safe-area-inset-top));z-index:900;display:flex;gap:8px;flex-wrap:wrap;padding:8px;border-radius:16px;background:var(--a1-surface);border:1.5px solid var(--a1-border);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);margin:0 0 12px}
+html[data-pg-theme="poster"] .a1-jump{border-width:2.5px;box-shadow:4px 4px 0 #17130c}
+.a1-jump button{min-height:44px;flex:1 1 auto}
+main.card{scroll-margin-top:84px}
+/* 12 stacked reset */
+.a1-reset-stack{display:grid;gap:6px}
+.a1-reset-stack button{width:100%;min-height:52px}
+.a1-reset-stack small{margin:0 0 10px;opacity:.8}
+#settingsRecentClear:disabled{opacity:.38;filter:grayscale(.6)}
+
+</style>
+<script id="pgAlpha1UiJs">
+
+/* Alpha1 UI patch items 8-12 (alpha1 label kept) */
+(function(){
+"use strict";
+
+window.__a1Toast=function(msg,undo){
+  var old=document.querySelector('.a1-toast');if(old)old.remove();
+  var t=document.createElement('div');t.className='a1-toast';t.setAttribute('role','status');
+  var s=document.createElement('span');s.textContent=msg;t.appendChild(s);
+  if(undo){var b=document.createElement('button');b.type='button';b.className='secondary';b.textContent='Undo';
+    b.onclick=function(){undo();t.remove()};t.appendChild(b);}
+  var x=document.createElement('button');x.type='button';x.className='secondary';x.textContent='✕';
+  x.setAttribute('aria-label','Dismiss notification');x.onclick=function(){t.remove()};t.appendChild(x);
+  document.body.appendChild(t);
+  setTimeout(function(){if(t.parentNode)t.remove()},undo?9000:4500);
+};
+
+/* 10: sticky jump chips to Theme · Recent · Install · Reset */
+var cards=[].slice.call(document.querySelectorAll('main.card'));
+function cardBy(re){
+  return cards.find(function(c){
+    var h=c.querySelector('h1,h2');return h&&re.test(h.textContent);
+  });
+}
+var targets=[['🎨 Theme',/^🎨 Theme/],['🕘 Recent',/Recently opened/],
+             ['📲 Install',/Install help/],['↺ Reset',/^↺ Reset/]];
+var jump=document.createElement('nav');jump.className='a1-jump';
+jump.setAttribute('aria-label','Settings sections');
+targets.forEach(function(pair){
+  var card=cardBy(pair[1]);if(!card)return;
+  var b=document.createElement('button');b.type='button';b.className='secondary';
+  b.textContent=pair[0];
+  b.onclick=function(){card.scrollIntoView({behavior:'smooth',block:'start'});};
+  jump.appendChild(b);
+});
+var firstCard=cards[0];
+if(firstCard&&jump.children.length)firstCard.parentNode.insertBefore(jump,firstCard.nextSibling);
+/* 11: install action inside Install help triggers the real install sheet */
+var installNow=document.getElementById('settingsInstallNow');
+if(installNow)installNow.addEventListener('click',function(){
+  var btn=document.getElementById('pgInstallBtn');if(btn)btn.click();
+});
+/* 9: keep Clear recent disabled state honest even after storage changes */
+function syncClear(){
+  var btn=document.getElementById('settingsRecentClear');
+  var empty=document.getElementById('settingsRecentEmpty');
+  if(btn&&empty)btn.disabled=!empty.hidden;
+}
+syncClear();
+var recentBox=document.getElementById('settingsRecent');
+if(recentBox&&window.MutationObserver)new MutationObserver(syncClear)
+  .observe(recentBox,{childList:true});
+addEventListener('storage',function(){setTimeout(syncClear,50);});
+})();
+
+</script>
+
+<style id="pgAlpha1GlobalCss">
+/* 100 bottom-bar spacing: no 212px blank tail */
+body{padding-bottom:calc(104px + env(safe-area-inset-bottom))!important}
+#pgNav .pg-cur{outline:2px solid currentColor;outline-offset:-2px}
+#pgNav .pg-cur::after{content:"✓ Current";display:block;font-size:11px;font-weight:700;opacity:.85}
+#pgNavFilter{width:100%;min-height:44px;margin:8px 0;padding:10px 14px;border-radius:999px;border:1px solid rgba(127,127,127,.45);background:rgba(255,255,255,.14);color:inherit;font-size:16px;box-sizing:border-box}
+#pgNavClose{float:right;min-width:44px;min-height:44px;border-radius:999px}
+#pgNavInstall{width:100%;min-height:48px;margin-top:10px;border-radius:999px;font-weight:700}
+#pgThemeRow{display:flex;gap:6px}#pgThemeRow button{flex:1;min-height:44px;font-size:12px;padding:6px 2px}
+.pg-icon-ph{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;font-size:24px}
+/* 99 Poster/Minimalist tokens for injected panels */
+html[data-pg-theme="poster"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){border:2.5px solid #17130c!important;box-shadow:4px 4px 0 #17130c!important;border-radius:14px}
+html[data-pg-theme="poster"] :is(button,input,select,textarea){border:2px solid #17130c}
+html[data-pg-theme="minimal"] :is(details,.card,.panel,[class*="card"],[class*="panel"]){background:#000!important;color:#fff!important;border:1px dotted #fff!important;box-shadow:none!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+html[data-pg-theme="minimal"] :is(button,input,select,textarea){background:#000!important;color:#fff!important;border:1px dotted #fff!important;border-radius:0!important;font-family:ui-monospace,Menlo,monospace!important}
+</style>
+<script id="pgAlpha1GlobalJs">
+(function(){
+function ready(f){document.readyState==='loading'?document.addEventListener('DOMContentLoaded',f):f()}
+ready(function(){
+ /* 96 icon placeholder instead of vanishing */
+ document.querySelectorAll('img[onerror]').forEach(function(im){im.removeAttribute('onerror')});
+ document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.pgPh){t.dataset.pgPh=1;var s=document.createElement('span');s.className='pg-icon-ph';s.textContent='🫧';s.setAttribute('aria-hidden','true');t.replaceWith(s)}},true);
+ /* 95 drawer: close, filter, aria-expanded, focus trap/return, Esc */
+ var btn=document.getElementById('pgNavBtn'),nav=document.getElementById('pgNav'),wrap=document.getElementById('pgNavWrap'),lastFocus=null;
+ if(nav&&!document.getElementById('pgNavClose')){
+   var close=document.createElement('button');close.id='pgNavClose';close.type='button';close.textContent='✕ Close';close.setAttribute('aria-label','Close apps menu');
+   nav.insertBefore(close,nav.firstChild);
+   var filter=document.createElement('input');filter.id='pgNavFilter';filter.type='search';filter.placeholder='Filter apps';filter.setAttribute('aria-label','Filter apps');
+   var grid=document.getElementById('pgNavGrid');nav.insertBefore(filter,grid||null);
+   filter.addEventListener('input',function(){var q=filter.value.toLowerCase();nav.querySelectorAll('#pgNavGrid a').forEach(function(a){a.style.display=a.textContent.toLowerCase().includes(q)?'':'none'})});
+   /* 97 Install reachable in drawer */
+   var inst=document.createElement('button');inst.id='pgNavInstall';inst.type='button';
+   var standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+   inst.textContent=standalone?'✓ Installed':'⬇ Install this app';
+   inst.addEventListener('click',function(){var b=document.getElementById('pgInstallBtn');close.click();if(b)b.click()});
+   nav.appendChild(inst);
+   function isOpen(){return wrap&&getComputedStyle(wrap).display!=='none'&&wrap.offsetParent!==null||nav.classList.contains('open')}
+   function sync(){if(btn)btn.setAttribute('aria-expanded',isOpen()?'true':'false')}
+   if(btn){btn.setAttribute('aria-haspopup','true');btn.addEventListener('click',function(){lastFocus=btn;setTimeout(function(){sync();if(isOpen())close.focus()},60)})}
+   close.addEventListener('click',function(){var back=document.getElementById('pgNavBack');if(back)back.click();else if(btn)btn.click();setTimeout(sync,60);if(lastFocus)lastFocus.focus()});
+   document.addEventListener('keydown',function(e){
+     if(e.key==='Escape'&&isOpen())close.click();
+     if(e.key==='Tab'&&isOpen()){var f=[...nav.querySelectorAll('a,button,input')].filter(x=>x.offsetParent!==null);if(!f.length)return;var first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}
+   });
+   if(wrap)new MutationObserver(sync).observe(wrap,{attributes:true,attributeFilter:['style','class']});
+   sync();
+ }
+ /* 97 personalised install sheet + Installed state */
+ var sheet=document.getElementById('pgInstallSheet'),ib=document.getElementById('pgInstallBtn');
+ var appName=(document.title||'Project Glass').split(/[·|—-]/)[0].trim();
+ var browser=/CriOS/.test(navigator.userAgent)?'Chrome':/FxiOS/.test(navigator.userAgent)?'Firefox':/Safari/.test(navigator.userAgent)?'Safari':'your browser';
+ if(sheet){var h=sheet.querySelector('h1,h2,h3');if(h)h.textContent='⬇ Install '+appName+' ('+browser+')'}
+ if(ib&&(matchMedia('(display-mode: standalone)').matches||navigator.standalone)){ib.textContent='✓ Installed';ib.setAttribute('aria-label',appName+' installed')}
+ /* 98 System theme option following iPhone */
+ function applySystem(){var d=matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.dataset.pgTheme=d?'dark':'light';document.documentElement.dataset.pgThemeChoice='system'}
+ document.querySelectorAll('#pgThemeRow').forEach(function(row){
+   if(row.querySelector('[data-theme="system"]'))return;
+   var b=document.createElement('button');b.type='button';b.dataset.theme='system';b.innerHTML='📱<br>System';
+   b.setAttribute('aria-pressed',localStorage.getItem('pg-theme')==='system'?'true':'false');
+   b.addEventListener('click',function(){try{localStorage.setItem('pg-theme','system')}catch(e){}applySystem();row.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'))});
+   row.appendChild(b);
+ });
+ matchMedia('(prefers-color-scheme: dark)').addEventListener&&matchMedia('(prefers-color-scheme: dark)').addEventListener('change',function(){if(localStorage.getItem('pg-theme')==='system')applySystem()});
+ /* 100 tab semantics, aria-current, resumed label */
+ document.querySelectorAll('body>nav,nav[class*="tab"],[class*="tabbar"],[class*="tab-bar"]').forEach(function(bar){
+   var tabs=[...bar.querySelectorAll('button,a')];if(tabs.length!==3)return;
+   bar.setAttribute('role','tablist');
+   function syncTabs(){tabs.forEach(function(t){var on=t.classList.contains('on')||t.classList.contains('active')||t.getAttribute('aria-pressed')==='true';t.setAttribute('role','tab');t.setAttribute('aria-selected',on?'true':'false');if(on)t.setAttribute('aria-current','page');else t.removeAttribute('aria-current')})}
+   tabs.forEach(function(t){t.addEventListener('click',function(){setTimeout(syncTabs,30);try{localStorage.setItem('pg-resumed-tab',location.pathname+':'+t.textContent.trim())}catch(e){}})});
+   new MutationObserver(syncTabs).observe(bar,{subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});syncTabs();
+   try{var r=localStorage.getItem('pg-resumed-tab');if(r&&r.startsWith(location.pathname+':')){var name=r.slice(location.pathname.length+1);var t=tabs.find(x=>x.textContent.trim()===name);if(t)t.title='Resumed tab: '+name}}catch(e){}
+ });
+});
 })();
 </script>
 </body></html>
