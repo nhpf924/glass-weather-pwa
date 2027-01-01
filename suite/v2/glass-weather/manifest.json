@@ -1,14 +1,14 @@
 {
   "name": "Glass Weather V2",
   "short_name": "Glass Weather V2",
-  "description": "Calm blue-and-white liquid glass weather PWA powered by Open-Meteo. Project Glass edition with app navigation.",
+  "description": "Poster-style weather PWA powered by Open-Meteo. Project Glass edition with app navigation.",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#9fd0ff",
-  "theme_color": "#9fd0ff",
+  "background_color": "#f7ecd7",
+  "theme_color": "#f7ecd7",
   "lang": "en-GB",
   "icons": [
     {
