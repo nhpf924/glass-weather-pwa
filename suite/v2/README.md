@@ -5,3 +5,5 @@ Complete UI overhaul alongside V1. V1 stays at ../ for comparison. Every V1 feat
 Beta 2: 3-key-tab bottom bar per app, compact icon+title hub tiles (no descriptions), no compare button, theme-colour chin fix.
 
 Beta 5: completely different "poster" design system (cream paper, ink borders, hard shadows, coral/violet/lime; dark = deep plum + neon; minimalist dark dot-matrix kept). Same features, 3 tabs, themes, nav, install, icons.
+
+Beta 6: beta 5 poster/yellow look is now the selectable 🎨 Poster theme (Settings, hub theme preview, ☰ Apps nav drawer; its bottom 3-button bar is the black poster bar with lime active tab). Default Light restored to liquid glass, more transparent (clearer panels, stronger blur/saturation, colour blobs show through); Dark deep-blue glass also clearer; Minimalist Dark unchanged.

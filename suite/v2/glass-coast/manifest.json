@@ -4,8 +4,8 @@
   "start_url": ".",
   "scope": ".",
   "display": "standalone",
-  "background_color": "#f7ecd7",
-  "theme_color": "#f7ecd7",
+  "background_color": "#9fd0ff",
+  "theme_color": "#9fd0ff",
   "description": "Glass Coast - part of Project Glass, a separate installable Glass app by Fifty Pence Foundry.",
   "icons": [
     {
