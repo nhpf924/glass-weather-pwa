@@ -1,4 +1,4 @@
-const VERSION="project-glass-weather-v2-beta9";
+const VERSION="project-glass-weather-v2-beta10";
 const CORE=["./","index.html","styles.css?v=14","app.js?v=14","manifest.json","icon.svg"];
 const ICONS=["icon.svg"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(VERSION).then(async c=>{await c.addAll(CORE);await Promise.allSettled(ICONS.map(u=>c.add(u)))}).then(()=>self.skipWaiting()))});

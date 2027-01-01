@@ -588,7 +588,7 @@ html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-
 </style>
 
 <style id="pgBeta9Bar">
-/* beta9: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
+/* beta10: bottom 3-tab bar usable - bigger targets, clear of Safari toolbar/home indicator */
 .v2-tabs{bottom:calc(16px + env(safe-area-inset-bottom))!important;z-index:9997!important;padding:6px!important;min-height:64px!important;pointer-events:auto!important}
 .v2-tabs button{flex:1 1 0!important;min-width:0!important;max-width:none!important;min-height:52px!important;font-size:12px!important;font-weight:700!important;padding:7px 2px!important;touch-action:manipulation!important;-webkit-tap-highlight-color:transparent!important;cursor:pointer!important;pointer-events:auto!important}
 .v2-tabs button span{display:block!important;font-size:20px!important;line-height:1.15!important;pointer-events:none!important}
@@ -598,4 +598,83 @@ body{padding-bottom:calc(132px + env(safe-area-inset-bottom))!important}
 body:has(>nav){padding-bottom:calc(212px + env(safe-area-inset-bottom))!important}
 body>nav{bottom:calc(96px + env(safe-area-inset-bottom))!important;z-index:9996!important}
 </style>
+
+<style id="pgBeta10">
+/* beta10: contrast tokens, tame blob, nav states, instant tiles */
+html[data-pg-theme="light"]{background:#cfe8ff!important}
+html[data-pg-theme="light"] body{background:linear-gradient(180deg,#dcefff,#eef7ff 45%,#d8ecff)!important;color:#0a2540!important}
+html[data-pg-theme="dark"] body{color:#eef6ff!important}
+body::before,body::after{opacity:.26!important;filter:blur(70px) saturate(1.05)!important;z-index:0!important}
+main,header.topbar,footer{position:relative;z-index:1}
+html[data-pg-theme="light"] h1,html[data-pg-theme="light"] h2,html[data-pg-theme="light"] h3,html[data-pg-theme="light"] h4{color:#0a2a4d!important}
+html[data-pg-theme="light"] p,html[data-pg-theme="light"] li,html[data-pg-theme="light"] label,html[data-pg-theme="light"] td,html[data-pg-theme="light"] th,html[data-pg-theme="light"] .sub,html[data-pg-theme="light"] .small,html[data-pg-theme="light"] small,html[data-pg-theme="light"] .muted,html[data-pg-theme="light"] .meta{color:#2e4d68!important}
+html[data-pg-theme="light"] .card,html[data-pg-theme="light"] main.card,html[data-pg-theme="light"] section.card,html[data-pg-theme="light"] .panel,html[data-pg-theme="light"] .hero-combined{background:linear-gradient(160deg,rgba(255,255,255,.62),rgba(255,255,255,.38))!important;color:#0a2540!important}
+html[data-pg-theme="dark"] p,html[data-pg-theme="dark"] li,html[data-pg-theme="dark"] label,html[data-pg-theme="dark"] td,html[data-pg-theme="dark"] th,html[data-pg-theme="dark"] .sub,html[data-pg-theme="dark"] .small,html[data-pg-theme="dark"] small,html[data-pg-theme="dark"] .muted,html[data-pg-theme="dark"] .meta{color:#c9dbf2!important}
+html[data-pg-theme="light"] input,html[data-pg-theme="light"] select,html[data-pg-theme="light"] textarea{background:rgba(255,255,255,.88)!important;color:#0a2540!important;border:1px solid rgba(20,80,140,.45)!important}
+html[data-pg-theme="light"] input::placeholder,html[data-pg-theme="light"] textarea::placeholder{color:#47637c!important;opacity:1}
+html[data-pg-theme="dark"] input,html[data-pg-theme="dark"] select,html[data-pg-theme="dark"] textarea{background:rgba(18,34,60,.94)!important;color:#f2f8ff!important;border:1px solid rgba(160,200,255,.5)!important}
+html[data-pg-theme="dark"] input::placeholder,html[data-pg-theme="dark"] textarea::placeholder{color:#a9c2de!important;opacity:1}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid #1b7cff;outline-offset:2px}
+.card,a.app,header{animation:none!important;opacity:1!important}
+.v2-tabs button{min-height:52px;opacity:.72;font-weight:600}
+.v2-tabs button.on{opacity:1;background:linear-gradient(135deg,#0b63d8,#1b9cff)!important;color:#fff!important;font-weight:900;text-decoration:underline;text-underline-offset:3px;box-shadow:0 6px 16px rgba(11,99,216,.5)}
+html[data-pg-theme="poster"] .v2-tabs button.on{background:#c6f24e!important;color:#17130c!important}
+html[data-pg-theme="minimal"] .v2-tabs button.on{background:#fff!important;color:#000!important}
+button{min-height:44px}.sq{min-height:0!important}
+body{min-height:100dvh}
+/* chess */
+.sq.light{background:#f2e8d5!important}.sq.dark{background:#7d9b76!important}
+.sq{font-size:clamp(32px,11vw,52px)!important}
+.sq .coord{font-size:12px!important;opacity:.95!important;font-weight:900}
+.sq.light .coord{color:#5c7355}.sq.dark .coord{color:#f2e8d5}
+.evalwrap{width:12px!important}
+/* print delete demoted, edit primary */
+button[data-del-printer],button[data-del-fil]{background:transparent!important;color:#b3261e!important;border:1px solid rgba(179,38,30,.4)!important;box-shadow:none!important;font-weight:600;min-height:36px}
+button[data-edit-printer]{background:linear-gradient(135deg,#0b63d8,#1b9cff)!important;color:#fff!important;font-weight:800}
+/* music disabled + round play */
+button:disabled{opacity:.38!important;filter:grayscale(.6)}
+#playBtn{border-radius:50%!important}
+/* weather metrics breathing room */
+#detailsGrid{gap:10px!important}#detailsGrid>*{padding:12px!important}
+#detailsGrid .lbl,#detailsGrid small{white-space:normal!important;overflow:visible!important;text-overflow:clip!important}
+</style>
+
+<script id="pgBeta10Js">
+(function(){
+var $=function(id){return document.getElementById(id)};
+/* hub */
+var hs=$("hubSearch"); if(hs){hs.placeholder="Search apps"; var nb=$("pgNavBtn"); if(nb)nb.style.display="none";}
+/* weather: lead with conditions, one install route */
+var hero=document.querySelector(".hero-combined"), top=document.querySelector("header.topbar");
+if(hero&&top&&top.parentNode) top.parentNode.insertBefore(hero, top.nextSibling);
+["installBtn","installCard"].forEach(function(id){var e=$(id); if(e)e.style.display="none";});
+/* notes: single bottom bar, Data via injected button */
+if($("noteList")){
+  document.querySelectorAll("body > nav, main nav").forEach(function(n){if(n.id!=="pgNav")n.style.display="none";});
+  var h=document.querySelector("h1");
+  if(h&&!$("b10data")){var b=document.createElement("button");b.id="b10data";b.type="button";b.textContent="💾 Data";
+    b.onclick=function(){var t=document.querySelector('[data-tab="data"]'); if(t)t.click();};
+    h.parentNode.insertBefore(b,h.nextSibling);}
+  var nl=$("noteList");
+  if(nl&&!nl.textContent.trim()) nl.innerHTML='<p class="muted">No notes yet — tap New note above to write your first one.</p>';
+}
+/* music empty state */
+var viz=$("viz");
+if(viz&&$("nowTitle")&&/Nothing playing/.test($("nowTitle").textContent)){
+  viz.style.display="none";
+  var ns=$("nowSub"); if(ns)ns.textContent="Add a track below to enable playback and the visualiser.";
+}
+/* AI: starters match mode + composer visible + privacy once */
+if($("input")&&$("tab-local")){
+  var inp=$("input"); inp.scrollIntoView({block:"nearest"});
+  var starters=document.querySelectorAll("[data-s]");
+  function syncStarters(){
+    var local=$("tab-local").classList.contains("on");
+    starters.forEach(function(b){b.title=local?"Runs in Local tools on this device":"Starts a Glass AI chat";});
+  }
+  ["tab-local","tab-free","tab-byok"].forEach(function(id){var e=$(id); if(e)e.addEventListener("click",function(){setTimeout(syncStarters,50);});});
+  syncStarters();
+}
+})();
+</script>
 </body></html>
